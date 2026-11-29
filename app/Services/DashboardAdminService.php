@@ -56,21 +56,33 @@ class DashboardAdminService
     private function bookingMingguIni(Tenant $tenant, ?int $cabangId): int
     {
         return $this->queryBooking($tenant, $cabangId)
-            ->whereHas('slot', fn ($q) => $q->whereBetween('tanggal', [
-                now()->startOfWeek()->toDateString(),
-                now()->endOfWeek()->toDateString(),
-            ]))
+            ->whereHas('slot', fn ($q) => $this->filterMingguIni($q))
             ->count();
+    }
+
+    /**
+     * Slot minggu ini (Senin sampai Minggu). Batas akhirnya Senin depan secara
+     * eksklusif, bukan whereBetween(..., Minggu): di SQLite kolom tanggal
+     * tersimpan sebagai "2026-11-29 00:00:00", yang sebagai teks lebih besar
+     * dari "2026-11-29", jadi slot hari Minggu dulu terlewat. Tanpa whereDate()
+     * supaya indeks tanggal tetap terpakai di MySQL.
+     *
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     *
+     * @param  Builder<TModel>  $query
+     * @return Builder<TModel>
+     */
+    private function filterMingguIni(Builder $query): Builder
+    {
+        return $query
+            ->where('tanggal', '>=', now()->startOfWeek()->toDateString())
+            ->where('tanggal', '<', now()->startOfWeek()->addWeek()->toDateString());
     }
 
     private function tingkatKeterisian(Tenant $tenant, ?int $cabangId): int
     {
-        $slot = JadwalSlot::where('tenant_id', $tenant->id)
-            ->when($cabangId, fn ($q) => $q->whereHas('lapangan', fn ($q2) => $q2->where('cabang_id', $cabangId)))
-            ->whereBetween('tanggal', [
-                now()->startOfWeek()->toDateString(),
-                now()->endOfWeek()->toDateString(),
-            ]);
+        $slot = $this->filterMingguIni(JadwalSlot::where('tenant_id', $tenant->id)
+            ->when($cabangId, fn ($q) => $q->whereHas('lapangan', fn ($q2) => $q2->where('cabang_id', $cabangId))));
 
         $total = (clone $slot)->count();
 
@@ -125,12 +137,8 @@ class DashboardAdminService
                     ->whereHas('slot.lapangan', fn ($q) => $q->where('cabang_id', $cabang->id))
                     ->where('status_booking', '!=', 'dibatalkan');
 
-                $slotQuery = JadwalSlot::where('tenant_id', $tenant->id)
-                    ->whereHas('lapangan', fn ($q) => $q->where('cabang_id', $cabang->id))
-                    ->whereBetween('tanggal', [
-                        now()->startOfWeek()->toDateString(),
-                        now()->endOfWeek()->toDateString(),
-                    ]);
+                $slotQuery = $this->filterMingguIni(JadwalSlot::where('tenant_id', $tenant->id)
+                    ->whereHas('lapangan', fn ($q) => $q->where('cabang_id', $cabang->id)));
 
                 $totalSlot = (clone $slotQuery)->count();
                 $terisi = (clone $slotQuery)->where('status', 'booked')->count();

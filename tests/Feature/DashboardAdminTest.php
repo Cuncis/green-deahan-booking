@@ -80,6 +80,33 @@ class DashboardAdminTest extends TestCase
             ->where('statistik.bookingMingguIni', 2));
     }
 
+    /**
+     * Regresi: di SQLite tanggal tersimpan "Y-m-d 00:00:00", jadi whereBetween
+     * dengan batas akhir hari Minggu melewatkan slot hari Minggu itu sendiri.
+     * Jam dibekukan ke hari Minggu supaya kasus ini selalu teruji.
+     */
+    public function test_minggu_ini_mencakup_senin_sampai_minggu_dan_tidak_senin_depan(): void
+    {
+        $this->travelTo(now()->parse('2026-11-29 15:00:00'));
+        $this->assertTrue(now()->isSunday());
+
+        $tenant = $this->tenant();
+
+        TenantFitur::create(array_merge(
+            ['tenant_id' => $tenant->id],
+            TenantFitur::presetUntukPaket('pro'),
+        ));
+
+        $this->buatBooking($tenant, ['tanggal' => '2026-11-23', 'status' => 'booked'], ['status_booking' => 'dikonfirmasi']);
+        $this->buatBooking($tenant, ['tanggal' => '2026-11-29', 'status' => 'booked'], ['status_booking' => 'dikonfirmasi']);
+        $this->buatBooking($tenant, ['tanggal' => '2026-11-22', 'status' => 'booked'], ['status_booking' => 'dikonfirmasi']);
+        $this->buatBooking($tenant, ['tanggal' => '2026-11-30', 'status' => 'booked'], ['status_booking' => 'dikonfirmasi']);
+
+        $this->dashboard()->assertInertia(fn (Assert $page) => $page
+            ->where('statistik.bookingMingguIni', 2)
+            ->where('statistik.tingkatKeterisian', 100));
+    }
+
     public function test_tingkat_keterisian_dihitung_dari_slot_minggu_ini(): void
     {
         $tenant = $this->tenant();

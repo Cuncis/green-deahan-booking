@@ -73,15 +73,15 @@ class PulseAksesTest extends TestCase
         $this->assertSame(3, $hasil->first()->count);
     }
 
-    public function test_menu_pengaturan_superadmin_berisi_monitoring_log_error_dan_notifikasi(): void
+    public function test_menu_pengaturan_superadmin_berisi_monitoring_log_error_keamanan_login_dan_notifikasi(): void
     {
         $grup = collect(app(NavigasiAdminService::class)->untukSuperadmin())->firstWhere('grup', 'Pengaturan');
 
         $this->assertNotNull($grup);
         $this->assertSame(
-            ['Monitoring Server' => false, 'Log Error' => true, 'Email & Notifikasi' => true],
+            ['Monitoring Server' => false, 'Log Error' => true, 'Keamanan Login' => true, 'Email & Notifikasi' => true],
             collect($grup['item'])->pluck('inertia', 'label')->all(),
         );
-        $this->assertSame(['/pulse', '/superadmin/log-error', '/superadmin/pengaturan/notifikasi'], collect($grup['item'])->map(fn ($item) => parse_url($item['href'], PHP_URL_PATH))->all());
+        $this->assertSame(['/pulse', '/superadmin/log-error', '/superadmin/keamanan-login', '/superadmin/pengaturan/notifikasi'], collect($grup['item'])->map(fn ($item) => parse_url($item['href'], PHP_URL_PATH))->all());
     }
 }
