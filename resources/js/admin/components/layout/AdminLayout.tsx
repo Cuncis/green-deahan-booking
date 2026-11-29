@@ -35,7 +35,7 @@ import {
     ShoppingBag,
     Truck,
 } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { toast } from 'sonner';
 import { cn } from '../../lib/utils';
 import type { NavGrup, NavItem, SharedProps } from '../../types';
@@ -86,6 +86,7 @@ const TEMA = {
         biasa: 'hover:bg-accent hover:text-foreground',
         garis: 'border-border',
         tutup: 'text-ink-mid hover:bg-accent',
+        gulir: '[--sidebar-thumb:rgba(0,0,0,0.18)]',
     },
     superadmin: {
         sidebar: 'bg-plum text-white/75',
@@ -96,6 +97,7 @@ const TEMA = {
         biasa: 'hover:bg-white/10 hover:text-white',
         garis: 'border-white/15',
         tutup: 'text-white hover:bg-white/10',
+        gulir: '[--sidebar-thumb:rgba(255,255,255,0.3)]',
     },
 };
 
@@ -142,10 +144,69 @@ function TautanNav({ item, aktif, tema, onPilih }: { item: NavItem; aktif: boole
     );
 }
 
+/**
+ * Marks which edges of the scrolling menu hide more items (data-atas /
+ * data-bawah) for the fades in app.css. Written straight onto the element,
+ * so scrolling never re-renders the sidebar.
+ */
+function useFadeGulir(ref: RefObject<HTMLElement | null>): void {
+    useEffect(() => {
+        const el = ref.current;
+
+        if (!el) {
+            return;
+        }
+
+        let frame = 0;
+
+        const perbarui = () => {
+            frame = 0;
+            el.toggleAttribute('data-atas', el.scrollTop > 2);
+            el.toggleAttribute('data-bawah', el.scrollTop + el.clientHeight < el.scrollHeight - 2);
+        };
+
+        const jadwalkan = () => {
+            if (!frame) {
+                frame = requestAnimationFrame(perbarui);
+            }
+        };
+
+        perbarui();
+        el.addEventListener('scroll', jadwalkan, { passive: true });
+        const observer = new ResizeObserver(jadwalkan);
+        observer.observe(el);
+
+        return () => {
+            cancelAnimationFrame(frame);
+            el.removeEventListener('scroll', jadwalkan);
+            observer.disconnect();
+        };
+    }, [ref]);
+}
+
 function IsiSidebar({ navigasi, url, onPilih }: { navigasi: NavGrup[]; url: string; onPilih?: () => void }) {
     const { area, tenant } = usePage<SharedProps>().props;
     const tema = TEMA[area];
     const aktifSekarang = hrefAktif(navigasi, url);
+    const navRef = useRef<HTMLElement>(null);
+
+    useFadeGulir(navRef);
+
+    // Pages low in the menu (e.g. SEO dan Analytics) keep their item in view.
+    useEffect(() => {
+        const nav = navRef.current;
+        const aktif = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+
+        if (!nav || !aktif) {
+            return;
+        }
+
+        const atas = aktif.offsetTop - nav.offsetTop;
+
+        if (atas < nav.scrollTop || atas + aktif.offsetHeight > nav.scrollTop + nav.clientHeight) {
+            nav.scrollTop = atas - nav.clientHeight / 2 + aktif.offsetHeight / 2;
+        }
+    }, [aktifSekarang]);
 
     return (
         <div className="flex h-full flex-col">
@@ -156,7 +217,7 @@ function IsiSidebar({ navigasi, url, onPilih }: { navigasi: NavGrup[]; url: stri
                 </div>
                 {tenant && <Badge variant={varianPaket(tenant.paket)}>{tenant.paket}</Badge>}
             </div>
-            <nav className="flex-1 space-y-4 overflow-y-auto px-3 py-4" aria-label="Menu admin">
+            <nav ref={navRef} className={cn('sidebar-scroll flex-1 space-y-4 overflow-y-auto px-3 py-4', tema.gulir)} aria-label="Menu admin">
                 {navigasi.map((grup, index) => (
                     <div key={grup.grup ?? index} className={cn(index > 0 && 'border-t pt-4', tema.garis)}>
                         {grup.grup && <div className={cn('px-3 pb-1.5 text-[0.65rem] font-extrabold uppercase tracking-wide', tema.grup)}>{grup.grup}</div>}
