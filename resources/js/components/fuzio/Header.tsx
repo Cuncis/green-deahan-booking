@@ -159,7 +159,7 @@ export default function Header({ variant = 'home' }: HeaderProps) {
                     <button onClick={() => setIsMobile((previous) => !previous)} className="navbar-toggler offcanvas-nav-btn" type="button" aria-label="Menu">
                         <span className="feather-icon icon-menu"></span>
                     </button>
-                    <div className={`offcanvas${isHome ? ' bg-dark' : ''} offcanvas-start offcanvas-nav ${isMobile ? 'show' : ''}`}>
+                    <div className={`offcanvas offcanvas-start offcanvas-nav ${isMobile ? 'show' : ''}`}>
                         <div className="offcanvas-header">
                             <a href="/" className="text-inverse">
                                 <img src={GD_LOGO} width={150} height={60} alt="Green Deahan Sport" />

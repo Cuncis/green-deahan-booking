@@ -471,8 +471,7 @@ sup.bg-primary,
    the screen, rounded rows with a tinted current/hover state instead of
    divider lines, the "Layanan" dropdown as an indented list with a guide
    line (no floating card), and contact buttons pinned to the bottom.
-   The light menu (inner pages) and the dark one (homepage, .bg-dark) share
-   the rules below and only swap the colour variables. */
+   Same light menu on every page, homepage included. */
 @media (max-width: 991.98px) {
   .header .navbar .offcanvas-nav {
     --gd-menu-teks: var(--gd-ink);
@@ -483,14 +482,6 @@ sup.bg-primary,
     width: min(86vw, 360px);
     border-right: 0;
     box-shadow: 0 0 40px rgba(0, 0, 0, 0.2);
-  }
-
-  .header .navbar .offcanvas-nav.bg-dark {
-    --gd-menu-teks: #fff;
-    --gd-menu-redup: rgba(255, 255, 255, 0.72);
-    --gd-menu-aksen: var(--gd-accent);
-    --gd-menu-latar: rgba(var(--gd-accent-rgb), 0.14);
-    --gd-menu-garis: rgba(255, 255, 255, 0.12);
   }
 
   .header .navbar .offcanvas-nav .offcanvas-header {
@@ -700,15 +691,6 @@ sup.bg-primary,
 
   .header .navbar .offcanvas-nav .dropdown .dropdown-toggle::after {
     transition: none;
-  }
-}
-
-/* Mobile: header-1's slide-out menu is dark (bg-dark), so its current
-   item uses the light accent (the template made it lime there). */
-@media (max-width: 991.98px) {
-  .header-1 .navbar .navbar-nav .nav-item.current > a.nav-link {
-    color: var(--gd-accent);
-    border-left-color: var(--gd-accent);
   }
 }
 
@@ -1468,12 +1450,26 @@ body:has(header.header-football) .single-entry2:hover .btn-link {
 
 /* 21. Galeri page (/galeri): category filter, photo grid with big tiles,
    green hover caption (from green-deahan-booking galeri.blade.php) */
+.galeri-filter-wrap {
+  margin-bottom: 40px;
+}
+
 .galeri-filter {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 10px;
-  margin-bottom: 40px;
+}
+
+/* progress pill and mouse arrows of the swipeable filter: only shown
+   when the row overflows (phones, see the 575.98px block below) */
+.galeri-filter-indikator,
+.galeri-filter-panah {
+  display: none;
+}
+
+.galeri-filter-baris {
+  position: relative;
 }
 
 .galeri-filter button {
@@ -1637,18 +1633,126 @@ body:has(header.header-football) .single-entry2:hover .btn-link {
 
 /* phones: one column, caption always visible (no hover on touch) */
 @media (max-width: 575.98px) {
+  /* One swipeable row with no native scrollbar: the edges fade where
+     more chips are hidden (data-kiri / data-kanan, set by GaleriSec),
+     chips snap into place, and a small pill below shows the position. */
+  .galeri-filter-wrap {
+    --fade-kiri: 0px;
+    --fade-kanan: 0px;
+    margin: 0 -12px 28px;
+  }
+
+  .galeri-filter-wrap[data-kiri] {
+    --fade-kiri: 40px;
+  }
+
+  .galeri-filter-wrap[data-kanan] {
+    --fade-kanan: 40px;
+  }
+
   .galeri-filter {
     flex-wrap: nowrap;
     justify-content: flex-start;
     overflow-x: auto;
-    margin: 0 -12px 28px;
-    padding: 0 12px 6px;
+    padding: 4px 12px;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 12px;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-kiri), #000 calc(100% - var(--fade-kanan)), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-kiri), #000 calc(100% - var(--fade-kanan)), transparent 100%);
+  }
+
+  .galeri-filter::-webkit-scrollbar {
+    display: none;
   }
 
   .galeri-filter button {
     flex-shrink: 0;
+    min-height: 44px;
     padding: 8px 16px;
     font-size: 14px;
+    scroll-snap-align: start;
+  }
+
+  .galeri-filter-wrap[data-luber] .galeri-filter-indikator {
+    display: block;
+    position: relative;
+    width: 56px;
+    height: 4px;
+    margin: 12px auto 0;
+    border-radius: 999px;
+    background-color: #d7ead7;
+    overflow: hidden;
+  }
+
+  /* Mouse users (a narrow desktop window) cannot swipe, so they get arrow
+     buttons on the faded edges, plus drag and wheel. GaleriSec sets
+     data-mouse for fine pointers or once a mouse is used on the row. */
+  .galeri-filter-wrap[data-mouse][data-luber] .galeri-filter {
+    cursor: grab;
+    scroll-snap-type: none;
+  }
+
+  .galeri-filter-wrap[data-mouse] .galeri-filter.is-dragging {
+    cursor: grabbing;
+    user-select: none;
+  }
+
+  .galeri-filter.is-dragging button {
+    pointer-events: none;
+  }
+
+  .galeri-filter-wrap[data-mouse][data-kiri] .galeri-filter-panah.is-kiri,
+  .galeri-filter-wrap[data-mouse][data-kanan] .galeri-filter-panah.is-kanan {
+    display: inline-flex;
+  }
+
+  .galeri-filter-panah {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid #c8e6c9;
+    border-radius: 999px;
+    background-color: #fff;
+    color: #004d00;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    transform: translateY(-50%);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .galeri-filter-panah.is-kiri {
+    left: 8px;
+  }
+
+  .galeri-filter-panah.is-kanan {
+    right: 8px;
+  }
+
+  .galeri-filter-panah:hover {
+    border-color: var(--primary);
+    background-color: #e8f2e8;
+  }
+
+  .galeri-filter-panah:focus-visible {
+    outline: 2px solid #004d00;
+    outline-offset: 2px;
+  }
+
+  .galeri-filter-indikator span {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--posisi, 0) * (100% - var(--rasio, 1) * 100%));
+    width: calc(var(--rasio, 1) * 100%);
+    min-width: 14px;
+    border-radius: inherit;
+    background-color: var(--primary);
   }
 
   .galeri-grid {
