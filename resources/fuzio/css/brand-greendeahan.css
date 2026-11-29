@@ -418,6 +418,63 @@ sup.bg-primary,
   }
 }
 
+/* Header nav hover: green text plus an underline that grows from the
+   centre, matching the current-item underline. Drawn with ::before because
+   ::after already holds the dropdown caret and the current-item line. */
+.header .navbar .navbar-nav li a.nav-link:hover,
+.header .navbar .navbar-nav li a.nav-link:focus-visible {
+  color: var(--primary-2);
+}
+
+@media (min-width: 992px) {
+  .header .navbar .navbar-nav li a.nav-link {
+    position: relative;
+  }
+
+  .header .navbar .navbar-nav li a.nav-link::before {
+    content: "";
+    position: absolute;
+    bottom: 18px;
+    left: 20px;
+    right: 20px;
+    height: 2px;
+    border-radius: 2px;
+    background-color: var(--primary);
+    transform: scaleX(0);
+    transition: transform 0.25s ease;
+  }
+
+  .header .navbar .navbar-nav li a.nav-link:hover::before,
+  .header .navbar .navbar-nav li a.nav-link:focus-visible::before {
+    transform: scaleX(1);
+  }
+
+  /* Homepage before scrolling: links sit on the dark hero, where dark
+     green would be unreadable, so hover uses the light brand green. */
+  .header-1 .navbar:not(.scroll-on) .navbar-nav li a.nav-link:hover,
+  .header-1 .navbar:not(.scroll-on) .navbar-nav li a.nav-link:focus-visible {
+    color: var(--gd-accent);
+  }
+
+  .header-1 .navbar:not(.scroll-on) .navbar-nav li a.nav-link::before {
+    background-color: var(--gd-accent);
+  }
+}
+
+@media (max-width: 991.98px) {
+  /* header-1's slide-out menu is dark, so hover uses the light accent */
+  .header-1 .navbar .navbar-nav li a.nav-link:hover,
+  .header-1 .navbar .navbar-nav li a.nav-link:focus-visible {
+    color: var(--gd-accent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header .navbar .navbar-nav li a.nav-link::before {
+    transition: none;
+  }
+}
+
 /* Mobile: header-1's slide-out menu is dark (bg-dark), so its current
    item uses the light accent (the template made it lime there). */
 @media (max-width: 991.98px) {
