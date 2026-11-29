@@ -26,6 +26,7 @@ import {
     NotebookPen,
     SearchCheck,
     Settings,
+    ShieldAlert,
     TicketPercent,
     UserPlus,
     UserRound,
@@ -72,6 +73,7 @@ const IKON: Record<string, LucideIcon> = {
     gauge: Gauge,
     activity: Activity,
     bug: Bug,
+    'shield-alert': ShieldAlert,
     mail: Mail,
 };
 

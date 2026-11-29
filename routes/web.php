@@ -19,6 +19,7 @@ use App\Http\Controllers\Superadmin\ArtikelAdminController;
 use App\Http\Controllers\Superadmin\BannerPromoController;
 use App\Http\Controllers\Superadmin\CatatanPromosiController;
 use App\Http\Controllers\Superadmin\GaleriAdminController;
+use App\Http\Controllers\Superadmin\KeamananLoginController;
 use App\Http\Controllers\Superadmin\LogErrorController;
 use App\Http\Controllers\Superadmin\MediaAdminController;
 use App\Http\Controllers\Superadmin\NotifikasiController;
@@ -236,6 +237,7 @@ Route::middleware(['auth', 'verified', 'check.superadmin'])
 
         // Monitoring: log error, penerima email error, dan lonceng notifikasi.
         Route::get('/log-error', [LogErrorController::class, 'index'])->name('log-error');
+        Route::get('/keamanan-login', [KeamananLoginController::class, 'index'])->name('keamanan-login');
         Route::get('/pengaturan/notifikasi', [PengaturanNotifikasiController::class, 'edit'])->name('notifikasi.pengaturan');
         Route::put('/pengaturan/notifikasi', [PengaturanNotifikasiController::class, 'update'])->name('notifikasi.simpan');
         Route::post('/pengaturan/notifikasi/uji', [PengaturanNotifikasiController::class, 'uji'])->name('notifikasi.uji');

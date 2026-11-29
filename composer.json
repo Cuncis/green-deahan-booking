@@ -8,12 +8,14 @@
     "require": {
         "php": "^8.3",
         "fakerphp/faker": "^1.23",
+        "geoip2/geoip2": "^3.5",
         "inertiajs/inertia-laravel": "^3.3",
         "laravel/framework": "^13.8",
         "laravel/pulse": "^1.11",
         "laravel/tinker": "^3.0",
         "league/flysystem-aws-s3-v3": "^3.35",
-        "resend/resend-php": "^1.7"
+        "resend/resend-php": "^1.7",
+        "spatie/laravel-suspicious-login": "^1.0"
     },
     "require-dev": {
         "laravel/boost": "^2.4",

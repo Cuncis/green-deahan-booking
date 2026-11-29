@@ -2,14 +2,17 @@
 
 namespace App\Providers;
 
+use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
+use Spatie\SuspiciousLogin\Facades\SuspiciousLogin;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -43,6 +46,26 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('viewPulse', fn (User $user) => (bool) $user->is_superadmin);
 
         $this->registerRateLimiters();
+        $this->registerLoginAttemptProperties();
+    }
+
+    /**
+     * Every recorded login attempt (spatie/laravel-suspicious-login) stores the
+     * domain it came from and, on a tenant domain, that tenant's id, so the
+     * Keamanan Login page can show and filter by business. Login routes skip
+     * IdentifikasiTenant, so the tenant is looked up from the host here.
+     */
+    private function registerLoginAttemptProperties(): void
+    {
+        SuspiciousLogin::addPropertiesUsing(function (Request $request, ?Authenticatable $user): array {
+            $host = $request->getHost();
+
+            $tenantId = Tenant::query()
+                ->where(fn ($query) => $query->where('domain', $host)->orWhere('custom_domain', $host))
+                ->value('id');
+
+            return array_filter(['tenant_id' => $tenantId, 'host' => $host], fn (mixed $value) => $value !== null);
+        });
     }
 
     /**

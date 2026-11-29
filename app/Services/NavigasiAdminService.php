@@ -26,7 +26,7 @@ class NavigasiAdminService
      *
      * @var array<int, string>
      */
-    private const RUTE_REACT_SUPERADMIN = ['superadmin.dashboard', 'superadmin.tenants', 'superadmin.tenants.create', 'superadmin.galeri', 'superadmin.banner', 'superadmin.catatan', 'superadmin.artikel', 'superadmin.media', 'superadmin.seo', 'superadmin.toko.pesanan', 'superadmin.toko.produk', 'superadmin.toko.supplier', 'superadmin.toko.promo', 'superadmin.toko.ongkir', 'superadmin.log-error', 'superadmin.notifikasi.pengaturan'];
+    private const RUTE_REACT_SUPERADMIN = ['superadmin.dashboard', 'superadmin.tenants', 'superadmin.tenants.create', 'superadmin.galeri', 'superadmin.banner', 'superadmin.catatan', 'superadmin.artikel', 'superadmin.media', 'superadmin.seo', 'superadmin.toko.pesanan', 'superadmin.toko.produk', 'superadmin.toko.supplier', 'superadmin.toko.promo', 'superadmin.toko.ongkir', 'superadmin.log-error', 'superadmin.keamanan-login', 'superadmin.notifikasi.pengaturan'];
 
     /**
      * @return array<int, array{grup: string|null, item: array<int, array{label: string, href: string, ikon: string, rute: string|null, inertia: bool}>}>
@@ -104,6 +104,7 @@ class NavigasiAdminService
                 // Dashboard Pulse bukan halaman React: dibuka dengan reload biasa.
                 $this->item('Monitoring Server', 'pulse', 'activity', self::RUTE_REACT_SUPERADMIN),
                 $this->item('Log Error', 'superadmin.log-error', 'bug', self::RUTE_REACT_SUPERADMIN),
+                $this->item('Keamanan Login', 'superadmin.keamanan-login', 'shield-alert', self::RUTE_REACT_SUPERADMIN),
                 $this->item('Email & Notifikasi', 'superadmin.notifikasi.pengaturan', 'mail', self::RUTE_REACT_SUPERADMIN),
             ]],
         ];
