@@ -461,16 +461,244 @@ sup.bg-primary,
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .header .navbar .navbar-nav li a.nav-link::before {
+    transition: none;
+  }
+}
+
+/* Mobile slide-out menu (Header.tsx, below 992px): a drawer narrower than
+   the screen, rounded rows with a tinted current/hover state instead of
+   divider lines, the "Layanan" dropdown as an indented list with a guide
+   line (no floating card), and contact buttons pinned to the bottom.
+   The light menu (inner pages) and the dark one (homepage, .bg-dark) share
+   the rules below and only swap the colour variables. */
 @media (max-width: 991.98px) {
-  /* header-1's slide-out menu is dark, so hover uses the light accent */
-  .header-1 .navbar .navbar-nav li a.nav-link:hover,
-  .header-1 .navbar .navbar-nav li a.nav-link:focus-visible {
-    color: var(--gd-accent);
+  .header .navbar .offcanvas-nav {
+    --gd-menu-teks: var(--gd-ink);
+    --gd-menu-redup: #57534e;
+    --gd-menu-aksen: var(--primary-2);
+    --gd-menu-latar: rgba(0, 100, 0, 0.08);
+    --gd-menu-garis: #e7e5e4;
+    width: min(86vw, 360px);
+    border-right: 0;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.2);
+  }
+
+  .header .navbar .offcanvas-nav.bg-dark {
+    --gd-menu-teks: #fff;
+    --gd-menu-redup: rgba(255, 255, 255, 0.72);
+    --gd-menu-aksen: var(--gd-accent);
+    --gd-menu-latar: rgba(var(--gd-accent-rgb), 0.14);
+    --gd-menu-garis: rgba(255, 255, 255, 0.12);
+  }
+
+  .header .navbar .offcanvas-nav .offcanvas-header {
+    padding: 14px 16px 14px 20px;
+    border-bottom: 1px solid var(--gd-menu-garis);
+  }
+
+  .header .navbar .offcanvas-nav .btn-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    padding: 0;
+    margin: 0 0 0 auto;
+    opacity: 1;
+  }
+
+  .header .navbar .offcanvas-nav .btn-close::before {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    line-height: 1;
+    font-size: 1.25rem;
+    color: var(--gd-menu-teks);
+    background-color: var(--gd-menu-latar);
+  }
+
+  /* beats the template's `.offcanvas-body.pt-0` !important padding */
+  .header .navbar .offcanvas-nav .offcanvas-body {
+    padding: 12px 12px 16px !important;
+  }
+
+  .header .navbar .offcanvas-nav .navbar-nav {
+    gap: 2px;
+  }
+
+  .header .navbar .offcanvas-nav .navbar-nav .nav-item .nav-link {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 12px 14px;
+    border: 0;
+    border-radius: var(--gd-r-kontrol);
+    color: var(--gd-menu-teks);
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.25;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .header .navbar .offcanvas-nav .navbar-nav .nav-item .nav-link:hover,
+  .header .navbar .offcanvas-nav .navbar-nav .nav-item .nav-link:focus-visible {
+    color: var(--gd-menu-aksen);
+    background-color: var(--gd-menu-latar);
+  }
+
+  .header .navbar .offcanvas-nav .navbar-nav .nav-item.current > a.nav-link {
+    padding-left: 14px;
+    border-left: 0;
+    color: var(--gd-menu-aksen);
+    background-color: var(--gd-menu-latar);
+    font-weight: 600;
+  }
+
+  /* On a current dropdown item the template hides the real chevron and,
+     on small phones, draws a fixed one with ::before (content !important,
+     so it is hidden with display instead). Keep the one that can flip. */
+  .header .navbar .offcanvas-nav .nav-item.dropdown .nav-link::before {
+    display: none;
+  }
+
+  /* chevron: right-aligned, flips while the dropdown is open */
+  .header .navbar .offcanvas-nav .dropdown .dropdown-toggle::after,
+  .header .navbar .offcanvas-nav .nav-item.dropdown.current > a.dropdown-toggle::after {
+    content: "\f12f";
+    font-family: "feather-icons" !important;
+    display: inline-block;
+    position: static;
+    width: auto;
+    height: auto;
+    border: 0;
+    background-color: transparent;
+    float: none;
+    margin: 0 0 0 auto;
+    font-size: 18px;
+    transition: transform 0.2s ease;
+  }
+
+  .header .navbar .offcanvas-nav .dropdown.show > .dropdown-toggle::after {
+    transform: rotate(180deg);
+  }
+
+  .header .navbar .offcanvas-nav .dropdown.show > .dropdown-toggle {
+    color: var(--gd-menu-aksen);
+  }
+
+  .header .navbar .offcanvas-nav .navbar-nav .dropdown-menu {
+    position: static;
+    margin: 4px 0 8px 24px;
+    padding: 0 0 0 10px;
+    border: 0;
+    border-left: 2px solid var(--gd-menu-garis);
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  .header .navbar .offcanvas-nav .navbar-nav .dropdown-menu.show {
+    animation: gd-menu-buka 0.2s ease;
+  }
+
+  .header .navbar .offcanvas-nav .navbar-nav .dropdown-menu .dropdown-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    color: var(--gd-menu-redup);
+    font-size: 15px;
+    font-weight: 500;
+    white-space: normal;
+    background-color: transparent;
+  }
+
+  .header .navbar .offcanvas-nav .navbar-nav .dropdown-menu .dropdown-item:hover,
+  .header .navbar .offcanvas-nav .navbar-nav .dropdown-menu .dropdown-item:focus-visible {
+    color: var(--gd-menu-aksen);
+    background-color: var(--gd-menu-latar);
+  }
+
+  .header .navbar .offcanvas-nav .navbar-nav .dropdown-menu .dropdown-item.active {
+    color: var(--gd-menu-aksen);
+    font-weight: 600;
+  }
+
+  /* current sub-page lights up its part of the guide line */
+  .header .navbar .offcanvas-nav .navbar-nav .dropdown-menu .dropdown-item.active::before {
+    content: "";
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    left: -12px;
+    width: 2px;
+    border-radius: 2px;
+    background-color: var(--gd-menu-aksen);
+  }
+
+  .header .navbar .offcanvas-nav .gd-menu-kontak {
+    display: grid;
+    gap: 8px;
+    padding: 16px 20px calc(16px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--gd-menu-garis);
+  }
+
+  .header .navbar .offcanvas-nav .gd-menu-kontak a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    border-radius: var(--gd-r-kontrol);
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .header .navbar .offcanvas-nav .gd-menu-kontak-wa {
+    color: #fff;
+    background-color: var(--gd-green);
+  }
+
+  .header .navbar .offcanvas-nav .gd-menu-kontak-wa:hover,
+  .header .navbar .offcanvas-nav .gd-menu-kontak-wa:focus-visible {
+    color: #fff;
+    background-color: var(--gd-green-dark);
+  }
+
+  .header .navbar .offcanvas-nav .gd-menu-kontak-telp {
+    color: var(--gd-menu-teks);
+    border: 1px solid var(--gd-menu-garis);
+  }
+
+  .header .navbar .offcanvas-nav .gd-menu-kontak-telp:hover,
+  .header .navbar .offcanvas-nav .gd-menu-kontak-telp:focus-visible {
+    color: var(--gd-menu-aksen);
+    border-color: var(--gd-menu-aksen);
+  }
+}
+
+@keyframes gd-menu-buka {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .header .navbar .navbar-nav li a.nav-link::before {
+  .header .navbar .offcanvas-nav .navbar-nav .dropdown-menu.show {
+    animation: none;
+  }
+
+  .header .navbar .offcanvas-nav .dropdown .dropdown-toggle::after {
     transition: none;
   }
 }

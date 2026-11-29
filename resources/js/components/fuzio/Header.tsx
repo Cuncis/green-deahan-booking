@@ -169,6 +169,16 @@ export default function Header({ variant = 'home' }: HeaderProps) {
                         <div className="offcanvas-body pt-0 align-items-center">
                             <MenuList onNavigate={() => setIsMobile(false)} halamanPublik={{ tokoPublik, sistemBookingPublik }} />
                         </div>
+                        <div className="gd-menu-kontak d-lg-none">
+                            <a href={waLink()} target="_blank" rel="noopener noreferrer" className="gd-menu-kontak-wa">
+                                <WhatsAppIcon size={18} />
+                                Chat WhatsApp
+                            </a>
+                            <a href={`tel:${GD_PHONE_TEL}`} className="gd-menu-kontak-telp">
+                                <i className="feather-icon icon-phone" aria-hidden="true"></i>
+                                {GD_PHONE_DISPLAY}
+                            </a>
+                        </div>
                     </div>
                     {isMobile && <div onClick={() => setIsMobile(false)} className="offcanvas-backdrop fade show"></div>}
                 </div>
