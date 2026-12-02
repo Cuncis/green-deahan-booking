@@ -11,6 +11,7 @@ import {
     ChevronDown,
     ClipboardList,
     Copy,
+    CreditCard,
     Crown,
     FolderOpen,
     Gauge,
@@ -75,6 +76,7 @@ const IKON: Record<string, LucideIcon> = {
     bug: Bug,
     'shield-alert': ShieldAlert,
     mail: Mail,
+    'credit-card': CreditCard,
 };
 
 /** Tenant admin uses a light sidebar, superadmin keeps its plum sidebar. */

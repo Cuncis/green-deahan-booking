@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\Tenant;
 use App\Models\User;
+use App\Services\PengaturanMayar;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Http\Request;
@@ -32,6 +33,14 @@ class AppServiceProvider extends ServiceProvider
         // Supaya resources/views/layouts/*.blade.php bisa dipakai sebagai
         // <x-layouts.nama>, bukan cuma lewat @extends/@include klasik.
         Blade::anonymousComponentPath(resource_path('views/layouts'), 'layouts');
+
+        // Kredensial dan mode Mayar dari menu superadmin "Pembayaran Mayar" menimpa .env.
+        // Dibungkus try: saat migrasi pertama atau tanpa database, .env tetap dipakai.
+        try {
+            app(PengaturanMayar::class)->terapkan();
+        } catch (\Throwable) {
+            // Tabel pengaturan belum ada: biarkan config dari .env.
+        }
 
         // Di belakang load balancer/proxy (Nginx, Laravel Cloud, dst), request
         // yang sampai ke aplikasi biasanya sudah http meski customer mengakses

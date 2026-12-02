@@ -23,6 +23,7 @@ use App\Http\Controllers\Superadmin\KeamananLoginController;
 use App\Http\Controllers\Superadmin\LogErrorController;
 use App\Http\Controllers\Superadmin\MediaAdminController;
 use App\Http\Controllers\Superadmin\NotifikasiController;
+use App\Http\Controllers\Superadmin\PengaturanMayarController;
 use App\Http\Controllers\Superadmin\PengaturanNotifikasiController;
 use App\Http\Controllers\Superadmin\SeoAdminController;
 use App\Http\Controllers\Superadmin\SuperadminController;
@@ -239,6 +240,12 @@ Route::middleware(['auth', 'verified', 'check.superadmin'])
         Route::get('/log-error', [LogErrorController::class, 'index'])->name('log-error');
         Route::get('/keamanan-login', [KeamananLoginController::class, 'index'])->name('keamanan-login');
         Route::get('/pengaturan/notifikasi', [PengaturanNotifikasiController::class, 'edit'])->name('notifikasi.pengaturan');
+
+        // Pembayaran Mayar: kredensial sandbox/produksi dan pindah mode.
+        Route::get('/pengaturan/mayar', [PengaturanMayarController::class, 'edit'])->name('mayar');
+        Route::put('/pengaturan/mayar', [PengaturanMayarController::class, 'update'])->name('mayar.simpan');
+        Route::post('/pengaturan/mayar/mode', [PengaturanMayarController::class, 'mode'])->middleware('throttle:10,1')->name('mayar.mode');
+        Route::post('/pengaturan/mayar/uji', [PengaturanMayarController::class, 'uji'])->middleware('throttle:10,1')->name('mayar.uji');
         Route::put('/pengaturan/notifikasi', [PengaturanNotifikasiController::class, 'update'])->name('notifikasi.simpan');
         Route::post('/pengaturan/notifikasi/uji', [PengaturanNotifikasiController::class, 'uji'])->name('notifikasi.uji');
         Route::post('/notifikasi/baca-semua', [NotifikasiController::class, 'bacaSemua'])->name('notifikasi.baca-semua');

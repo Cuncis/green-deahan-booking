@@ -79,9 +79,9 @@ class PulseAksesTest extends TestCase
 
         $this->assertNotNull($grup);
         $this->assertSame(
-            ['Monitoring Server' => false, 'Log Error' => true, 'Keamanan Login' => true, 'Email & Notifikasi' => true],
+            ['Monitoring Server' => false, 'Log Error' => true, 'Keamanan Login' => true, 'Pembayaran Mayar' => true, 'Email & Notifikasi' => true],
             collect($grup['item'])->pluck('inertia', 'label')->all(),
         );
-        $this->assertSame(['/pulse', '/superadmin/log-error', '/superadmin/keamanan-login', '/superadmin/pengaturan/notifikasi'], collect($grup['item'])->map(fn ($item) => parse_url($item['href'], PHP_URL_PATH))->all());
+        $this->assertSame(['/pulse', '/superadmin/log-error', '/superadmin/keamanan-login', '/superadmin/pengaturan/mayar', '/superadmin/pengaturan/notifikasi'], collect($grup['item'])->map(fn ($item) => parse_url($item['href'], PHP_URL_PATH))->all());
     }
 }

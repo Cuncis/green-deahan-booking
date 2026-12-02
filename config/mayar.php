@@ -39,4 +39,16 @@ return [
 
     'timeout' => (int) env('MAYAR_TIMEOUT', 15),
 
+    /*
+     * Salinan nilai .env di atas. Menu superadmin "Pembayaran Mayar"
+     * (App\Services\PengaturanMayar) boleh menimpa env/api_key/base_url/
+     * webhook_token saat runtime; salinan ini tetap jadi cadangan dan isian
+     * awal form. env() tidak bisa dipanggil di luar file config saat config di-cache.
+     */
+    'dari_env' => [
+        'env' => $env,
+        'api_key' => env('MAYAR_API_KEY'),
+        'base_url' => env('MAYAR_BASE_URL'),
+    ],
+
 ];
