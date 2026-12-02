@@ -1,6 +1,7 @@
 import { Head, Link, useForm } from '@inertiajs/react';
-import { Plus, X } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { Plus, TriangleAlert, X } from 'lucide-react';
+import { useRef, useState, type FormEvent } from 'react';
+import { toast } from 'sonner';
 import Field from '../../../../components/form/Field';
 import UnggahFotoBanyak, { fotoUtamaUntukServer, type FotoAda } from '../../../../components/form/UnggahFotoBanyak';
 import AdminLayout from '../../../../components/layout/AdminLayout';
@@ -144,6 +145,39 @@ export default function Form(props: Props) {
     return <FormProduk key={props.impor ? `${props.impor.nama}|${props.impor.linkSupplier}` : 'baru'} {...props} />;
 }
 
+/** Field names for the error summary, keyed by the first part of the server's error key (e.g. "variants.2.name"). */
+const LABEL_GALAT: Record<string, string> = {
+    name: 'Nama produk',
+    category: 'Kategori',
+    unit: 'Satuan jual',
+    badge: 'Badge',
+    slug: 'Alamat halaman',
+    description: 'Deskripsi',
+    foto: 'Foto',
+    foto_baru: 'Foto',
+    gambar_urls: 'Foto dari Shopee',
+    gambar_url: 'Foto dari Shopee',
+    foto_ada: 'Foto',
+    foto_utama: 'Foto utama',
+    specs: 'Spesifikasi',
+    variant_label: 'Judul pilihan varian',
+    variants: 'Varian',
+    sell_price: 'Harga jual',
+    compare_price: 'Harga coret',
+    cost_price: 'Harga modal',
+    supplier_id: 'Supplier',
+    supplier_product_url: 'Link produk di supplier',
+    is_active: 'Status',
+    weight_gram: 'Berat',
+    origin_postal_code: 'Kode pos asal pengiriman',
+};
+
+const labelGalat = (kunci: string) => {
+    const [akar, nomor] = kunci.split('.');
+    const label = LABEL_GALAT[akar] ?? akar;
+    return nomor !== undefined && /^\d+$/.test(nomor) ? `${label} baris ${Number(nomor) + 1}` : label;
+};
+
 /** Same limit as ProdukRequest and ImporProdukHtmlService::MAKS_DESKRIPSI. */
 const MAKS_DESKRIPSI = 3000;
 
@@ -237,6 +271,8 @@ function FormProduk({ produk, impor = null, imporUrl, pilihanKategori, pilihanSa
     };
 
     const galat: Record<string, string> = form.errors;
+    const ringkasanGalat = useRef<HTMLDivElement>(null);
+    const daftarGalat = Object.entries(galat);
     const galatFoto = galat.foto ?? Object.entries(galat).find(([kunci]) => kunci.startsWith('foto_baru') || kunci.startsWith('gambar_urls'))?.[1];
 
     const simpan = (event: FormEvent) => {
@@ -258,7 +294,17 @@ function FormProduk({ produk, impor = null, imporUrl, pilihanKategori, pilihanSa
             foto_utama: fotoUtamaUntukServer(fotoUtama, fotoAda, data.gambar_urls, data.foto_baru) ?? '',
             ...(edit ? { _method: 'put' } : {}),
         }));
-        form.post(edit ? produk.updateUrl : simpanUrl, { forceFormData: true });
+        form.post(edit ? produk.updateUrl : simpanUrl, {
+            forceFormData: true,
+            // Errors can sit far down the page (or on fields without an inline message), so always say it out loud.
+            onError: (errors) => {
+                const jumlah = Object.keys(errors).length;
+                toast.error('Produk belum tersimpan', {
+                    description: jumlah > 1 ? `${jumlah} isian perlu diperbaiki, lihat daftar di atas form.` : Object.values(errors)[0],
+                });
+                window.requestAnimationFrame(() => ringkasanGalat.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+            },
+        });
     };
 
     return (
@@ -315,6 +361,21 @@ function FormProduk({ produk, impor = null, imporUrl, pilihanKategori, pilihanSa
                             ? ` Supplier belum terpilih otomatis${impor.dikirimDari ? ` (dikirim dari ${impor.dikirimDari})` : ''}, pilih manual di bagian Supplier.`
                             : ''}
                     </p>
+                </div>
+            )}
+            {daftarGalat.length > 0 && (
+                <div ref={ringkasanGalat} role="alert" className="mb-5 rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm">
+                    <p className="flex items-center gap-2 font-semibold text-destructive">
+                        <TriangleAlert className="size-4 shrink-0" aria-hidden="true" />
+                        Produk belum tersimpan. Perbaiki isian berikut lalu simpan lagi:
+                    </p>
+                    <ul className="mt-2 list-disc space-y-1 pl-6 text-ink-mid">
+                        {daftarGalat.map(([kunci, pesan]) => (
+                            <li key={kunci}>
+                                <span className="font-semibold">{labelGalat(kunci)}:</span> {pesan}
+                            </li>
+                        ))}
+                    </ul>
                 </div>
             )}
             <form onSubmit={simpan} className="grid gap-5 pb-24 md:pb-0 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
