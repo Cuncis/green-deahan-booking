@@ -582,6 +582,21 @@ class TokoAdminTest extends TestCase
         $this->assertSame(['Lama', 100000, null], [$order->items()->first()->product_name, $order->items()->first()->unit_price, $order->items()->first()->product_id]);
     }
 
+    public function test_slug_yang_sudah_dipakai_ditolak_saat_tambah_dan_edit_tanpa_membuat_produk(): void
+    {
+        $lama = Product::factory()->create(['name' => 'Ortuseight Zenith', 'slug' => 'ortuseight-zenith']);
+        $admin = $this->superadmin();
+        $dasar = ['name' => 'Ortuseight Zenith', 'slug' => 'ortuseight-zenith', 'category' => 'ortuseight', 'unit' => 'pasang', 'sell_price' => 500000, 'cost_price' => 400000, 'weight_gram' => 800, 'is_active' => '1'];
+
+        $this->actingAs($admin)->post('/superadmin/toko/produk', $dasar)->assertSessionHasErrors('slug');
+        $this->assertSame(1, Product::count());
+
+        $lain = Product::factory()->create(['name' => 'Lain', 'slug' => 'lain']);
+        $this->actingAs($admin)->put("/superadmin/toko/produk/{$lain->id}", $dasar)->assertSessionHasErrors('slug');
+        $this->assertSame('ortuseight-zenith', $lama->fresh()->slug);
+        $this->assertSame('lain', $lain->fresh()->slug);
+    }
+
     public function test_validasi_satuan_dan_harga_coret(): void
     {
         $this->actingAs($this->superadmin())->post('/superadmin/toko/produk', [

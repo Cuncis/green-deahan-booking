@@ -179,3 +179,8 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - To filter on a particular test name: `php artisan test --compact --filter=testName` (recommended after making a change to a related file).
 
 </laravel-boost-guidelines>
+
+## Project Agents
+
+- Use the `codebase-explorer` agent before changes that span 3 or more files.
+- Use the `tenant-safety-reviewer` agent before finishing any change to booking, payment, or database queries.
