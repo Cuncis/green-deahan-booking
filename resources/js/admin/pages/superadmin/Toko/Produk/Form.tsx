@@ -140,9 +140,18 @@ function ringkasHtml(html: string): string {
  * Add and edit a shop product (same form). Inertia reuses the mounted page
  * after the import redirect, and useForm only reads its initial values once,
  * so each import result remounts the form with a fresh key.
+ *
+ * The key is remembered once an import arrives. A failed save redirects back to
+ * this page, where the one-time `impor` flash is already gone; without the
+ * remembered key the form would remount and wipe everything the admin typed.
  */
 export default function Form(props: Props) {
-    return <FormProduk key={props.impor ? `${props.impor.nama}|${props.impor.linkSupplier}` : 'baru'} {...props} />;
+    const kunciImpor = useRef('baru');
+    if (props.impor) {
+        kunciImpor.current = `${props.impor.nama}|${props.impor.linkSupplier}`;
+    }
+
+    return <FormProduk key={kunciImpor.current} {...props} />;
 }
 
 /** Field names for the error summary, keyed by the first part of the server's error key (e.g. "variants.2.name"). */
