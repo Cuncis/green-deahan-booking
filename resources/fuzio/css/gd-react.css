@@ -1286,6 +1286,32 @@ header.header {
 .footer .gd-footer-legal a:hover {
   color: #fff;
 }
+
+/* Footer "Hubungi Kami" and "Media Sosial": the icon circle reacts to hover
+   together with the link text. Rows without a link (jam kerja) stay still. */
+.footer-widget ul li span {
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
+}
+.footer-widget ul li span i {
+  transition: color 0.2s ease;
+}
+.footer-widget ul li:has(a):hover span {
+  background-color: var(--gd-accent);
+  transform: translateY(-2px);
+}
+.footer-widget ul li:has(a):hover span i {
+  color: var(--primary-dark);
+}
+@media (prefers-reduced-motion: reduce) {
+  .footer-widget ul li span {
+    transition: none;
+  }
+  .footer-widget ul li:has(a):hover span {
+    transform: none;
+  }
+}
 .gd-setuju-legal {
   font-size: 14px;
   line-height: 1.5;
