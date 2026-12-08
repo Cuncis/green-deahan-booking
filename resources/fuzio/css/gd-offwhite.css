@@ -75,6 +75,12 @@ header nav.navbar.scroll-on,
   border: 1px solid #e7e5e4;
 }
 
+/* Homepage "Panduan & Tips Lapangan": the cards are a touch whiter (#FAFAFA)
+   than the #F5F5F5 page so they stand out. Cards only, /blog keeps #F5F5F5. */
+.blog-sec .single-entry2.bg-mute {
+  background-color: #fafafa !important;
+}
+
 /* FAQ accordion (Kontak): template uses #F6F6F6 items and pure white for
    the open question and the +/- circle. Items are #FAFAFA like the contact
    cards; the circle stays #F5F5F5 with a border so it shows on them. */
