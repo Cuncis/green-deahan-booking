@@ -134,7 +134,7 @@ export default function Index({ pesanan, filterStatus, pilihanStatus, bypassBaya
     return (
         <AdminLayout judul="Pesanan Toko" deskripsi="Semua pesanan toko. Pesanan berstatus Dibayar perlu segera dibeli ke supplier.">
             <Head title="Pesanan Toko" />
-            {/* TEMPORARY (BypassBayarToko): remove once the Mayar sandbox works again. */}
+            {/* TEMPORARY (BypassBayarToko): remove once the DOKU sandbox is tested. */}
             <Card className={`mb-5 border-2 border-dashed p-4 ${bypassBayar.aktif ? 'border-orange-400 bg-orange-50' : ''}`}>
                 <label className="flex cursor-pointer items-start gap-3">
                     <input
@@ -144,10 +144,10 @@ export default function Index({ pesanan, filterStatus, pilihanStatus, bypassBaya
                         onChange={(event) => router.put(bypassBayar.url, { aktif: event.target.checked }, { preserveScroll: true })}
                     />
                     <span className="space-y-1">
-                        <span className="block text-sm font-semibold">Mode uji bayar (lewati Mayar)</span>
+                        <span className="block text-sm font-semibold">Mode uji bayar (lewati DOKU)</span>
                         <span className="block text-xs text-muted-foreground sm:text-sm">
-                            Selama sandbox Mayar belum bisa dipakai. Saat aktif dan Anda login sebagai superadmin, checkout tidak membuka Mayar dan
-                            halaman pesanan menampilkan gelembung oranye di kanan untuk menandai pesanan dibayar. Pengunjung biasa tetap memakai Mayar.
+                            Selama sandbox DOKU belum teruji. Saat aktif dan Anda login sebagai superadmin, checkout tidak membuka DOKU dan
+                            halaman pesanan menampilkan gelembung oranye di kanan untuk menandai pesanan dibayar. Pengunjung biasa tetap memakai DOKU.
                         </span>
                     </span>
                 </label>

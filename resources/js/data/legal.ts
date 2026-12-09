@@ -79,7 +79,7 @@ export const dokumenLegal: DokumenLegal[] = [
                     'Data dibagikan hanya sebatas yang dibutuhkan untuk menyelesaikan layanan:',
                     {
                         daftar: [
-                            'Mayar, penyedia pembayaran: nama, email, nomor HP, dan jumlah tagihan.',
+                            'DOKU, penyedia pembayaran: nama, email, nomor HP, dan jumlah tagihan.',
                             'Supplier atau mitra toko yang mengirim barang: nama penerima, nomor HP, dan alamat pengiriman.',
                             'Penyedia tarif ongkir (RajaOngkir dan Biteship): kode pos asal dan tujuan, berat, serta nilai barang. Nama dan alamat lengkap tidak dikirim.',
                             'Penyedia layanan WhatsApp, email, dan server tempat situs ini berjalan.',
@@ -153,7 +153,7 @@ export const dokumenLegal: DokumenLegal[] = [
             {
                 judul: 'Pembayaran',
                 isi: [
-                    'Pembayaran diproses oleh Mayar melalui QRIS, virtual account bank, atau e-wallet. Pesanan dianggap lunas setelah kami menerima konfirmasi dari Mayar. Biaya yang dikenakan bank atau dompet digital Anda di luar tanggung jawab kami.',
+                    'Pembayaran diproses oleh DOKU melalui QRIS, virtual account bank, e-wallet, atau metode lain yang tersedia di halaman pembayaran. Pesanan dianggap lunas setelah kami menerima konfirmasi dari DOKU. Biaya yang dikenakan bank atau dompet digital Anda di luar tanggung jawab kami.',
                 ],
             },
             {

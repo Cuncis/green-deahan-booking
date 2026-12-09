@@ -5,10 +5,10 @@ import type { TokoSharedProps } from './types';
 /**
  * TEMPORARY (BypassBayarToko): sticky test-mode bubble on the right edge,
  * visible only to a logged-in superadmin while test mode is on. Remove once
- * the Mayar sandbox works again.
+ * the DOKU sandbox is tested.
  *
- * With `url` (order page) the bubble marks the order as paid without Mayar.
- * Without it (checkout) it only says that the Pay button will skip Mayar.
+ * With `url` (order page) the bubble marks the order as paid without DOKU.
+ * Without it (checkout) it only says that the Pay button will skip DOKU.
  */
 export default function GelembungUjiBayar({ url }: { url?: string | null }) {
     const { flash } = usePage<TokoSharedProps>().props;
@@ -34,7 +34,7 @@ export default function GelembungUjiBayar({ url }: { url?: string | null }) {
             ) : (
                 <div className="gd-uji-bayar-tombol info">
                     <span className="gd-uji-bayar-label">Mode uji</span>
-                    Bayar melewati Mayar
+                    Bayar melewati DOKU
                 </div>
             )}
         </div>

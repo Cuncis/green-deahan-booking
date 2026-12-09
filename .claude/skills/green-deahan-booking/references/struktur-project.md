@@ -16,7 +16,7 @@ app/
 ├── Http/
 │   ├── Controllers/
 │   │   ├── BookingController.php      (hold slot, buat booking)
-│   │   └── PembayaranController.php   (webhook Mayar)
+│   │   └── PembayaranController.php   (notifikasi DOKU)
 │   └── Middleware/
 │       └── IdentifikasiTenant.php     (deteksi tenant dari domain)
 │

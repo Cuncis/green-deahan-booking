@@ -174,7 +174,7 @@ class LogErrorService
     }
 
     /**
-     * "app/Services/MayarService.php:88" dari baris "... at /path/app/...:88)" di atas [stacktrace].
+     * "app/Services/DokuService.php:88" dari baris "... at /path/app/...:88)" di atas [stacktrace].
      */
     private function lokasi(string $badan): ?string
     {

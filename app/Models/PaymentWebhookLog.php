@@ -2,16 +2,16 @@
 
 namespace App\Models;
 
-use Database\Factories\MayarWebhookLogFactory;
+use Database\Factories\PaymentWebhookLogFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable(['event', 'payment_id', 'order_id', 'payload', 'result', 'message', 'processed_at'])]
-class MayarWebhookLog extends Model
+class PaymentWebhookLog extends Model
 {
-    /** @use HasFactory<MayarWebhookLogFactory> */
+    /** @use HasFactory<PaymentWebhookLogFactory> */
     use HasFactory;
 
     /**

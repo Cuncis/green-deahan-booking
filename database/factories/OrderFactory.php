@@ -34,8 +34,8 @@ class OrderFactory extends Factory
             'shipping_cost' => 15000,
             'total' => 115000,
             'status' => OrderStatus::PendingPayment,
-            'mayar_payment_id' => fake()->uuid(),
-            'mayar_payment_link' => 'https://testingmayar.myr.id/pl/'.fake()->lexify('??????'),
+            'payment_token' => fake()->uuid(),
+            'payment_link' => 'https://sandbox.doku.com/checkout-link-v2/'.fake()->lexify('????????????'),
         ];
     }
 }

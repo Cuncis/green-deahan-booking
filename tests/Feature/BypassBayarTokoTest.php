@@ -19,7 +19,7 @@ use Tests\TestCase;
 
 /**
  * SEMENTARA: mode uji bayar toko (BypassBayarToko). Hapus bersama fiturnya
- * setelah sandbox Mayar bisa dipakai lagi.
+ * setelah sandbox DOKU teruji.
  */
 class BypassBayarTokoTest extends TestCase
 {
@@ -31,7 +31,7 @@ class BypassBayarTokoTest extends TestCase
     {
         parent::setUp();
 
-        config(['mayar.env' => 'sandbox', 'mayar.base_url' => 'https://api.mayar.io', 'mayar.api_key' => 'kunci-uji', 'toko.ongkir_flat' => 15000]);
+        config(['toko.ongkir_flat' => 15000]);
         Mail::fake();
     }
 
@@ -90,7 +90,7 @@ class BypassBayarTokoTest extends TestCase
         $this->assertFalse(app(BypassBayarToko::class)->aktif());
     }
 
-    public function test_mode_aktif_superadmin_checkout_tanpa_mayar_lalu_tandai_dibayar(): void
+    public function test_mode_aktif_superadmin_checkout_tanpa_doku_lalu_tandai_dibayar(): void
     {
         app(BypassBayarToko::class)->atur(true);
         Http::fake();
@@ -100,8 +100,8 @@ class BypassBayarTokoTest extends TestCase
 
         $order = Order::sole();
         $this->assertSame(OrderStatus::PendingPayment, $order->status);
-        $this->assertNull($order->mayar_payment_id);
-        Http::assertNotSent(fn ($request) => str_contains($request->url(), 'mayar'));
+        $this->assertNull($order->payment_token);
+        Http::assertNotSent(fn ($request) => str_contains($request->url(), 'doku'));
 
         $this->get(self::SITUS.$order->pathStatus())
             ->assertInertia(fn (Assert $page) => $page->where('bypassBayarUrl', self::SITUS.$order->pathStatus().'/bypass-bayar'));
@@ -119,12 +119,12 @@ class BypassBayarTokoTest extends TestCase
         $this->post(self::SITUS.$order->pathStatus().'/bypass-bayar')->assertSessionHas('error');
     }
 
-    public function test_pengunjung_biasa_tetap_lewat_mayar_walau_mode_aktif(): void
+    public function test_pengunjung_biasa_tetap_lewat_doku_walau_mode_aktif(): void
     {
         app(BypassBayarToko::class)->atur(true);
-        Http::fake(['api.mayar.io/hl/v2/payments/create' => Http::response(['statusCode' => 200, 'data' => ['id' => 'pay-1', 'link' => 'https://mayar.test/pl/1']])]);
+        Http::fake([self::URL_CHECKOUT_DOKU => $this->responsCheckoutDoku('https://sandbox.doku.com/checkout-link-v2/1')]);
 
-        $this->isiKeranjangDanCheckout()->assertRedirect('https://mayar.test/pl/1');
+        $this->isiKeranjangDanCheckout()->assertRedirect('https://sandbox.doku.com/checkout-link-v2/1');
 
         $order = Order::sole();
         $this->get(self::SITUS.$order->pathStatus())->assertInertia(fn (Assert $page) => $page->where('bypassBayarUrl', null));

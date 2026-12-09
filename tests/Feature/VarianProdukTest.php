@@ -30,7 +30,7 @@ class VarianProdukTest extends TestCase
     {
         parent::setUp();
 
-        config(['mayar.api_key' => 'kunci-uji', 'mayar.env' => 'sandbox', 'biteship.api_key' => null]);
+        config(['biteship.api_key' => null]);
     }
 
     /**
@@ -172,7 +172,7 @@ class VarianProdukTest extends TestCase
             Wilayah::create(['kode' => $kode, 'nama' => $nama, 'level' => Wilayah::levelDari($kode), 'induk' => Wilayah::indukDari($kode)]);
         }
         Wilayah::create(['kode' => '31.74.01.1001', 'nama' => 'Tebet Barat', 'level' => 4, 'induk' => '31.74.01', 'kodepos' => '12810']);
-        Http::fake(['api.mayar.io/hl/v2/payments/create' => Http::response(['statusCode' => 200, 'data' => ['id' => 'pay-1', 'transactionId' => 't-1', 'link' => 'https://testingmayar.myr.id/pl/abc']])]);
+        Http::fake([self::URL_CHECKOUT_DOKU => $this->responsCheckoutDoku('https://sandbox.doku.com/checkout-link-v2/abc')]);
         [$produk, $hitam, $putih] = $this->produkBerVarian();
         $this->post(self::SITUS.'/keranjang', ['product_id' => $produk->id, 'variant_id' => $hitam->id, 'qty' => 2]);
         $this->post(self::SITUS.'/keranjang', ['product_id' => $produk->id, 'variant_id' => $putih->id, 'qty' => 1]);
@@ -180,7 +180,7 @@ class VarianProdukTest extends TestCase
         $this->post(self::SITUS.'/checkout', [
             'customer_name' => 'Budi Santoso', 'setuju' => '1', 'phone' => '081234567890', 'email' => 'budi@contoh.com',
             'address' => 'Jl. Melati No. 10, RT 01/RW 02', 'wilayah_kode' => '31.74.01.1001',
-        ])->assertRedirect('https://testingmayar.myr.id/pl/abc');
+        ])->assertRedirect('https://sandbox.doku.com/checkout-link-v2/abc');
 
         $order = Order::firstOrFail();
         $this->assertSame(2 * 38000 + 42000, $order->subtotal);
@@ -192,7 +192,7 @@ class VarianProdukTest extends TestCase
         $this->assertSame('Kaos Kaki Helios (HITAM)', $baris[0]->namaLengkap());
         $this->assertSame(2 * 38000 + 42000 - (2 * 24000 + 27000), $order->untung());
 
-        Http::assertSent(fn ($request) => str_contains($request['description'] ?? '', '2x Kaos Kaki Helios (HITAM)') && str_contains($request['description'], '1x Kaos Kaki Helios (PUTIH)'));
+        Http::assertSent(fn ($request) => str_contains($request['order']['line_items'][0]['name'] ?? '', '2x Kaos Kaki Helios (HITAM)') && str_contains($request['order']['line_items'][0]['name'], '1x Kaos Kaki Helios (PUTIH)'));
     }
 
     // --- Halaman toko ---

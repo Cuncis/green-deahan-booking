@@ -613,7 +613,7 @@ export default function Booking({ bisnis, fitur, cabang, lapangan, lapanganAwal,
                                 {mengirim && <LoaderCircle className="animate-spin" />}
                                 {labelTombol}
                             </Button>
-                            <p className="mt-3 text-center text-xs text-muted-foreground">Pembayaran lewat QRIS, e-wallet, atau transfer VA di halaman Mayar.</p>
+                            <p className="mt-3 text-center text-xs text-muted-foreground">Pembayaran lewat QRIS, e-wallet, atau transfer VA di halaman DOKU.</p>
                         </form>
                     </div>
                 </main>

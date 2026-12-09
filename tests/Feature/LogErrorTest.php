@@ -47,12 +47,12 @@ class LogErrorTest extends TestCase
     /**
      * Entri log berformat Laravel: jejak tumpukan dengan garis miring terbalik ganda (hasil JSON).
      */
-    private function entriGalat(string $waktu = '2026-11-18 10:24:59', string $pesan = 'MAYAR_API_KEY belum diisi di .env.'): string
+    private function entriGalat(string $waktu = '2026-11-18 10:24:59', string $pesan = 'DOKU_SECRET_KEY belum diisi di .env.'): string
     {
-        $file = base_path('app/Services/MayarService.php');
+        $file = base_path('app/Services/DokuService.php');
 
-        return "[{$waktu}] local.ERROR: {$pesan} {\"userId\":1,\"exception\":\"[object] (App\\\\Exceptions\\\\MayarException(code: 0): {$pesan} at {$file}:88)\n"
-            ."[stacktrace]\n#0 {$file}(35): App\\\\Services\\\\MayarService->kirim()\n#1 {main}\n\"} \n";
+        return "[{$waktu}] local.ERROR: {$pesan} {\"userId\":1,\"exception\":\"[object] (App\\\\Exceptions\\\\DokuException(code: 0): {$pesan} at {$file}:88)\n"
+            ."[stacktrace]\n#0 {$file}(35): App\\\\Services\\\\DokuService->kirim()\n#1 {main}\n\"} \n";
     }
 
     private function tulis(string $nama, string $isi, ?int $waktuUbah = null): void
@@ -75,11 +75,11 @@ class LogErrorTest extends TestCase
         $this->assertSame('error', $entri['level']);
         $this->assertSame('2026-11-18 10:24:59', $entri['waktu']);
         $this->assertSame('local', $entri['lingkungan']);
-        $this->assertSame('MAYAR_API_KEY belum diisi di .env.', $entri['pesan']);
-        $this->assertSame('App\Exceptions\MayarException', $entri['kelas']);
-        $this->assertSame('app/Services/MayarService.php:88', $entri['lokasi']);
+        $this->assertSame('DOKU_SECRET_KEY belum diisi di .env.', $entri['pesan']);
+        $this->assertSame('App\Exceptions\DokuException', $entri['kelas']);
+        $this->assertSame('app/Services/DokuService.php:88', $entri['lokasi']);
         $this->assertStringContainsString('[stacktrace]', $entri['detail']);
-        $this->assertStringContainsString('App\Services\MayarService->kirim()', $entri['detail']);
+        $this->assertStringContainsString('App\Services\DokuService->kirim()', $entri['detail']);
         $this->assertFalse($hasil['terpotong']);
     }
 
@@ -126,8 +126,8 @@ class LogErrorTest extends TestCase
         $layanan = app(LogErrorService::class);
 
         $this->assertCount(1, $layanan->cari('KUNCI HILANG')['entri']);
-        $this->assertCount(1, $layanan->cari('MayarException')['entri']);
-        $this->assertCount(1, $layanan->cari('Services/MayarService.php')['entri']);
+        $this->assertCount(1, $layanan->cari('DokuException')['entri']);
+        $this->assertCount(1, $layanan->cari('Services/DokuService.php')['entri']);
         $this->assertCount(2, $layanan->cari('')['entri']);
         $this->assertCount(0, $layanan->cari('tidak ketemu di mana pun')['entri']);
     }
@@ -204,7 +204,7 @@ class LogErrorTest extends TestCase
             ->component('superadmin/LogError')
             ->where('daftar.total', 1)
             ->where('daftar.data.0.pesan', 'Halaman uji')
-            ->where('daftar.data.0.lokasi', 'app/Services/MayarService.php:88')
+            ->where('daftar.data.0.lokasi', 'app/Services/DokuService.php:88')
             ->where('filter', ['q' => '', 'level' => 'error_ke_atas', 'perHalaman' => 25])
             ->where('pilihanPerHalaman', [25, 50, 100])
             ->where('pilihanLevel.0.nilai', 'error_ke_atas')

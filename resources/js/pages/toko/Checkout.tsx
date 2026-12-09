@@ -264,7 +264,7 @@ function usePromo(url: string, simpanKode: (kode: string) => void) {
  * /checkout: port of Fuzio's CheckoutSection. Delivery details on the left,
  * order summary and payment on the right. Only the address is sent: the
  * server recalculates every price, creates the order and sends the customer
- * to Mayar's payment page.
+ * to DOKU's payment page.
  */
 export default function Checkout({
     keranjang,
@@ -354,7 +354,7 @@ export default function Checkout({
                 <div className="container">
                     {bypassBayar ? (
                         <div className="gd-sandbox" role="note">
-                            MODE UJI: Mayar dilewati. Pesanan dibuat tanpa pembayaran, lalu tandai dibayar lewat gelembung di kanan.
+                            MODE UJI: DOKU dilewati. Pesanan dibuat tanpa pembayaran, lalu tandai dibayar lewat gelembung di kanan.
                         </div>
                     ) : (
                         sandbox && (
@@ -672,7 +672,7 @@ export default function Checkout({
                                         </table>
 
                                         <div className="gd-pembayaran mt-4">
-                                            <strong>Pembayaran online lewat Mayar</strong>
+                                            <strong>Pembayaran online lewat DOKU</strong>
                                             <p className="mb-0">
                                                 QRIS, transfer virtual account bank, atau e-wallet. Anda diarahkan ke halaman pembayaran setelah menekan tombol di bawah.
                                             </p>

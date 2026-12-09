@@ -34,7 +34,7 @@ class Tenant extends Model
 
     /**
      * Harga langganan tahunan per paket, dipakai TenantRegistrationController
-     * untuk bikin invoice Mayar sekaligus ditampilkan di halaman /daftar dan
+     * untuk bikin invoice DOKU sekaligus ditampilkan di halaman /daftar dan
      * /sistem-booking, supaya tidak ada dua sumber angka yang bisa beda sendiri-sendiri.
      *
      * @var array<string, int>
@@ -116,7 +116,7 @@ class Tenant extends Model
     }
 
     /**
-     * Kode referensi unik untuk mencocokkan invoice Mayar kembali ke tenant
+     * Kode referensi unik untuk mencocokkan invoice DOKU kembali ke tenant
      * ini di webhook (lihat PaymentService::createLanggananTransaction()),
      * sama seperti Booking::generateKodeBooking() tapi tanpa
      * withoutGlobalScopes() karena Tenant tidak pakai BelongsToTenant.

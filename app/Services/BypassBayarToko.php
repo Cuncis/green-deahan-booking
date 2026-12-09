@@ -12,19 +12,19 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 
 /**
- * SEMENTARA, hapus setelah sandbox Mayar bisa dipakai lagi.
+ * SEMENTARA, hapus setelah sandbox DOKU teruji.
  *
- * Mode uji bayar toko: selama sandbox Mayar mati, superadmin bisa menguji
- * alur toko sampai selesai tanpa Mayar. Dinyalakan dari halaman Pesanan Toko
+ * Mode uji bayar toko: selama sandbox DOKU belum teruji, superadmin bisa menguji
+ * alur toko sampai selesai tanpa DOKU. Dinyalakan dari halaman Pesanan Toko
  * di superadmin. Saat aktif dan yang membuka adalah superadmin yang login:
- * checkout tidak memanggil Mayar, dan halaman pesanan menampilkan gelembung
+ * checkout tidak memanggil DOKU, dan halaman pesanan menampilkan gelembung
  * "Tandai dibayar". Pengunjung biasa tidak terpengaruh sama sekali.
  */
 class BypassBayarToko
 {
     public const KUNCI = 'toko_bypass_bayar';
 
-    public const CATATAN = 'Dibayar lewat mode uji (bypass Mayar), bukan pembayaran sungguhan.';
+    public const CATATAN = 'Dibayar lewat mode uji (bypass DOKU), bukan pembayaran sungguhan.';
 
     public function aktif(): bool
     {
@@ -42,7 +42,7 @@ class BypassBayarToko
     }
 
     /**
-     * Tandai pesanan dibayar seperti ProsesPembayaranToko, tanpa cek ke Mayar.
+     * Tandai pesanan dibayar seperti ProsesPembayaranToko, tanpa cek ke DOKU.
      * Mengembalikan false kalau pesanan sudah tidak menunggu pembayaran.
      */
     public function tandaiDibayar(Order $order): bool

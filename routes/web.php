@@ -23,7 +23,7 @@ use App\Http\Controllers\Superadmin\KeamananLoginController;
 use App\Http\Controllers\Superadmin\LogErrorController;
 use App\Http\Controllers\Superadmin\MediaAdminController;
 use App\Http\Controllers\Superadmin\NotifikasiController;
-use App\Http\Controllers\Superadmin\PengaturanMayarController;
+use App\Http\Controllers\Superadmin\PengaturanDokuController;
 use App\Http\Controllers\Superadmin\PengaturanNotifikasiController;
 use App\Http\Controllers\Superadmin\SeoAdminController;
 use App\Http\Controllers\Superadmin\SuperadminController;
@@ -133,7 +133,7 @@ $situsKorporat = function () {
     Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 
     // Toko online (dropship), lihat App\Http\Controllers\Toko. Keranjang di
-    // session, harga selalu dihitung ulang di server, bayar lewat Mayar.
+    // session, harga selalu dihitung ulang di server, bayar lewat DOKU.
     Route::get('/checkout/ongkir', [CheckoutController::class, 'ongkir'])->middleware('throttle:ongkir-toko')->name('checkout.ongkir');
     Route::get('/checkout/promo', [CheckoutController::class, 'promo'])->middleware('throttle:promo-toko')->name('checkout.promo');
     Route::get('/wilayah', [WilayahController::class, 'index'])->middleware('throttle:120,1')->name('wilayah');
@@ -151,7 +151,7 @@ $situsKorporat = function () {
     Route::get('/lacak-pesanan', [PesananTokoController::class, 'lacak'])->name('toko.lacak');
     Route::post('/lacak-pesanan', [PesananTokoController::class, 'cari'])->middleware('throttle:10,1')->name('toko.lacak.cari');
     Route::get('/pesanan/{token}', [PesananTokoController::class, 'show'])->where('token', '[A-Za-z0-9]{40}')->name('toko.pesanan');
-    // SEMENTARA: mode uji bayar (BypassBayarToko), hapus setelah sandbox Mayar hidup.
+    // SEMENTARA: mode uji bayar (BypassBayarToko), hapus setelah sandbox DOKU teruji.
     Route::post('/pesanan/{token}/bypass-bayar', [PesananTokoController::class, 'bypassBayar'])->middleware(['auth', 'throttle:30,1'])->where('token', '[A-Za-z0-9]{40}')->name('toko.pesanan.bypass');
 };
 
@@ -241,11 +241,11 @@ Route::middleware(['auth', 'verified', 'check.superadmin'])
         Route::get('/keamanan-login', [KeamananLoginController::class, 'index'])->name('keamanan-login');
         Route::get('/pengaturan/notifikasi', [PengaturanNotifikasiController::class, 'edit'])->name('notifikasi.pengaturan');
 
-        // Pembayaran Mayar: kredensial sandbox/produksi dan pindah mode.
-        Route::get('/pengaturan/mayar', [PengaturanMayarController::class, 'edit'])->name('mayar');
-        Route::put('/pengaturan/mayar', [PengaturanMayarController::class, 'update'])->name('mayar.simpan');
-        Route::post('/pengaturan/mayar/mode', [PengaturanMayarController::class, 'mode'])->middleware('throttle:10,1')->name('mayar.mode');
-        Route::post('/pengaturan/mayar/uji', [PengaturanMayarController::class, 'uji'])->middleware('throttle:10,1')->name('mayar.uji');
+        // Pembayaran DOKU: kredensial sandbox/produksi dan pindah mode.
+        Route::get('/pengaturan/doku', [PengaturanDokuController::class, 'edit'])->name('doku');
+        Route::put('/pengaturan/doku', [PengaturanDokuController::class, 'update'])->name('doku.simpan');
+        Route::post('/pengaturan/doku/mode', [PengaturanDokuController::class, 'mode'])->middleware('throttle:10,1')->name('doku.mode');
+        Route::post('/pengaturan/doku/uji', [PengaturanDokuController::class, 'uji'])->middleware('throttle:10,1')->name('doku.uji');
         Route::put('/pengaturan/notifikasi', [PengaturanNotifikasiController::class, 'update'])->name('notifikasi.simpan');
         Route::post('/pengaturan/notifikasi/uji', [PengaturanNotifikasiController::class, 'uji'])->name('notifikasi.uji');
         Route::post('/notifikasi/baca-semua', [NotifikasiController::class, 'bacaSemua'])->name('notifikasi.baca-semua');
@@ -265,7 +265,7 @@ Route::middleware(['auth', 'verified', 'check.superadmin'])
         Route::prefix('toko')->name('toko.')->group(function () {
             Route::get('/pesanan', [PesananTokoAdminController::class, 'index'])->name('pesanan');
             Route::get('/pesanan/{order}', [PesananTokoAdminController::class, 'show'])->name('pesanan.show');
-            // SEMENTARA: saklar mode uji bayar (BypassBayarToko), hapus setelah sandbox Mayar hidup.
+            // SEMENTARA: saklar mode uji bayar (BypassBayarToko), hapus setelah sandbox DOKU teruji.
             Route::put('/bypass-bayar', [PesananTokoAdminController::class, 'aturBypassBayar'])->name('bypass-bayar');
             Route::post('/pesanan/{order}/status', [PesananTokoAdminController::class, 'ubahStatus'])->name('pesanan.status');
             Route::post('/pesanan/{order}/resi', [PesananTokoAdminController::class, 'tambahResi'])->name('pesanan.resi.tambah');

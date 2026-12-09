@@ -5,12 +5,13 @@ namespace App\Http\Controllers;
 use App\Jobs\KirimNotifikasiWhatsApp;
 use App\Models\Booking;
 use App\Models\JadwalSlot;
-use App\Models\MayarWebhookLog;
+use App\Models\PaymentWebhookLog;
 use App\Models\Pembayaran;
 use App\Models\ReminderLog;
 use App\Models\Tenant;
 use App\Models\TenantInvitation;
 use App\Models\TenantTagihanPerpanjangan;
+use App\Services\DokuService;
 use App\Services\SlotBookingService;
 use App\Services\TenantActivationService;
 use App\Services\WebhookTokoService;
@@ -28,48 +29,56 @@ class PembayaranController extends Controller
     ) {}
 
     /**
-     * Endpoint webhook dari Mayar. Tidak lewat middleware IdentifikasiTenant
-     * karena yang memanggil adalah server Mayar, bukan browser customer,
-     * jadi tenant_id diambil dari data booking yang tersimpan, bukan dari
-     * domain. Lihat references/multi-tenant.md.
+     * Notifikasi HTTP dari DOKU. Tidak lewat middleware IdentifikasiTenant
+     * karena yang memanggil adalah server DOKU, bukan browser customer, jadi
+     * tenant_id diambil dari data yang tersimpan, bukan dari domain. Lihat
+     * references/multi-tenant.md.
+     *
+     * Satu Notification URL dipakai bersama. Notifikasi dicocokkan lewat
+     * order.invoice_number, yaitu kode milik kita yang dikirim saat membuat
+     * pembayaran (lihat PaymentService): kode pesanan toko, kode tagihan
+     * perpanjangan, kode pendaftaran tenant, atau kode booking.
      */
-    public function webhook(Request $request): JsonResponse
+    public function webhook(Request $request, DokuService $doku): JsonResponse
     {
-        if (! $this->verifyMayarToken($request)) {
+        if (! $doku->notifikasiSah($request)) {
             return $this->tolakWebhook($request);
         }
 
-        // Semua webhook yang lolos token dicatat. Isinya dari body JSON saja,
-        // token (query string) tidak ikut tersimpan.
         $payload = $request->json()->all();
-        $log = MayarWebhookLog::create([
-            'event' => is_string($payload['event'] ?? null) ? $payload['event'] : null,
-            'payment_id' => is_string($payload['data']['id'] ?? null) ? $payload['data']['id'] : null,
+        $data = $this->parseNotifikasiDoku($payload);
+
+        $log = PaymentWebhookLog::create([
+            'event' => is_string($payload['transaction']['status'] ?? null) ? $payload['transaction']['status'] : null,
+            'payment_id' => $data['kode'] ?? null,
             'payload' => $payload,
         ]);
 
-        // Satu URL webhook Mayar dipakai bersama: pembayaran pesanan toko diteruskan ke WebhookTokoService.
-        $pesananToko = $this->webhookToko->cariPesanan($payload);
+        if (! $data) {
+            $log->update(['result' => 'ditolak', 'message' => 'Isi notifikasi tidak dikenali.', 'processed_at' => now()]);
+
+            return response()->json(['message' => 'Isi notifikasi tidak dikenali.'], 400);
+        }
+
+        $pesananToko = $this->webhookToko->cariPesanan($data['kode']);
 
         if ($pesananToko) {
-            return $this->webhookToko->terima($log, $pesananToko);
+            return $this->webhookToko->terima($log, $pesananToko, $data['status']);
         }
 
-        $log->update(['result' => 'booking', 'processed_at' => now()]);
+        if (TenantTagihanPerpanjangan::where('kode', $data['kode'])->exists()) {
+            $log->update(['result' => 'perpanjangan_tenant', 'processed_at' => now()]);
 
-        $data = $this->parseMayarPayload($request);
-
-        if (! $data) {
-            return $this->tolakWebhook($request);
+            return $this->prosesWebhookPerpanjangan($data);
         }
 
-        if ($data['tipe'] === 'langganan_tenant') {
+        if (Tenant::where('kode_pendaftaran', $data['kode'])->exists()) {
+            $log->update(['result' => 'langganan_tenant', 'processed_at' => now()]);
+
             return $this->prosesWebhookLangganan($data);
         }
 
-        if ($data['tipe'] === 'perpanjangan_tenant') {
-            return $this->prosesWebhookPerpanjangan($data);
-        }
+        $log->update(['result' => 'booking', 'processed_at' => now()]);
 
         return $this->prosesWebhookBooking($data);
     }
@@ -79,13 +88,13 @@ class PembayaranController extends Controller
      * `menunggu`. Command booking:lepas-slot-kadaluarsa dan pembatalan admin
      * mengubah booking dan slot bersamaan, jadi begitu booking `dibatalkan`
      * slotnya bisa sudah dipegang atau dibooking customer lain. Webhook yang
-     * telat (invoice Mayar berlaku 2 jam, hold slot hanya beberapa menit)
+     * telat (invoice DOKU berlaku 2 jam, hold slot hanya beberapa menit)
      * tidak boleh menimpa slot itu.
      *
      * Urutan lock: slot dulu, baru booking, sama dengan command pelepas slot,
      * supaya keduanya tidak saling deadlock.
      *
-     * @param  array{tipe: string, kode: string, status: string, metode: ?string, jumlah: int, kode_transaksi_gateway: string, raw: array<string, mixed>}  $data
+     * @param  array{kode: string, status: string, metode: string, jumlah: int, kode_transaksi_gateway: string, raw: array<string, mixed>}  $data
      */
     private function prosesWebhookBooking(array $data): JsonResponse
     {
@@ -105,7 +114,7 @@ class PembayaranController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            // Webhook yang sama dikirim ulang Mayar: sudah dicatat dan diproses,
+            // Notifikasi yang sama dikirim ulang DOKU: sudah dicatat dan diproses,
             // jangan buat baris pembayaran kedua dan jangan proses lagi.
             $sudahDiproses = Pembayaran::where('booking_id', $booking->id)
                 ->where('kode_transaksi_gateway', $data['kode_transaksi_gateway'])
@@ -116,18 +125,24 @@ class PembayaranController extends Controller
                 return response()->json(['message' => 'Webhook diterima.']);
             }
 
+            // Nominal tidak cocok: jangan dicatat sebagai uang masuk (sukses),
+            // supaya laporan yang menjumlahkan pembayaran sukses tidak ikut.
+            $nominalBeda = $data['status'] === 'sukses' && $data['jumlah'] !== (int) $booking->total_bayar;
+
             Pembayaran::create([
                 'tenant_id' => $booking->tenant_id,
                 'booking_id' => $booking->id,
                 'metode' => $data['metode'],
                 'jumlah' => $data['jumlah'],
-                'status' => $data['status'],
+                'status' => $nominalBeda ? 'pending' : $data['status'],
                 'kode_transaksi_gateway' => $data['kode_transaksi_gateway'],
                 'raw_response_gateway' => $data['raw'],
-                'waktu_bayar' => $data['status'] === 'sukses' ? now() : null,
+                'waktu_bayar' => $data['status'] === 'sukses' && ! $nominalBeda ? now() : null,
             ]);
 
-            if ($data['status'] === 'sukses') {
+            if ($nominalBeda) {
+                $this->catatNominalBeda('booking', $data['kode'], $data['jumlah'], (int) $booking->total_bayar);
+            } elseif ($data['status'] === 'sukses') {
                 $this->konfirmasiBooking($booking, $slot, $data['jumlah']);
             } elseif ($data['status'] === 'gagal') {
                 $this->batalkanBooking($booking, $slot);
@@ -138,7 +153,7 @@ class PembayaranController extends Controller
     }
 
     /**
-     * Webhook yang dikirim ulang Mayar (booking sudah dikonfirmasi) tidak
+     * Notifikasi yang dikirim ulang DOKU (booking sudah dikonfirmasi) tidak
      * melakukan apa-apa lagi. Pembayaran yang telat (booking sudah
      * dibatalkan) hanya dihormati kalau slotnya masih kosong; kalau tidak,
      * uangnya sudah diterima tapi slotnya tidak boleh disentuh, jadi dicatat
@@ -218,7 +233,7 @@ class PembayaranController extends Controller
 
     /**
      * Hanya booking yang masih `menunggu` yang dibatalkan dan melepas slotnya.
-     * EXPIRED dari Mayar bisa datang berjam-jam kemudian, saat slotnya sudah
+     * EXPIRED dari DOKU bisa datang berjam-jam kemudian, saat slotnya sudah
      * dibooking customer lain.
      */
     private function batalkanBooking(Booking $booking, ?JadwalSlot $slot): void
@@ -237,8 +252,10 @@ class PembayaranController extends Controller
      * PaymentService::createLanggananTransaction()), pengganti aktivasi
      * manual lewat `php artisan tenant:activate`. dibayar_at dicek SETELAH
      * lockForUpdate() (bukan sebelumnya) supaya webhook yang dikirim ulang
-     * oleh Mayar tidak memperpanjang tanggal_berakhir dua kali, lihat
+     * oleh DOKU tidak memperpanjang tanggal_berakhir dua kali, lihat
      * references/anti-double-booking.md untuk pola lock-lalu-cek yang sama.
+     *
+     * @param  array{kode: string, status: string, metode: string, jumlah: int, kode_transaksi_gateway: string, raw: array<string, mixed>}  $data
      */
     private function prosesWebhookLangganan(array $data): JsonResponse
     {
@@ -247,7 +264,11 @@ class PembayaranController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            if ($tenant->dibayar_at === null && $data['status'] === 'sukses') {
+            $harga = Tenant::hitungHargaLangganan((string) $tenant->paket, (bool) $tenant->custom_domain_diminta);
+
+            if ($tenant->dibayar_at === null && $data['status'] === 'sukses' && $data['jumlah'] !== $harga) {
+                $this->catatNominalBeda('langganan_tenant', $data['kode'], $data['jumlah'], $harga);
+            } elseif ($tenant->dibayar_at === null && $data['status'] === 'sukses') {
                 $tenant = $this->tenantActivationService->aktifkan($tenant);
                 $tenant->update(['dibayar_at' => now()]);
 
@@ -268,8 +289,10 @@ class PembayaranController extends Controller
      * dikunci di sini baris TenantTagihanPerpanjangan (bukan Tenant),
      * karena kode referensinya (satu per siklus tagihan) ada di baris itu,
      * bukan di tabel tenants. Cek status SETELAH lockForUpdate() supaya
-     * webhook yang dikirim ulang oleh Mayar tidak memperpanjang
+     * notifikasi yang dikirim ulang oleh DOKU tidak memperpanjang
      * tanggal_berakhir dua kali, sama seperti prosesWebhookLangganan().
+     *
+     * @param  array{kode: string, status: string, metode: string, jumlah: int, kode_transaksi_gateway: string, raw: array<string, mixed>}  $data
      */
     private function prosesWebhookPerpanjangan(array $data): JsonResponse
     {
@@ -278,7 +301,9 @@ class PembayaranController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            if ($tagihan->status === 'menunggu' && $data['status'] === 'sukses') {
+            if ($tagihan->status === 'menunggu' && $data['status'] === 'sukses' && $data['jumlah'] !== (int) $tagihan->jumlah) {
+                $this->catatNominalBeda('perpanjangan_tenant', $data['kode'], $data['jumlah'], (int) $tagihan->jumlah);
+            } elseif ($tagihan->status === 'menunggu' && $data['status'] === 'sukses') {
                 $tagihan->update(['status' => 'dibayar', 'dibayar_pada' => now()]);
 
                 $this->tenantActivationService->aktifkan($tagihan->tenant);
@@ -289,99 +314,68 @@ class PembayaranController extends Controller
     }
 
     /**
-     * Terjemahkan notifikasi Mayar ke skema internal yang dipakai
-     * konfirmasiBooking()/batalkanBooking() di atas. Return null kalau
-     * status atau metode pembayaran belum pernah dipetakan (bukan berarti
-     * invalid, tapi lebih aman ditolak daripada salah proses).
+     * Terjemahkan notifikasi DOKU ke skema internal. Return null kalau
+     * invoice, status, atau nominal tidak ada.
      *
-     * Mayar TIDAK mendokumentasikan bentuk payload webhook secara lengkap
-     * (lihat https://docs.mayar.id/integration/webhook), jadi status
-     * dipetakan dari nilai yang dikonfirmasi dokumentasi invoice/detail
-     * (unpaid/paid/expired, lihat https://docs.mayar.id/api-reference/invoice/detail)
-     * ditambah variasi yang dipakai contoh notifikasi payment.received
-     * (SUCCESS). Kalau di sandbox nanti ternyata field/nilai aslinya beda,
-     * raw_response_gateway/tenant di baris terkait menyimpan payload
-     * mentahnya untuk debugging, tinggal tambah pemetaannya di sini.
+     * Hanya SUCCESS yang dianggap lunas dan hanya EXPIRED yang membatalkan.
+     * FAILED dan TIMEOUT menurut DOKU belum final (customer bisa mencoba
+     * metode lain di halaman yang sama), jadi diperlakukan sebagai pending.
+     * Bentuk body berbeda per channel; yang selalu ada: order.invoice_number,
+     * order.amount, transaction.status, channel.id. Lihat
+     * https://developers.doku.com/get-started-with-doku-api/notification
      *
-     * extraData.tipe membedakan invoice booking (dibuat
-     * PaymentService::buildParams()) dari invoice langganan tenant baru
-     * (buildParamsLangganan()) dan invoice perpanjangan tenant
-     * (buildParamsPerpanjangan()), default ke 'booking' untuk invoice lama
-     * yang dibuat sebelum field ini ada. metode pembayaran cuma relevan
-     * untuk booking (disimpan di Pembayaran::metode), jadi TIDAK digatekan
-     * untuk tipe langganan_tenant/perpanjangan_tenant supaya webhook
-     * pembayaran tenant tidak ditolak gara-gara Mayar kirim paymentMethod
-     * yang belum ada di pemetaan booking (mis. transfer bank biasa/kartu
-     * kredit yang tidak relevan buat booking tapi valid buat tenant).
-     *
-     * @return array{tipe: string, kode: string, status: string, metode: ?string, jumlah: int, kode_transaksi_gateway: string, raw: array<string, mixed>}|null
+     * @param  array<string, mixed>  $payload
+     * @return array{kode: string, status: string, metode: string, jumlah: int, kode_transaksi_gateway: string, raw: array<string, mixed>}|null
      */
-    private function parseMayarPayload(Request $request): ?array
+    private function parseNotifikasiDoku(array $payload): ?array
     {
-        $tipe = (string) $request->input('data.extraData.tipe', 'booking');
+        $kode = $payload['order']['invoice_number'] ?? null;
+        $jumlah = $payload['order']['amount'] ?? null;
+        $statusDoku = strtoupper((string) ($payload['transaction']['status'] ?? ''));
 
-        if (! in_array($tipe, ['booking', 'langganan_tenant', 'perpanjangan_tenant'], true)) {
+        if (! is_string($kode) || $kode === '' || ! is_numeric($jumlah) || $statusDoku === '') {
             return null;
         }
 
-        $status = match (strtoupper((string) $request->input('data.status'))) {
-            'PAID', 'SUCCESS', 'SETTLED' => 'sukses',
-            'EXPIRED', 'FAILED', 'CANCELLED', 'CANCELED' => 'gagal',
-            'UNPAID', 'PENDING', 'CREATED' => 'pending',
-            default => null,
-        };
-
-        $metode = match (strtoupper((string) $request->input('data.paymentMethod'))) {
-            'QRIS' => 'qris',
-            'VA', 'VIRTUAL_ACCOUNT', 'BANK_TRANSFER' => 'va',
-            'EWALLET', 'GOPAY', 'OVO', 'DANA', 'SHOPEEPAY', 'LINKAJA' => 'ewallet',
-            default => null,
-        };
-
-        $kode = (string) $request->input('data.extraData.noCustomer');
-        $jumlah = $request->input('data.amount');
-
-        if ($status === null || $kode === '' || $jumlah === null) {
-            return null;
-        }
-
-        if ($tipe === 'booking' && $metode === null) {
-            return null;
-        }
+        $channel = strtoupper((string) ($payload['channel']['id'] ?? ''));
+        $idTransaksi = $payload['transaction']['original_request_id'] ?? null;
 
         return [
-            'tipe' => $tipe,
             'kode' => $kode,
-            'status' => $status,
-            'metode' => $metode,
+            'status' => match ($statusDoku) {
+                'SUCCESS' => 'sukses',
+                'EXPIRED' => 'gagal',
+                default => 'pending',
+            },
+            'metode' => match (true) {
+                $channel === 'QRIS' => 'qris',
+                str_starts_with($channel, 'VIRTUAL_ACCOUNT') => 'va',
+                str_starts_with($channel, 'EMONEY') => 'ewallet',
+                default => 'lainnya',
+            },
             'jumlah' => (int) round((float) $jumlah),
-            'kode_transaksi_gateway' => (string) $request->input('data.transactionId', $request->input('data.id')),
-            'raw' => (array) $request->input('data'),
+            'kode_transaksi_gateway' => is_string($idTransaksi) && $idTransaksi !== '' ? $idTransaksi : $kode,
+            'raw' => $payload,
         ];
     }
 
     /**
-     * Verifikasi webhook Mayar: shared secret dikirim sebagai query string
-     * di URL webhook yang didaftarkan sendiri di dashboard Mayar
-     * (.../api/webhook/pembayaran?token=MAYAR_WEBHOOK_TOKEN), bukan lewat
-     * signature header seperti Midtrans/Xendit. Mayar tidak mendokumentasikan
-     * mekanisme signing lain untuk webhook-nya.
+     * Nominal yang dibayar tidak sama dengan tagihan: jangan diproses, catat
+     * sebagai error supaya superadmin mendapat peringatan dan mengecek manual.
      */
-    private function verifyMayarToken(Request $request): bool
+    private function catatNominalBeda(string $tipe, string $kode, int $dibayar, int $tagihan): void
     {
-        $expectedToken = config('mayar.webhook_token');
-        $token = (string) $request->query('token');
-
-        if (empty($expectedToken) || $token === '') {
-            return false;
-        }
-
-        return hash_equals((string) $expectedToken, $token);
+        Log::error('Nominal pembayaran DOKU tidak sama dengan tagihan, tidak diproses', [
+            'tipe' => $tipe,
+            'kode' => $kode,
+            'dibayar' => $dibayar,
+            'tagihan' => $tagihan,
+        ]);
     }
 
     private function tolakWebhook(Request $request): JsonResponse
     {
-        Log::warning('Webhook signature invalid', ['ip' => $request->ip()]);
+        Log::warning('Tanda tangan notifikasi DOKU tidak valid', ['ip' => $request->ip()]);
 
         return response()->json(['message' => 'Unauthorized'], 401);
     }

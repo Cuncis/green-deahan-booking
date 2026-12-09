@@ -70,7 +70,7 @@ class PesananTokoAdminController extends Controller
                 'label' => $s->label(),
                 'jumlah' => Order::where('status', $s)->count(),
             ])->push(['nilai' => self::FILTER_PERLU_REFUND, 'label' => 'Perlu refund', 'jumlah' => Order::menungguRefund()->count()])->all(),
-            // SEMENTARA (BypassBayarToko): hapus setelah sandbox Mayar hidup.
+            // SEMENTARA (BypassBayarToko): hapus setelah sandbox DOKU teruji.
             'bypassBayar' => ['aktif' => $bypass->aktif(), 'url' => route('superadmin.toko.bypass-bayar')],
         ]);
     }
@@ -151,7 +151,7 @@ class PesananTokoAdminController extends Controller
                     'oleh' => $item->user?->name,
                     'waktu' => $item->created_at->timezone('Asia/Jakarta')->format('d/m/Y H:i'),
                 ])->all(),
-                'mayarId' => $order->mayar_payment_id,
+                'invoiceDoku' => $order->payment_link ? $order->code : null,
                 'langkahBerikutnya' => collect($order->status->langkahBerikutnya())->map(fn (OrderStatus $s) => ['nilai' => $s->value, 'label' => $s->label()])->all(),
                 'statusUrl' => route('superadmin.toko.pesanan.status', $order),
                 'catatanUrl' => route('superadmin.toko.pesanan.catatan', $order),

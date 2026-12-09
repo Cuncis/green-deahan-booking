@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\OrderStatus;
-use App\Exceptions\MayarException;
+use App\Exceptions\DokuException;
 use App\Mail\PesananTokoDibatalkan;
 use App\Mail\PesananTokoDikirim;
 use App\Mail\PesananTokoDiterima;
@@ -12,7 +12,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\Supplier;
 use App\Models\User;
-use App\Services\MayarService;
+use App\Services\DokuService;
 use App\Services\PesanPesananTokoService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -24,7 +24,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
- * Admin toko di /superadmin/toko dan MayarService.
+ * Admin toko di /superadmin/toko dan DokuService.
  */
 class TokoAdminTest extends TestCase
 {
@@ -690,36 +690,36 @@ class TokoAdminTest extends TestCase
         );
     }
 
-    public function test_mayar_service_menolak_server_produksi_saat_mode_sandbox(): void
+    public function test_doku_service_menolak_server_produksi_saat_mode_sandbox(): void
     {
         Http::fake();
-        config(['mayar.env' => 'sandbox', 'mayar.base_url' => 'https://api.mayar.id', 'mayar.api_key' => 'kunci-uji']);
+        config(['doku.env' => 'sandbox', 'doku.base_url' => 'https://api.doku.com']);
 
         try {
-            app(MayarService::class)->getPayment('pay-1');
+            app(DokuService::class)->cekStatus('GD-1');
             $this->fail('Seharusnya ditolak.');
-        } catch (MayarException $galat) {
+        } catch (DokuException $galat) {
             $this->assertStringContainsString('produksi', $galat->getMessage());
         }
 
         Http::assertNothingSent();
     }
 
-    public function test_mayar_service_error_tidak_membocorkan_api_key(): void
+    public function test_doku_service_error_tidak_membocorkan_secret_key(): void
     {
-        Http::fake(['*' => Http::response(['statusCode' => 401, 'messages' => 'unauthorized'], 401)]);
-        config(['mayar.env' => 'sandbox', 'mayar.base_url' => 'https://api.mayar.io', 'mayar.api_key' => 'kunci-sangat-rahasia']);
+        Http::fake(['*' => Http::response(['error' => ['message' => 'unauthorized']], 401)]);
+        config(['doku.secret_key' => 'kunci-sangat-rahasia']);
 
         try {
-            app(MayarService::class)->getPayment('pay-1');
+            app(DokuService::class)->cekStatus('GD-1');
             $this->fail('Seharusnya gagal.');
-        } catch (MayarException $galat) {
+        } catch (DokuException $galat) {
             $this->assertStringContainsString('401', $galat->getMessage());
             $this->assertStringNotContainsString('kunci-sangat-rahasia', $galat->getMessage());
         }
 
-        config(['mayar.api_key' => '']);
-        $this->expectException(MayarException::class);
-        app(MayarService::class)->getPayment('pay-1');
+        config(['doku.secret_key' => '']);
+        $this->expectException(DokuException::class);
+        app(DokuService::class)->cekStatus('GD-1');
     }
 }

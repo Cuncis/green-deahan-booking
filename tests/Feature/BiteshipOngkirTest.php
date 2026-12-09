@@ -43,8 +43,6 @@ class BiteshipOngkirTest extends TestCase
             'biteship.cadangan_persen' => 0,
             'biteship.ongkir_darurat' => false,
             'toko.ongkir_flat' => 15000,
-            'mayar.api_key' => 'kunci-mayar-uji',
-            'mayar.env' => 'sandbox',
         ]);
 
         foreach ([
@@ -82,7 +80,7 @@ class BiteshipOngkirTest extends TestCase
                 ['jne', 'JNE', 'reg', 'Reguler', 11000, '2 - 3'],
                 ['jnt', 'J&T', 'ez', 'EZ', 14000, '2 - 3'],
             ])),
-            'api.mayar.io/hl/v2/payments/create' => Http::response(['statusCode' => 200, 'data' => ['id' => 'pay-1', 'transactionId' => 't-1', 'link' => 'https://testingmayar.myr.id/pl/abc']]),
+            self::URL_CHECKOUT_DOKU => $this->responsCheckoutDoku('https://sandbox.doku.com/checkout-link-v2/abc'),
         ]);
     }
 
@@ -327,7 +325,7 @@ class BiteshipOngkirTest extends TestCase
         config(['biteship.ongkir_darurat' => true, 'toko.ongkir_flat' => 17000]);
         Http::fake([
             self::URL_TARIF => Http::response(['success' => false, 'code' => 50000000, 'error' => 'Server error'], 500),
-            'api.mayar.io/hl/v2/payments/create' => Http::response(['statusCode' => 200, 'data' => ['id' => 'pay-1', 'transactionId' => 't-1', 'link' => 'https://testingmayar.myr.id/pl/abc']]),
+            self::URL_CHECKOUT_DOKU => $this->responsCheckoutDoku('https://sandbox.doku.com/checkout-link-v2/abc'),
         ]);
         $this->isiKeranjang($this->produk(['sell_price' => 95000]));
 
@@ -424,13 +422,13 @@ class BiteshipOngkirTest extends TestCase
         $this->isiKeranjang($this->produk(['sell_price' => 95000]), 2);
 
         $this->post(self::SITUS.'/checkout', $this->dataCheckout(['shipping_cost' => 1, 'total' => 1, 'price' => 1]))
-            ->assertRedirect('https://testingmayar.myr.id/pl/abc');
+            ->assertRedirect('https://sandbox.doku.com/checkout-link-v2/abc');
 
         $order = Order::sole();
         $this->assertSame([190000, 11000, 201000], [$order->subtotal, $order->shipping_cost, $order->total]);
         $this->assertSame(['jne', 'reg', 'JNE Reguler', '2 - 3 hari'], [$order->courier_code, $order->courier_service_code, $order->courier_service_name, $order->shipping_duration]);
         $this->assertSame('JNE Reguler (2 - 3 hari)', $order->layananPengiriman());
-        Http::assertSent(fn (HttpRequest $request) => str_contains($request->url(), 'payments/create') && $request['amount'] === 201000);
+        Http::assertSent(fn (HttpRequest $request) => str_contains($request->url(), 'checkout/v1/payment') && $request['order']['amount'] === 201000);
     }
 
     public function test_checkout_tanpa_layanan_atau_dengan_layanan_tidak_dikenal_ditolak(): void
@@ -465,10 +463,10 @@ class BiteshipOngkirTest extends TestCase
     public function test_tanpa_biteship_checkout_tetap_memakai_ongkir_flat(): void
     {
         config(['biteship.api_key' => null]);
-        Http::fake(['api.mayar.io/hl/v2/payments/create' => Http::response(['statusCode' => 200, 'data' => ['id' => 'pay-1', 'transactionId' => 't-1', 'link' => 'https://testingmayar.myr.id/pl/abc']])]);
+        Http::fake([self::URL_CHECKOUT_DOKU => $this->responsCheckoutDoku('https://sandbox.doku.com/checkout-link-v2/abc')]);
         $this->isiKeranjang($this->produk(['sell_price' => 95000]));
 
-        $this->post(self::SITUS.'/checkout', $this->dataCheckout(['layanan' => '']))->assertRedirect('https://testingmayar.myr.id/pl/abc');
+        $this->post(self::SITUS.'/checkout', $this->dataCheckout(['layanan' => '']))->assertRedirect('https://sandbox.doku.com/checkout-link-v2/abc');
 
         $order = Order::sole();
         $this->assertSame([15000, 110000, null], [$order->shipping_cost, $order->total, $order->layananPengiriman()]);

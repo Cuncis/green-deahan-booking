@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Toko;
 
 use App\Enums\OrderStatus;
-use App\Exceptions\MayarException;
+use App\Exceptions\DokuException;
 use App\Exceptions\OngkirGagalException;
 use App\Exceptions\PromoTokoException;
 use App\Http\Controllers\Controller;
@@ -11,9 +11,10 @@ use App\Http\Requests\Toko\CheckoutRequest;
 use App\Models\Order;
 use App\Models\Wilayah;
 use App\Services\BypassBayarToko;
+use App\Services\DokuService;
 use App\Services\KeranjangService;
-use App\Services\MayarService;
 use App\Services\OngkirTokoService;
+use App\Services\PaymentService;
 use App\Services\PromoTokoService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -28,13 +29,14 @@ use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 /**
  * Checkout toko: buat pesanan (pending_payment) dari keranjang, lalu buat
- * payment request Mayar dan arahkan pelanggan ke halaman bayar Mayar.
+ * halaman pembayaran DOKU dan arahkan pelanggan ke sana.
  */
 class CheckoutController extends Controller
 {
     public function __construct(
         private readonly KeranjangService $keranjang,
-        private readonly MayarService $mayar,
+        private readonly DokuService $doku,
+        private readonly PaymentService $payment,
         private readonly OngkirTokoService $ongkir,
         private readonly PromoTokoService $promo,
         private readonly BypassBayarToko $bypass,
@@ -50,8 +52,8 @@ class CheckoutController extends Controller
 
         return Inertia::render('toko/Checkout', [
             'keranjang' => $ringkasan,
-            'sandbox' => $this->mayar->modeSandbox(),
-            // SEMENTARA (BypassBayarToko): hapus setelah sandbox Mayar hidup.
+            'sandbox' => $this->doku->modeSandbox(),
+            // SEMENTARA (BypassBayarToko): hapus setelah sandbox DOKU teruji.
             'bypassBayar' => $this->bypass->bolehDipakai(request()->user()),
             // Dropdown alamat butuh data dari `php artisan wilayah:impor`; tanpa itu form menampilkan pemberitahuan.
             'wilayahTersedia' => Wilayah::query()->exists(),
@@ -206,34 +208,34 @@ class CheckoutController extends Controller
             return $order;
         });
 
-        // SEMENTARA (BypassBayarToko): mode uji untuk superadmin, Mayar dilewati. Hapus setelah sandbox Mayar hidup.
+        // SEMENTARA (BypassBayarToko): mode uji untuk superadmin, DOKU dilewati. Hapus setelah sandbox DOKU teruji.
         if ($this->bypass->bolehDipakai($request->user())) {
             $this->keranjang->kosongkan();
 
-            return redirect()->to(url($order->pathStatus()))->with('success', 'Mode uji: pesanan dibuat tanpa Mayar. Klik gelembung di kanan untuk menandai dibayar.');
+            return redirect()->to(url($order->pathStatus()))->with('success', 'Mode uji: pesanan dibuat tanpa DOKU. Klik gelembung di kanan untuk menandai dibayar.');
         }
 
-        // Panggilan ke Mayar di LUAR transaksi supaya database tidak terkunci selama menunggu jaringan.
+        // Panggilan ke DOKU di LUAR transaksi supaya database tidak terkunci selama menunggu jaringan.
         try {
-            $pembayaran = $this->mayar->createPayment($order);
-        } catch (MayarException $galat) {
+            $pembayaran = $this->payment->createTokoTransaction($order);
+        } catch (DokuException $galat) {
             report($galat);
             $order->update([
                 'status' => OrderStatus::Cancelled,
-                'admin_notes' => 'Gagal membuat pembayaran Mayar: '.$galat->getMessage(),
+                'admin_notes' => 'Gagal membuat pembayaran DOKU: '.$galat->getMessage(),
             ]);
 
             return back()->withInput()->with('error', 'Halaman pembayaran gagal dibuat. Keranjang kamu masih tersimpan, silakan coba lagi sebentar lagi.');
         }
 
         $order->update([
-            'mayar_payment_id' => $pembayaran['id'],
-            'mayar_payment_link' => $pembayaran['link'],
+            'payment_token' => $pembayaran['token_id'] !== '' ? $pembayaran['token_id'] : null,
+            'payment_link' => $pembayaran['redirect_url'],
         ]);
 
         $this->keranjang->kosongkan();
 
-        // Halaman Mayar ada di domain lain, jadi pakai redirect penuh (bukan kunjungan Inertia).
-        return Inertia::location($pembayaran['link']);
+        // Halaman DOKU ada di domain lain, jadi pakai redirect penuh (bukan kunjungan Inertia).
+        return Inertia::location((string) $pembayaran['redirect_url']);
     }
 }

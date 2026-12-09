@@ -46,8 +46,6 @@ class RajaOngkirTest extends TestCase
             'biteship.cadangan_persen' => 0,
             'biteship.ongkir_darurat' => false,
             'toko.ongkir_flat' => 15000,
-            'mayar.api_key' => 'kunci-mayar-uji',
-            'mayar.env' => 'sandbox',
         ]);
 
         foreach ([
@@ -83,7 +81,7 @@ class RajaOngkirTest extends TestCase
                 ['name' => 'J&T Express', 'code' => 'jnt', 'service' => 'EZ', 'description' => 'Economy', 'cost' => 14000, 'etd' => '2-3 day'],
                 ['name' => 'SiCepat Ekspres', 'code' => 'sicepat', 'service' => 'BEST', 'description' => 'Besok Sampai Tujuan', 'cost' => 32000, 'etd' => '1 day'],
             ]] : ['meta' => ['message' => 'Success', 'code' => 200, 'status' => 'success'], 'data' => $tarif], $statusTarif),
-            'api.mayar.io/hl/v2/payments/create' => Http::response(['statusCode' => 200, 'data' => ['id' => 'pay-ro', 'transactionId' => 't-1', 'link' => 'https://testingmayar.myr.id/pl/abc']]),
+            self::URL_CHECKOUT_DOKU => $this->responsCheckoutDoku('https://sandbox.doku.com/checkout-link-v2/abc'),
         ]);
     }
 
@@ -360,7 +358,7 @@ class RajaOngkirTest extends TestCase
             'customer_name' => 'Budi Santoso', 'setuju' => '1', 'phone' => '081234567890', 'email' => 'budi@contoh.com',
             'address' => 'Jl. Melati No. 10, RT 01/RW 02', 'wilayah_kode' => '31.74.01.1001',
             'layanan' => 'jne:reg', 'shipping_cost' => 1,
-        ])->assertRedirect('https://testingmayar.myr.id/pl/abc');
+        ])->assertRedirect('https://sandbox.doku.com/checkout-link-v2/abc');
 
         $order = Order::firstOrFail();
         $this->assertSame(11000, $order->shipping_cost);

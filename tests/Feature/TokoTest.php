@@ -13,7 +13,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 /**
- * Halaman toko pelanggan, keranjang, dan checkout (Mayar dipalsukan dengan Http::fake()).
+ * Halaman toko pelanggan, keranjang, dan checkout (DOKU dipalsukan dengan Http::fake()).
  */
 class TokoTest extends TestCase
 {
@@ -25,7 +25,7 @@ class TokoTest extends TestCase
     {
         parent::setUp();
 
-        config(['mayar.env' => 'sandbox', 'mayar.base_url' => 'https://api.mayar.io', 'mayar.api_key' => 'kunci-uji', 'toko.ongkir_flat' => 15000]);
+        config(['toko.ongkir_flat' => 15000]);
     }
 
     private function produk(array $override = []): Product
@@ -37,15 +37,9 @@ class TokoTest extends TestCase
         ], $override));
     }
 
-    private function fakeMayarBerhasil(): void
+    private function fakeDokuBerhasil(): void
     {
-        Http::fake([
-            'api.mayar.io/hl/v2/payments/create' => Http::response([
-                'statusCode' => 200,
-                'messages' => 'success',
-                'data' => ['id' => 'pay-uuid-123', 'transactionId' => 'trx-1', 'link' => 'https://testingmayar.myr.id/pl/abc123'],
-            ]),
-        ]);
+        Http::fake([self::URL_CHECKOUT_DOKU => $this->responsCheckoutDoku('https://sandbox.doku.com/checkout-link-v2/abc123', 'token-123')]);
     }
 
     /**
@@ -237,9 +231,9 @@ class TokoTest extends TestCase
         $this->get(self::SITUS.'/keranjang')->assertInertia(fn (Assert $page) => $page->has('keranjang.items', 0)->where('keranjang.total', 0));
     }
 
-    public function test_checkout_berhasil_membuat_pesanan_dan_mengarahkan_ke_mayar(): void
+    public function test_checkout_berhasil_membuat_pesanan_dan_mengarahkan_ke_doku(): void
     {
-        $this->fakeMayarBerhasil();
+        $this->fakeDokuBerhasil();
         $produk = $this->produk(['sell_price' => 95000, 'cost_price' => 75000, 'name' => 'Bola Padel']);
         $this->post(self::SITUS.'/keranjang', ['product_id' => $produk->id, 'qty' => 2]);
 
@@ -247,15 +241,15 @@ class TokoTest extends TestCase
 
         $response = $this->post(self::SITUS.'/checkout', $this->dataPengiriman());
 
-        $response->assertRedirect('https://testingmayar.myr.id/pl/abc123');
+        $response->assertRedirect('https://sandbox.doku.com/checkout-link-v2/abc123');
 
         $order = Order::with('items')->sole();
         $this->assertSame(OrderStatus::PendingPayment, $order->status);
         $this->assertSame(190000, $order->subtotal);
         $this->assertSame(15000, $order->shipping_cost);
         $this->assertSame(205000, $order->total);
-        $this->assertSame('pay-uuid-123', $order->mayar_payment_id);
-        $this->assertSame('https://testingmayar.myr.id/pl/abc123', $order->mayar_payment_link);
+        $this->assertSame('token-123', $order->payment_token);
+        $this->assertSame('https://sandbox.doku.com/checkout-link-v2/abc123', $order->payment_link);
         $this->assertSame('budi@contoh.com', $order->email);
         $this->assertSame('081234567890', $order->phone);
         $this->assertSame(
@@ -265,19 +259,20 @@ class TokoTest extends TestCase
         $this->assertMatchesRegularExpression('/^GD-\d{8}-[A-Z2-9]{6}$/', $order->code);
         $this->assertSame(['Bola Padel', 95000, 75000, 2], [$order->items[0]->product_name, $order->items[0]->unit_price, $order->items[0]->unit_cost, $order->items[0]->qty]);
 
-        Http::assertSent(fn (HttpRequest $request) => $request->url() === 'https://api.mayar.io/hl/v2/payments/create'
-            && $request->hasHeader('Authorization', 'Bearer kunci-uji')
-            && $request['amount'] === 205000
-            && $request['email'] === 'budi@contoh.com'
-            && $request['extraData'] === ['tipe' => 'toko', 'kode' => $order->code]
-            && $request['redirectUrl'] === self::SITUS.$order->pathStatus());
+        Http::assertSent(fn (HttpRequest $request) => $request->url() === 'https://api-sandbox.doku.com/checkout/v1/payment'
+            && $request->hasHeader('Client-Id', 'TEST-CLIENT-ID')
+            && $request['order']['amount'] === 205000
+            && $request['order']['invoice_number'] === $order->code
+            && $request['customer']['email'] === 'budi@contoh.com'
+            && $request['order']['callback_url'] === self::SITUS.$order->pathStatus()
+            && $request['payment']['payment_due_date'] === (int) config('toko.jam_kedaluwarsa') * 60);
 
         $this->get(self::SITUS.'/keranjang')->assertInertia(fn (Assert $page) => $page->where('jumlahKeranjang', 0));
     }
 
     public function test_harga_dari_klien_diabaikan_saat_checkout(): void
     {
-        $this->fakeMayarBerhasil();
+        $this->fakeDokuBerhasil();
         $produk = $this->produk(['sell_price' => 95000]);
         $this->post(self::SITUS.'/keranjang', ['product_id' => $produk->id, 'qty' => 1, 'price' => 1, 'sell_price' => 1]);
 
@@ -291,12 +286,12 @@ class TokoTest extends TestCase
         $order = Order::with('items')->sole();
         $this->assertSame(110000, $order->total);
         $this->assertSame(95000, $order->items[0]->unit_price);
-        Http::assertSent(fn (HttpRequest $request) => $request['amount'] === 110000);
+        Http::assertSent(fn (HttpRequest $request) => $request['order']['amount'] === 110000);
     }
 
-    public function test_checkout_gagal_di_mayar_membatalkan_pesanan_dan_keranjang_tetap(): void
+    public function test_checkout_gagal_di_doku_membatalkan_pesanan_dan_keranjang_tetap(): void
     {
-        Http::fake(['api.mayar.io/*' => Http::response(['statusCode' => 400, 'messages' => 'invalid amount'], 400)]);
+        Http::fake(['api-sandbox.doku.com/*' => Http::response(['error_messages' => ['invalid amount']], 400)]);
         $produk = $this->produk();
         $this->post(self::SITUS.'/keranjang', ['product_id' => $produk->id]);
 
@@ -307,7 +302,7 @@ class TokoTest extends TestCase
         $order = Order::sole();
         $this->assertSame(OrderStatus::Cancelled, $order->status);
         $this->assertStringContainsString('invalid amount', $order->admin_notes);
-        $this->assertStringNotContainsString('kunci-uji', $order->admin_notes);
+        $this->assertStringNotContainsString('test-doku-secret-key', $order->admin_notes);
         $this->get(self::SITUS.'/keranjang')->assertInertia(fn (Assert $page) => $page->where('jumlahKeranjang', 1));
     }
 
@@ -365,7 +360,7 @@ class TokoTest extends TestCase
 
     public function test_timeline_menunggu_bayar_menandai_pembayaran_sebagai_langkah_sekarang(): void
     {
-        $order = Order::factory()->create(['status' => OrderStatus::PendingPayment, 'paid_at' => null, 'mayar_payment_link' => 'https://mayar.test/pl/1']);
+        $order = Order::factory()->create(['status' => OrderStatus::PendingPayment, 'paid_at' => null, 'payment_link' => 'https://sandbox.doku.com/checkout-link-v2/1']);
 
         $this->get(self::SITUS.$order->pathStatus())->assertInertia(fn (Assert $page) => $page
             ->where('timeline', fn ($langkah) => collect($langkah)->pluck('keadaan', 'kunci')->all() === [
@@ -374,7 +369,7 @@ class TokoTest extends TestCase
             ->where('timeline.0.waktu', fn (?string $waktu) => $waktu !== null)
             ->where('timeline.1.keterangan', fn (string $teks) => str_contains($teks, 'Menunggu pembayaran'))
             ->where('timeline.2.keterangan', '')
-            ->where('pesanan.linkBayar', 'https://mayar.test/pl/1'));
+            ->where('pesanan.linkBayar', 'https://sandbox.doku.com/checkout-link-v2/1'));
     }
 
     public function test_timeline_pesanan_selesai_semua_langkah_selesai(): void

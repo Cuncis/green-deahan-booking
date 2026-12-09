@@ -4,7 +4,7 @@ namespace App\Providers;
 
 use App\Models\Tenant;
 use App\Models\User;
-use App\Services\PengaturanMayar;
+use App\Services\PengaturanDoku;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Http\Request;
@@ -34,10 +34,10 @@ class AppServiceProvider extends ServiceProvider
         // <x-layouts.nama>, bukan cuma lewat @extends/@include klasik.
         Blade::anonymousComponentPath(resource_path('views/layouts'), 'layouts');
 
-        // Kredensial dan mode Mayar dari menu superadmin "Pembayaran Mayar" menimpa .env.
+        // Kredensial dan mode DOKU dari menu superadmin "Pembayaran DOKU" menimpa .env.
         // Dibungkus try: saat migrasi pertama atau tanpa database, .env tetap dipakai.
         try {
-            app(PengaturanMayar::class)->terapkan();
+            app(PengaturanDoku::class)->terapkan();
         } catch (\Throwable) {
             // Tabel pengaturan belum ada: biarkan config dari .env.
         }
@@ -98,7 +98,7 @@ class AppServiceProvider extends ServiceProvider
                 'message' => 'Terlalu banyak percobaan pilih jam, tunggu sebentar sebelum coba lagi.',
             ], 429, $headers)));
 
-        // Checkout toko membuat pesanan dan payment request Mayar: batasi per IP.
+        // Checkout toko membuat pesanan dan halaman pembayaran DOKU: batasi per IP.
         // Tarif ongkir memanggil API Biteship: batasi per IP.
         RateLimiter::for('ongkir-toko', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
 

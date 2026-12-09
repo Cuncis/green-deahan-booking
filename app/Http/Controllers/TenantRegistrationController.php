@@ -37,7 +37,7 @@ class TenantRegistrationController extends Controller
     }
 
     /**
-     * Halaman yang dilihat customer setelah kembali dari Mayar (lihat
+     * Halaman yang dilihat customer setelah kembali dari DOKU (lihat
      * redirectUrl di PaymentService::createLanggananTransaction()).
      * Aktivasi sesungguhnya terjadi lewat webhook
      * (PembayaranController::prosesWebhookLangganan()), yang bisa datang
@@ -152,7 +152,7 @@ class TenantRegistrationController extends Controller
 
         $jumlah = Tenant::hitungHargaLangganan($data['paket'], (bool) $tenant->custom_domain_diminta);
 
-        // Panggilan ke Mayar sengaja setelah semua insert di atas selesai,
+        // Panggilan ke DOKU sengaja setelah semua insert di atas selesai,
         // supaya tenant/fitur/cabang tetap tersimpan walau pembuatan invoice
         // gagal (fallback di bawah), sama seperti pola di
         // BookingController::buatBooking().
@@ -163,7 +163,7 @@ class TenantRegistrationController extends Controller
 
             if ($response['redirect_url']) {
                 // Inertia::location: form dikirim lewat Inertia, jadi redirect ke
-                // domain Mayar harus berupa kunjungan penuh, bukan XHR.
+                // domain DOKU harus berupa kunjungan penuh, bukan XHR.
                 return Inertia::location($response['redirect_url']);
             }
         } catch (\Throwable $e) {
@@ -175,7 +175,7 @@ class TenantRegistrationController extends Controller
 
     /**
      * Status dibaca dari tenant yang sebenarnya (dibayar_at/status_aktif),
-     * karena webhook Mayar bisa datang setelah browser kembali ke sini.
+     * karena notifikasi DOKU bisa datang setelah browser kembali ke sini.
      */
     private function halamanSukses(Tenant $tenant, ?string $pembayaranError = null): Response
     {
@@ -201,7 +201,7 @@ class TenantRegistrationController extends Controller
     /**
      * Kirim email ke admin platform kalau ada pendaftar baru. Informasional
      * saja, TIDAK memblokir apapun, tenant otomatis aktif begitu invoice
-     * Mayar dibayar (lihat PembayaranController::prosesWebhookLangganan()).
+     * DOKU dibayar (lihat PembayaranController::prosesWebhookLangganan()).
      * Best-effort, kegagalan kirim email tidak boleh menggagalkan
      * pendaftaran tenant.
      */
@@ -230,7 +230,7 @@ class TenantRegistrationController extends Controller
         }
 
         $baris[] = '';
-        $baris[] = "Tenant ini otomatis aktif begitu pembayaran Mayar diterima (kode: {$tenant->kode_pendaftaran}).";
+        $baris[] = "Tenant ini otomatis aktif begitu pembayaran DOKU diterima (kode: {$tenant->kode_pendaftaran}).";
         $baris[] = "Kalau perlu override manual (komplimenter, diskon, dst): php artisan tenant:activate {$subdomain}";
 
         try {

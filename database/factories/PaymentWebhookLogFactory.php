@@ -2,13 +2,13 @@
 
 namespace Database\Factories;
 
-use App\Models\MayarWebhookLog;
+use App\Models\PaymentWebhookLog;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<MayarWebhookLog>
+ * @extends Factory<PaymentWebhookLog>
  */
-class MayarWebhookLogFactory extends Factory
+class PaymentWebhookLogFactory extends Factory
 {
     /**
      * Define the model's default state.
@@ -18,9 +18,9 @@ class MayarWebhookLogFactory extends Factory
     public function definition(): array
     {
         return [
-            'event' => 'payment.received',
+            'event' => 'SUCCESS',
             'payment_id' => fake()->uuid(),
-            'payload' => ['event' => 'payment.received'],
+            'payload' => ['transaction' => ['status' => 'SUCCESS']],
             'result' => 'diterima',
         ];
     }

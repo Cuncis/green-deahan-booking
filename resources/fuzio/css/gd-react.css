@@ -1345,7 +1345,7 @@ form.form.checkout-form.gd-form-toko .gd-setuju-legal input[type='checkbox'] {
   text-decoration: underline;
 }
 
-/* SEMENTARA: gelembung mode uji bayar (BypassBayarToko), hapus setelah sandbox Mayar hidup. */
+/* SEMENTARA: gelembung mode uji bayar (BypassBayarToko), hapus setelah sandbox DOKU teruji. */
 .gd-uji-bayar {
   position: fixed;
   right: 16px;

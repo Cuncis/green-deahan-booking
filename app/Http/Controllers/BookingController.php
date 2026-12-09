@@ -127,7 +127,7 @@ class BookingController extends Controller
 
     /**
      * Dipoll dari browser setelah booking dibuat, supaya status pembayaran
-     * otomatis berubah begitu webhook Mayar mengonfirmasi booking (lihat
+     * otomatis berubah begitu notifikasi DOKU mengonfirmasi booking (lihat
      * PembayaranController::webhook()).
      */
     public function cekStatusBooking(Request $request, string $kodeBooking): JsonResponse
@@ -260,13 +260,13 @@ class BookingController extends Controller
             'data' => $booking,
         ];
 
-        // Panggilan ke Mayar sengaja di LUAR DB::transaction() di atas,
+        // Panggilan ke DOKU sengaja di LUAR DB::transaction() di atas,
         // supaya lock row jadwal_slot tidak ketahan selama menunggu network
         // I/O ke gateway pembayaran.
         try {
             // Customer diarahkan kembali ke halaman booking lapangan ini
             // (dengan kode_booking di query string) setelah selesai di
-            // halaman Mayar, supaya halaman booking bisa membuka lagi status
+            // halaman DOKU, supaya halaman booking bisa membuka lagi status
             // pembayaran dan lanjut polling.
             $finishRedirectUrl = route('booking.index', [
                 'lapangan' => $lapanganId,

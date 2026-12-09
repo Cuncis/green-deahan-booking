@@ -108,7 +108,7 @@ class PesananTokoController extends Controller
                 'ongkir' => $order->shipping_cost,
                 'layanan' => $order->layananPengiriman(),
                 'total' => $order->total,
-                'linkBayar' => $order->status === OrderStatus::PendingPayment ? $order->mayar_payment_link : null,
+                'linkBayar' => $order->status === OrderStatus::PendingPayment ? $order->payment_link : null,
                 'pengiriman' => $order->daftarPengiriman(),
                 'alasanBatal' => $order->cancel_reason,
                 'statusRefund' => $order->statusRefund(),
@@ -178,7 +178,7 @@ class PesananTokoController extends Controller
     }
 
     /**
-     * SEMENTARA (BypassBayarToko): tandai dibayar tanpa Mayar. Hanya superadmin
+     * SEMENTARA (BypassBayarToko): tandai dibayar tanpa DOKU. Hanya superadmin
      * yang login dan hanya saat mode uji dinyalakan; selain itu 404.
      */
     public function bypassBayar(string $token, Request $request, BypassBayarToko $bypass): RedirectResponse
