@@ -46,7 +46,7 @@ class LepaskanSlotKadaluarsa extends Command
                 Booking::withoutGlobalScopes()
                     ->where('slot_id', $slot->id)
                     ->where('status_booking', 'menunggu')
-                    ->update(['status_booking' => 'dibatalkan']);
+                    ->update(['status_booking' => 'dibatalkan', 'alasan_pembatalan' => Booking::ALASAN_WAKTU_HABIS]);
 
                 $jumlahDilepas++;
             });

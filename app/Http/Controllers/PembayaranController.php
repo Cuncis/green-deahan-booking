@@ -11,6 +11,7 @@ use App\Models\ReminderLog;
 use App\Models\Tenant;
 use App\Models\TenantInvitation;
 use App\Models\TenantTagihanPerpanjangan;
+use App\Services\SlotBookingService;
 use App\Services\TenantActivationService;
 use App\Services\WebhookTokoService;
 use Carbon\Carbon;
@@ -70,11 +71,50 @@ class PembayaranController extends Controller
             return $this->prosesWebhookPerpanjangan($data);
         }
 
-        return DB::transaction(function () use ($data) {
+        return $this->prosesWebhookBooking($data);
+    }
+
+    /**
+     * Aturan kepemilikan slot: booking hanya memiliki slotnya selama masih
+     * `menunggu`. Command booking:lepas-slot-kadaluarsa dan pembatalan admin
+     * mengubah booking dan slot bersamaan, jadi begitu booking `dibatalkan`
+     * slotnya bisa sudah dipegang atau dibooking customer lain. Webhook yang
+     * telat (invoice Mayar berlaku 2 jam, hold slot hanya beberapa menit)
+     * tidak boleh menimpa slot itu.
+     *
+     * Urutan lock: slot dulu, baru booking, sama dengan command pelepas slot,
+     * supaya keduanya tidak saling deadlock.
+     *
+     * @param  array{tipe: string, kode: string, status: string, metode: ?string, jumlah: int, kode_transaksi_gateway: string, raw: array<string, mixed>}  $data
+     */
+    private function prosesWebhookBooking(array $data): JsonResponse
+    {
+        $slotId = Booking::withoutGlobalScopes()
+            ->where('kode_booking', $data['kode'])
+            ->firstOrFail()
+            ->slot_id;
+
+        return DB::transaction(function () use ($data, $slotId) {
+            $slot = JadwalSlot::withoutGlobalScopes()
+                ->where('id', $slotId)
+                ->lockForUpdate()
+                ->first();
+
             $booking = Booking::withoutGlobalScopes()
                 ->where('kode_booking', $data['kode'])
                 ->lockForUpdate()
                 ->firstOrFail();
+
+            // Webhook yang sama dikirim ulang Mayar: sudah dicatat dan diproses,
+            // jangan buat baris pembayaran kedua dan jangan proses lagi.
+            $sudahDiproses = Pembayaran::where('booking_id', $booking->id)
+                ->where('kode_transaksi_gateway', $data['kode_transaksi_gateway'])
+                ->where('status', $data['status'])
+                ->exists();
+
+            if ($sudahDiproses) {
+                return response()->json(['message' => 'Webhook diterima.']);
+            }
 
             Pembayaran::create([
                 'tenant_id' => $booking->tenant_id,
@@ -88,23 +128,48 @@ class PembayaranController extends Controller
             ]);
 
             if ($data['status'] === 'sukses') {
-                $this->konfirmasiBooking($booking);
+                $this->konfirmasiBooking($booking, $slot, $data['jumlah']);
             } elseif ($data['status'] === 'gagal') {
-                $this->batalkanBooking($booking);
+                $this->batalkanBooking($booking, $slot);
             }
 
             return response()->json(['message' => 'Webhook diterima.']);
         });
     }
 
-    private function konfirmasiBooking(Booking $booking): void
+    /**
+     * Webhook yang dikirim ulang Mayar (booking sudah dikonfirmasi) tidak
+     * melakukan apa-apa lagi. Pembayaran yang telat (booking sudah
+     * dibatalkan) hanya dihormati kalau slotnya masih kosong; kalau tidak,
+     * uangnya sudah diterima tapi slotnya tidak boleh disentuh, jadi dicatat
+     * sebagai error supaya superadmin mendapat peringatan dan mengembalikan
+     * dananya. Booking yang dibatalkan admin (bukan oleh waktu habis) tidak
+     * pernah dihidupkan lagi.
+     */
+    private function konfirmasiBooking(Booking $booking, ?JadwalSlot $slot, int $jumlahDibayar): void
     {
-        $booking->update(['status_booking' => 'dikonfirmasi']);
+        if (in_array($booking->status_booking, ['dikonfirmasi', 'selesai'], true)) {
+            return;
+        }
 
-        $slot = JadwalSlot::withoutGlobalScopes()
-            ->where('id', $booking->slot_id)
-            ->lockForUpdate()
-            ->first();
+        if ($booking->status_booking === 'dibatalkan') {
+            if ($booking->alasan_pembatalan !== Booking::ALASAN_WAKTU_HABIS || ! $this->slotBisaDipakaiLagi($booking, $slot)) {
+                Log::error('Pembayaran booking diterima setelah booking dibatalkan dan slot sudah tidak tersedia, perlu refund manual', [
+                    'kode_booking' => $booking->kode_booking,
+                    'tenant_id' => $booking->tenant_id,
+                    'jumlah' => $jumlahDibayar,
+                ]);
+
+                return;
+            }
+
+            Log::warning('Pembayaran booking telat diterima, slot masih kosong jadi booking dikonfirmasi', [
+                'kode_booking' => $booking->kode_booking,
+                'tenant_id' => $booking->tenant_id,
+            ]);
+        }
+
+        $booking->update(['status_booking' => 'dikonfirmasi', 'alasan_pembatalan' => null]);
 
         $slot?->update(['status' => 'booked', 'hold_sampai' => null, 'hold_token' => null]);
 
@@ -124,14 +189,45 @@ class PembayaranController extends Controller
         KirimNotifikasiWhatsApp::dispatch($booking);
     }
 
-    private function batalkanBooking(Booking $booking): void
+    /**
+     * Slot hanya boleh diambil lagi untuk pembayaran telat kalau benar-benar
+     * kosong, belum lewat jam mulainya, dan tidak ada booking aktif lain yang
+     * menunjuk ke slot yang sama.
+     */
+    private function slotBisaDipakaiLagi(Booking $booking, ?JadwalSlot $slot): bool
     {
-        $booking->update(['status_booking' => 'dibatalkan']);
+        if (! $slot || SlotBookingService::sudahLewat($slot)) {
+            return false;
+        }
 
-        $slot = JadwalSlot::withoutGlobalScopes()
-            ->where('id', $booking->slot_id)
-            ->lockForUpdate()
-            ->first();
+        // Sama dengan SlotBookingService::bisaDitahan(): hold yang kadaluarsa
+        // dan belum jadi booking (token masih ada) dianggap kosong.
+        $kosong = $slot->status === 'kosong'
+            || ($slot->status === 'hold' && $slot->hold_token !== null && $slot->hold_sampai !== null && $slot->hold_sampai->isPast());
+
+        if (! $kosong) {
+            return false;
+        }
+
+        return ! Booking::withoutGlobalScopes()
+            ->where('slot_id', $slot->id)
+            ->where('id', '!=', $booking->id)
+            ->whereIn('status_booking', ['menunggu', 'dikonfirmasi'])
+            ->exists();
+    }
+
+    /**
+     * Hanya booking yang masih `menunggu` yang dibatalkan dan melepas slotnya.
+     * EXPIRED dari Mayar bisa datang berjam-jam kemudian, saat slotnya sudah
+     * dibooking customer lain.
+     */
+    private function batalkanBooking(Booking $booking, ?JadwalSlot $slot): void
+    {
+        if ($booking->status_booking !== 'menunggu') {
+            return;
+        }
+
+        $booking->update(['status_booking' => 'dibatalkan']);
 
         $slot?->update(['status' => 'kosong', 'hold_sampai' => null, 'hold_token' => null]);
     }

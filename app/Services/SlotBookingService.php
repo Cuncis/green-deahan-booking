@@ -203,7 +203,10 @@ class SlotBookingService
         };
     }
 
-    private function sudahLewat(JadwalSlot $slot): bool
+    /**
+     * Jam mulai slot sudah lewat, dihitung di zona Asia/Jakarta.
+     */
+    public static function sudahLewat(JadwalSlot $slot): bool
     {
         return Carbon::parse($slot->tanggal->toDateString().' '.$slot->jam_mulai, self::ZONA_WAKTU)->isPast();
     }

@@ -7,9 +7,11 @@ use App\Models\Booking;
 use App\Models\Cabang;
 use App\Models\JadwalSlot;
 use App\Models\Lapangan;
+use App\Models\ReminderLog;
 use App\Models\Tenant;
 use App\Models\TenantFitur;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
@@ -254,5 +256,202 @@ class PembayaranControllerTest extends TestCase
         $response->assertStatus(401);
         $this->assertSame('menunggu', $booking->fresh()->status_booking);
         $this->assertDatabaseMissing('pembayaran', ['booking_id' => $booking->id]);
+    }
+
+    /**
+     * Booking yang sudah dibatalkan command pelepas slot: slot kosong lagi
+     * (atau sudah dipegang customer lain), invoice Mayar masih bisa dibayar.
+     */
+    private function buatBookingDibatalkan(Tenant $tenant, array $slotOverride = []): Booking
+    {
+        $booking = $this->buatBookingMenunggu($tenant, array_merge(['status' => 'kosong', 'hold_sampai' => null], $slotOverride));
+        $booking->update(['status_booking' => 'dibatalkan', 'alasan_pembatalan' => Booking::ALASAN_WAKTU_HABIS]);
+
+        return $booking;
+    }
+
+    private function bookingLain(Booking $booking, string $status): Booking
+    {
+        return Booking::factory()->create([
+            'tenant_id' => $booking->tenant_id,
+            'slot_id' => $booking->slot_id,
+            'status_booking' => $status,
+        ]);
+    }
+
+    public function test_pembayaran_telat_tidak_menimpa_slot_yang_sudah_dibooking_customer_lain(): void
+    {
+        Queue::fake();
+
+        $telat = $this->buatBookingDibatalkan($this->tenant(), ['status' => 'booked']);
+        $lain = $this->bookingLain($telat, 'dikonfirmasi');
+
+        $this->postWebhook('/api/webhook/pembayaran', $this->payloadWebhook($telat, 'PAID'))->assertOk();
+
+        $this->assertSame('dibatalkan', $telat->fresh()->status_booking);
+        $this->assertSame('booked', $telat->slot->fresh()->status);
+        $this->assertSame('dikonfirmasi', $lain->fresh()->status_booking);
+        $this->assertDatabaseHas('pembayaran', ['booking_id' => $telat->id, 'status' => 'sukses']);
+        Queue::assertNothingPushed();
+    }
+
+    public function test_pembayaran_telat_tidak_menimpa_slot_yang_sedang_ditahan_customer_lain(): void
+    {
+        Queue::fake();
+
+        $telat = $this->buatBookingDibatalkan($this->tenant(), ['status' => 'hold', 'hold_sampai' => now()->addMinutes(5), 'hold_token' => 'token-lain']);
+
+        $this->postWebhook('/api/webhook/pembayaran', $this->payloadWebhook($telat, 'PAID'))->assertOk();
+
+        $this->assertSame('dibatalkan', $telat->fresh()->status_booking);
+        $this->assertSame('hold', $telat->slot->fresh()->status);
+        Queue::assertNothingPushed();
+    }
+
+    public function test_pembayaran_telat_tercatat_sebagai_error_untuk_refund_manual(): void
+    {
+        Log::spy();
+
+        $telat = $this->buatBookingDibatalkan($this->tenant(), ['status' => 'booked']);
+
+        $this->postWebhook('/api/webhook/pembayaran', $this->payloadWebhook($telat, 'PAID'))->assertOk();
+
+        Log::shouldHaveReceived('error')->once()->withArgs(fn (string $pesan, array $konteks) => str_contains($pesan, 'refund manual') && $konteks['kode_booking'] === $telat->kode_booking);
+    }
+
+    public function test_pembayaran_telat_menghidupkan_booking_kalau_slot_masih_kosong(): void
+    {
+        Queue::fake();
+
+        $telat = $this->buatBookingDibatalkan($this->tenant());
+
+        $this->postWebhook('/api/webhook/pembayaran', $this->payloadWebhook($telat, 'PAID'))->assertOk();
+
+        $this->assertSame('dikonfirmasi', $telat->fresh()->status_booking);
+        $this->assertSame('booked', $telat->slot->fresh()->status);
+        Queue::assertPushed(KirimNotifikasiWhatsApp::class);
+    }
+
+    public function test_pembayaran_telat_tidak_menghidupkan_booking_kalau_slot_sudah_lewat(): void
+    {
+        Queue::fake();
+
+        $telat = $this->buatBookingDibatalkan($this->tenant(), ['tanggal' => now()->subDay()->toDateString()]);
+
+        $this->postWebhook('/api/webhook/pembayaran', $this->payloadWebhook($telat, 'PAID'))->assertOk();
+
+        $this->assertSame('dibatalkan', $telat->fresh()->status_booking);
+        $this->assertSame('kosong', $telat->slot->fresh()->status);
+        Queue::assertNothingPushed();
+    }
+
+    public function test_pembayaran_telat_tidak_menghidupkan_booking_kalau_ada_booking_aktif_lain_di_slot_kosong(): void
+    {
+        Queue::fake();
+
+        $telat = $this->buatBookingDibatalkan($this->tenant());
+        $this->bookingLain($telat, 'menunggu');
+
+        $this->postWebhook('/api/webhook/pembayaran', $this->payloadWebhook($telat, 'PAID'))->assertOk();
+
+        $this->assertSame('dibatalkan', $telat->fresh()->status_booking);
+        $this->assertSame('kosong', $telat->slot->fresh()->status);
+        Queue::assertNothingPushed();
+    }
+
+    public function test_webhook_sukses_yang_dikirim_ulang_tidak_mengirim_notifikasi_atau_reminder_dua_kali(): void
+    {
+        Queue::fake();
+
+        $tenant = $this->tenant();
+        TenantFitur::create(array_merge(['tenant_id' => $tenant->id], TenantFitur::presetUntukPaket('premium')));
+        $booking = $this->buatBookingMenunggu($tenant);
+
+        $this->postWebhook('/api/webhook/pembayaran', $this->payloadWebhook($booking, 'PAID'))->assertOk();
+        $this->postWebhook('/api/webhook/pembayaran', $this->payloadWebhook($booking, 'PAID'))->assertOk();
+
+        Queue::assertPushed(KirimNotifikasiWhatsApp::class, 1);
+        $this->assertSame(1, ReminderLog::where('booking_id', $booking->id)->count());
+    }
+
+    public function test_webhook_expired_tidak_melepas_slot_yang_sudah_dibooking_customer_lain(): void
+    {
+        $lama = $this->buatBookingDibatalkan($this->tenant(), ['status' => 'booked']);
+        $lain = $this->bookingLain($lama, 'dikonfirmasi');
+
+        $this->postWebhook('/api/webhook/pembayaran', $this->payloadWebhook($lama, 'EXPIRED'))->assertOk();
+
+        $this->assertSame('booked', $lama->slot->fresh()->status);
+        $this->assertSame('dikonfirmasi', $lain->fresh()->status_booking);
+        $this->assertDatabaseHas('pembayaran', ['booking_id' => $lama->id, 'status' => 'gagal']);
+    }
+
+    public function test_webhook_gagal_tidak_membatalkan_booking_yang_sudah_dikonfirmasi(): void
+    {
+        $booking = $this->buatBookingMenunggu($this->tenant(), ['status' => 'booked', 'hold_sampai' => null]);
+        $booking->update(['status_booking' => 'dikonfirmasi']);
+
+        $this->postWebhook('/api/webhook/pembayaran', $this->payloadWebhook($booking, 'EXPIRED'))->assertOk();
+
+        $this->assertSame('dikonfirmasi', $booking->fresh()->status_booking);
+        $this->assertSame('booked', $booking->slot->fresh()->status);
+    }
+
+    public function test_pembayaran_telat_tidak_menghidupkan_booking_yang_dibatalkan_admin(): void
+    {
+        Queue::fake();
+
+        $dibatalkanAdmin = $this->buatBookingDibatalkan($this->tenant());
+        $dibatalkanAdmin->update(['alasan_pembatalan' => null]);
+
+        $this->postWebhook('/api/webhook/pembayaran', $this->payloadWebhook($dibatalkanAdmin, 'PAID'))->assertOk();
+
+        $this->assertSame('dibatalkan', $dibatalkanAdmin->fresh()->status_booking);
+        $this->assertSame('kosong', $dibatalkanAdmin->slot->fresh()->status);
+        Queue::assertNothingPushed();
+    }
+
+    public function test_webhook_paid_yang_dikirim_ulang_setelah_admin_membatalkan_tidak_menghidupkan_booking(): void
+    {
+        Queue::fake();
+
+        $booking = $this->buatBookingMenunggu($this->tenant());
+
+        $this->postWebhook('/api/webhook/pembayaran', $this->payloadWebhook($booking, 'PAID'))->assertOk();
+        $booking->fresh()->update(['status_booking' => 'dibatalkan', 'alasan_pembatalan' => 'Refund']);
+        $booking->slot->update(['status' => 'kosong']);
+        $this->postWebhook('/api/webhook/pembayaran', $this->payloadWebhook($booking, 'PAID'))->assertOk();
+
+        $this->assertSame('dibatalkan', $booking->fresh()->status_booking);
+        $this->assertSame('kosong', $booking->slot->fresh()->status);
+        $this->assertSame(1, $booking->pembayaran()->count());
+        Queue::assertPushed(KirimNotifikasiWhatsApp::class, 1);
+    }
+
+    public function test_pembayaran_telat_menghidupkan_booking_kalau_hold_slot_kadaluarsa_dan_belum_dilepas_cron(): void
+    {
+        Queue::fake();
+
+        $telat = $this->buatBookingDibatalkan($this->tenant(), ['status' => 'hold', 'hold_sampai' => now()->subMinute(), 'hold_token' => 'token-lama']);
+
+        $this->postWebhook('/api/webhook/pembayaran', $this->payloadWebhook($telat, 'PAID'))->assertOk();
+
+        $this->assertSame('dikonfirmasi', $telat->fresh()->status_booking);
+        $this->assertSame('booked', $telat->slot->fresh()->status);
+    }
+
+    public function test_webhook_pada_booking_selesai_tidak_mengubah_apa_apa(): void
+    {
+        Queue::fake();
+
+        $booking = $this->buatBookingMenunggu($this->tenant(), ['status' => 'booked', 'hold_sampai' => null]);
+        $booking->update(['status_booking' => 'selesai']);
+
+        $this->postWebhook('/api/webhook/pembayaran', $this->payloadWebhook($booking, 'PAID'))->assertOk();
+        $this->postWebhook('/api/webhook/pembayaran', $this->payloadWebhook($booking, 'EXPIRED'))->assertOk();
+
+        $this->assertSame('selesai', $booking->fresh()->status_booking);
+        $this->assertSame('booked', $booking->slot->fresh()->status);
+        Queue::assertNothingPushed();
     }
 }

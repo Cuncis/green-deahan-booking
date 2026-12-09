@@ -32,6 +32,13 @@ use Illuminate\Support\Str;
 ])]
 class Booking extends Model
 {
+    /**
+     * Alasan yang dicatat command booking:lepas-slot-kadaluarsa. Hanya booking
+     * dengan alasan ini yang boleh dihidupkan lagi oleh pembayaran yang telat;
+     * pembatalan admin tidak boleh dibatalkan balik oleh webhook.
+     */
+    public const ALASAN_WAKTU_HABIS = 'Waktu pembayaran habis';
+
     /** @use HasFactory<BookingFactory> */
     use BelongsToTenant, HasFactory;
 

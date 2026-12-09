@@ -40,6 +40,7 @@ class LepaskanSlotKadaluarsaTest extends TestCase
         $this->artisan('booking:lepas-slot-kadaluarsa');
 
         $this->assertSame('dibatalkan', $booking->fresh()->status_booking);
+        $this->assertSame(Booking::ALASAN_WAKTU_HABIS, $booking->fresh()->alasan_pembatalan);
     }
 
     public function test_slot_hold_yang_belum_kadaluarsa_tidak_disentuh(): void
