@@ -3,24 +3,26 @@
 namespace App\Jobs;
 
 use App\Enums\OrderStatus;
-use App\Exceptions\MayarException;
+use App\Exceptions\DokuException;
 use App\Mail\PesananTokoDibayar;
 use App\Mail\PesananTokoDiterima;
-use App\Models\MayarWebhookLog;
 use App\Models\Order;
-use App\Services\MayarService;
+use App\Models\PaymentWebhookLog;
+use App\Services\DokuService;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
 /**
- * Konfirmasi pembayaran pesanan toko setelah webhook Mayar masuk.
+ * Konfirmasi pembayaran pesanan toko setelah notifikasi DOKU masuk.
  *
- * Isi webhook tidak dipercaya: status dan nominal diambil langsung dari
- * API Mayar (MayarService::getPayment()) memakai id pembayaran yang KITA
- * simpan saat checkout. Pesanan hanya ditandai dibayar kalau Mayar bilang
- * "paid" dan nominalnya sama persis dengan total pesanan.
+ * Isi notifikasi tidak dipercaya: status dan nominal diambil langsung dari
+ * Check Status API DOKU (DokuService::cekStatus()) memakai kode pesanan
+ * sebagai invoice. Pesanan hanya ditandai dibayar kalau DOKU bilang
+ * SUCCESS dan nominalnya sama persis dengan total pesanan. Status PENDING
+ * (DOKU belum selesai mencatat) dicoba lagi lewat antrean.
  *
  * Idempotent: baris pesanan dikunci dan statusnya dicek ulang, jadi webhook
  * yang sama datang dua kali (atau job jalan dua kali) hanya diproses sekali.
@@ -38,9 +40,9 @@ class ProsesPembayaranToko implements ShouldQueue
 
     public function __construct(public int $logId, public int $orderId) {}
 
-    public function handle(MayarService $mayar): void
+    public function handle(DokuService $doku): void
     {
-        $log = MayarWebhookLog::findOrFail($this->logId);
+        $log = PaymentWebhookLog::findOrFail($this->logId);
         $order = Order::findOrFail($this->orderId);
 
         if (! in_array($order->status, [OrderStatus::PendingPayment, OrderStatus::Expired], true)) {
@@ -49,31 +51,42 @@ class ProsesPembayaranToko implements ShouldQueue
             return;
         }
 
-        if (! $order->mayar_payment_id) {
-            $this->catat($log, 'ditolak', 'Pesanan tidak punya id pembayaran Mayar.');
+        if (! $order->payment_link) {
+            $this->catat($log, 'ditolak', 'Pesanan tidak punya pembayaran DOKU.');
 
             return;
         }
 
         try {
-            $pembayaran = $mayar->getPayment($order->mayar_payment_id);
-        } catch (MayarException $galat) {
+            ['status' => $status, 'jumlah' => $nominal] = $doku->cekStatus($order->code);
+        } catch (DokuException $galat) {
             $this->catat($log, 'gagal_cek', $galat->getMessage());
 
             throw $galat; // dicoba ulang oleh queue ($tries, $backoff)
         }
 
-        $status = strtolower((string) ($pembayaran['status'] ?? ''));
-        $nominal = (int) ($pembayaran['amount'] ?? 0);
+        if ($status === 'PENDING' && $this->attempts() < $this->tries) {
+            $this->catat($log, 'menunggu', 'DOKU masih melaporkan PENDING, dicek lagi sebentar lagi.');
+            $this->release(60);
 
-        if ($status !== 'paid') {
-            $this->catat($log, 'ditolak', "Mayar melaporkan status '{$status}', bukan paid.");
+            return;
+        }
+
+        if ($status === 'PENDING') {
+            $this->catat($log, 'ditolak', 'DOKU masih melaporkan PENDING setelah semua percobaan.');
+            $this->peringatkan($order, 'DOKU masih melaporkan PENDING setelah semua percobaan');
+
+            return;
+        }
+
+        if ($status !== 'SUCCESS') {
+            $this->catat($log, 'ditolak', "DOKU melaporkan status '{$status}', bukan SUCCESS.");
 
             return;
         }
 
         if ($nominal !== $order->total) {
-            $this->catat($log, 'ditolak', "Nominal Mayar {$nominal} tidak sama dengan total pesanan {$order->total}.");
+            $this->catat($log, 'ditolak', "Nominal DOKU {$nominal} tidak sama dengan total pesanan {$order->total}.");
 
             return;
         }
@@ -108,7 +121,32 @@ class ProsesPembayaranToko implements ShouldQueue
         ]);
     }
 
-    private function catat(MayarWebhookLog $log, string $hasil, string $pesan): void
+    /**
+     * Semua percobaan habis (DOKU tidak bisa dihubungi): pelanggan mungkin
+     * sudah membayar, jadi superadmin diberi peringatan untuk cek manual.
+     */
+    public function failed(?\Throwable $galat): void
+    {
+        $order = Order::find($this->orderId);
+
+        if ($order) {
+            $this->peringatkan($order, 'Status pembayaran tidak bisa dicek ke DOKU: '.($galat?->getMessage() ?? 'tanpa pesan'));
+        }
+    }
+
+    /**
+     * Level error sampai ke superadmin lewat PeringatanErrorService (lonceng dan email).
+     */
+    private function peringatkan(Order $order, string $alasan): void
+    {
+        Log::error('Pembayaran pesanan toko belum terkonfirmasi, cek manual di DOKU Back Office', [
+            'kode' => $order->code,
+            'total' => $order->total,
+            'alasan' => $alasan,
+        ]);
+    }
+
+    private function catat(PaymentWebhookLog $log, string $hasil, string $pesan): void
     {
         $log->update(['result' => $hasil, 'message' => mb_substr($pesan, 0, 255), 'processed_at' => now()]);
     }

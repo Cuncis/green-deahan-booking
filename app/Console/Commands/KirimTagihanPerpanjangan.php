@@ -12,7 +12,7 @@ use Illuminate\Console\Command;
 /**
  * Jalan tiap hari (lihat routes/console.php), cari tenant aktif yang
  * tanggal_berakhir-nya 0-14 hari lagi dan belum punya tagihan perpanjangan
- * yang masih menunggu, lalu buatkan invoice Mayar dan email-kan ke owner-nya.
+ * yang masih menunggu, lalu buatkan invoice DOKU dan email-kan ke owner-nya.
  * Pengaman rentang tanggal (bukan cocok persis 14 hari) supaya kalau
  * scheduler sempat tidak jalan sehari (deploy, downtime), tenant yang
  * kelewat tetap tertagih di run berikutnya, bukan hilang begitu saja.

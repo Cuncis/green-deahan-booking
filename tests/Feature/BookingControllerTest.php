@@ -22,9 +22,9 @@ class BookingControllerTest extends TestCase
     private const TOKEN = 'token-hold-milik-customer-ini-0123456789';
 
     /**
-     * Semua test di sini bukan tentang integrasi Mayar-nya sendiri (lihat
-     * PaymentServiceTest untuk itu), jadi createInvoice() di-mock supaya
-     * tidak ada panggilan network sungguhan ke sandbox Mayar tiap kali
+     * Semua test di sini bukan tentang integrasi DOKU-nya sendiri (lihat
+     * PaymentServiceTest untuk itu), jadi buatHalamanBayar() di-mock supaya
+     * tidak ada panggilan network sungguhan ke sandbox DOKU tiap kali
      * suite ini jalan.
      */
     protected function setUp(): void
@@ -33,12 +33,7 @@ class BookingControllerTest extends TestCase
 
         $this->partialMock(PaymentService::class, function ($mock) {
             $mock->shouldAllowMockingProtectedMethods()
-                ->shouldReceive('createInvoice')->andReturn([
-                    'data' => [
-                        'id' => 'fake-invoice-id',
-                        'link' => 'https://sandbox.mayar.io/invoice/fake-invoice-id',
-                    ],
-                ]);
+                ->shouldReceive('buatHalamanBayar')->andReturn(['redirect_url' => 'https://sandbox.doku.com/checkout-link-v2/fake-invoice-id', 'token_id' => 'token-uji']);
         });
     }
 
@@ -145,7 +140,7 @@ class BookingControllerTest extends TestCase
         $response->assertJsonPath('data.diskon_jumlah', 0);
         $response->assertJsonPath('data.total_bayar', 100000);
         $response->assertJsonPath('data.status_booking', 'menunggu');
-        $response->assertJsonPath('pembayaran.redirect_url', 'https://sandbox.mayar.io/invoice/fake-invoice-id');
+        $response->assertJsonPath('pembayaran.redirect_url', 'https://sandbox.doku.com/checkout-link-v2/fake-invoice-id');
 
         $this->assertDatabaseHas('customers', [
             'no_telepon' => '081234567890',

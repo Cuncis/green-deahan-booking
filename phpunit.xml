@@ -38,10 +38,9 @@
         <env name="BITESHIP_API_KEY" value=""/>
         <env name="RAJAONGKIR_API_KEY" value=""/>
         <env name="BITESHIP_ORIGIN_POSTAL_CODE" value=""/>
-        <env name="MAYAR_BASE_URL" value="https://api.mayar.io"/>
-        <env name="MAYAR_ENV" value="sandbox"/>
-        <env name="MAYAR_API_KEY" value="test-mayar-api-key"/>
-        <env name="MAYAR_WEBHOOK_TOKEN" value="test-mayar-webhook-token"/>
-        <env name="MAYAR_IS_PRODUCTION" value="false"/>
+        <env name="DOKU_ENV" value="sandbox"/>
+        <env name="DOKU_BASE_URL" value="https://api-sandbox.doku.com"/>
+        <env name="DOKU_CLIENT_ID" value="TEST-CLIENT-ID"/>
+        <env name="DOKU_SECRET_KEY" value="test-doku-secret-key"/>
     </php>
 </phpunit>

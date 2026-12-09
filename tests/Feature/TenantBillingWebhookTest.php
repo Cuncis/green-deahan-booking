@@ -4,13 +4,14 @@ namespace Tests\Feature;
 
 use App\Models\Tenant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 /**
- * Pengujian aktivasi otomatis tenant lewat webhook Mayar
+ * Pengujian aktivasi otomatis tenant lewat notifikasi DOKU
  * (PembayaranController::prosesWebhookLangganan()), pengganti aktivasi
- * manual lewat `php artisan tenant:activate`. Verifikasi token webhook itu
- * sendiri ada di WebhookSignatureTest (tidak bergantung pada tipe payload).
+ * manual lewat `php artisan tenant:activate`. Verifikasi tanda tangan
+ * notifikasi itu sendiri ada di WebhookSignatureTest.
  */
 class TenantBillingWebhookTest extends TestCase
 {
@@ -29,31 +30,24 @@ class TenantBillingWebhookTest extends TestCase
     }
 
     /**
-     * paymentMethod sengaja TIDAK disertakan di payload ini, untuk
-     * membuktikan webhook langganan tenant tidak digatekan oleh metode
-     * pembayaran (beda dari webhook booking), lihat
-     * PembayaranController::parseMayarPayload().
+     * channel.id sengaja kartu kredit: pembayaran langganan tenant tidak
+     * bergantung pada metode pembayaran.
+     *
+     * @return array<string, mixed>
      */
-    private function payloadLangganan(Tenant $tenant, string $status): array
+    private function payloadLangganan(Tenant $tenant, string $status, ?int $jumlah = null): array
     {
-        return [
-            'event' => 'payment.received',
-            'data' => [
-                'id' => 'invoice-'.$tenant->id,
-                'transactionId' => 'TRX-'.$tenant->id,
-                'status' => $status,
-                'amount' => Tenant::HARGA_PAKET[$tenant->paket],
-                'extraData' => [
-                    'noCustomer' => $tenant->kode_pendaftaran,
-                    'tipe' => 'langganan_tenant',
-                ],
-            ],
-        ];
+        $statusDoku = ['PAID' => 'SUCCESS', 'UNPAID' => 'PENDING', 'EXPIRED' => 'EXPIRED'][$status];
+
+        return $this->notifikasiDoku($tenant->kode_pendaftaran, $jumlah ?? Tenant::HARGA_PAKET[$tenant->paket], $statusDoku, 'CREDIT_CARD');
     }
 
-    private function postWebhook(array $payload)
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    private function postWebhook(array $payload): TestResponse
     {
-        return $this->postJson('/api/webhook/pembayaran?token=test-mayar-webhook-token', $payload);
+        return $this->kirimNotifikasiDoku($payload);
     }
 
     public function test_webhook_langganan_sukses_mengaktifkan_tenant_dan_membuat_invitation(): void
@@ -110,18 +104,7 @@ class TenantBillingWebhookTest extends TestCase
 
     public function test_webhook_langganan_kode_pendaftaran_tidak_ditemukan_mengembalikan_404(): void
     {
-        $response = $this->postJson('/api/webhook/pembayaran?token=test-mayar-webhook-token', [
-            'event' => 'payment.received',
-            'data' => [
-                'id' => 'invoice-x',
-                'status' => 'PAID',
-                'amount' => 1_500_000,
-                'extraData' => [
-                    'noCustomer' => 'TNT-TIDAK-ADA',
-                    'tipe' => 'langganan_tenant',
-                ],
-            ],
-        ]);
+        $response = $this->postWebhook($this->notifikasiDoku('TNT-TIDAK-ADA', 1_500_000));
 
         $response->assertNotFound();
     }
@@ -136,6 +119,18 @@ class TenantBillingWebhookTest extends TestCase
 
         $tenant->refresh();
         $this->assertTrue($tenant->status_aktif);
+        $this->assertDatabaseCount('tenant_invitations', 0);
+    }
+
+    public function test_webhook_langganan_dengan_nominal_beda_tidak_mengaktifkan_tenant(): void
+    {
+        $tenant = $this->buatTenantMenunggu();
+
+        $this->postWebhook($this->payloadLangganan($tenant, 'PAID', 10_000))->assertOk();
+
+        $tenant->refresh();
+        $this->assertFalse($tenant->status_aktif);
+        $this->assertNull($tenant->dibayar_at);
         $this->assertDatabaseCount('tenant_invitations', 0);
     }
 }

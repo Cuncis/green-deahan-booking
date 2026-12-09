@@ -247,7 +247,7 @@ interface Pesanan {
     riwayatPesan: RiwayatPesan[];
     statusRefund: 'diproses' | 'selesai' | null;
     refundUrl: string;
-    mayarId: string | null;
+    invoiceDoku: string | null;
     langkahBerikutnya: { nilai: string; label: string }[];
     statusUrl: string;
     catatanUrl: string;
@@ -506,7 +506,7 @@ export default function Show({ pesanan, kembaliUrl }: { pesanan: Pesanan; kembal
                                     {pesanan.statusRefund === 'diproses' && (
                                         <>
                                             <p className="text-muted-foreground">
-                                                Pesanan sudah dibayar: kembalikan {rupiah(pesanan.total)} ke pelanggan lewat dashboard Mayar, lalu tandai selesai di sini.
+                                                Pesanan sudah dibayar: kembalikan {rupiah(pesanan.total)} ke pelanggan lewat DOKU Back Office, lalu tandai selesai di sini.
                                             </p>
                                             <Button variant="outline" className="justify-self-start" onClick={() => router.post(pesanan.refundUrl, {}, { preserveScroll: true })}>
                                                 Tandai refund selesai
@@ -546,13 +546,13 @@ export default function Show({ pesanan, kembaliUrl }: { pesanan: Pesanan; kembal
                                 Halaman pelanggan
                                 <ExternalLink className="size-3" />
                             </a>
-                            {pesanan.mayarId && (
+                            {pesanan.invoiceDoku && (
                                 <button
                                     type="button"
                                     className="inline-flex min-h-10 items-center gap-1 text-muted-foreground underline"
-                                    onClick={() => salin(pesanan.mayarId!, 'ID Mayar disalin')}
+                                    onClick={() => salin(pesanan.invoiceDoku!, 'Nomor invoice DOKU disalin')}
                                 >
-                                    ID Mayar
+                                    Invoice DOKU
                                     <Copy className="size-3" />
                                 </button>
                             )}
@@ -566,7 +566,7 @@ export default function Show({ pesanan, kembaliUrl }: { pesanan: Pesanan; kembal
                 onTutup={() => setKonfirmasiBatal(false)}
                 onLanjut={() => ubahStatus(undefined, 'cancelled')}
                 judul="Batalkan pesanan?"
-                deskripsi="Kalau pesanan sudah dibayar, pelanggan diberi tahu lewat email berisi alasan ini. Pengembalian dana (refund) tetap Anda proses manual di Mayar, lalu tandai selesai di halaman ini."
+                deskripsi="Kalau pesanan sudah dibayar, pelanggan diberi tahu lewat email berisi alasan ini. Pengembalian dana (refund) tetap Anda proses manual di DOKU Back Office, lalu tandai selesai di halaman ini."
                 labelLanjut="Ya, Batalkan"
                 memproses={status.processing}
             >

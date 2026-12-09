@@ -6,7 +6,6 @@ import Header from '../../components/fuzio/Header';
 import PageHeader from '../../components/fuzio/PageHeader';
 import ScrollToTop from '../../components/fuzio/elements/ScrollToTop';
 import WhatsAppIcon from '../../components/fuzio/elements/WhatsAppIcon';
-import GelembungUjiBayar from '../../components/fuzio/toko/GelembungUjiBayar';
 import { rupiah } from '../../components/fuzio/toko/types';
 import { GD_CDN, waLink } from '../../data/greendeahan';
 
@@ -42,7 +41,6 @@ interface LangkahTimeline {
 interface Props {
     pesanan: Pesanan;
     timeline: LangkahTimeline[];
-    bypassBayarUrl?: string | null;
 }
 
 const STATUS_BATAL = ['cancelled', 'expired'];
@@ -91,7 +89,7 @@ function Resi({ paket, nomor }: { paket: Pesanan['pengiriman'][number]; nomor: n
 }
 
 /** /pesanan/{token}: order status for the customer. Refreshes itself while waiting for payment. */
-export default function PesananToko({ pesanan, timeline, bypassBayarUrl }: Props) {
+export default function PesananToko({ pesanan, timeline }: Props) {
     const menungguBayar = pesanan.status === 'pending_payment';
     const batal = STATUS_BATAL.includes(pesanan.status);
 
@@ -228,7 +226,6 @@ export default function PesananToko({ pesanan, timeline, bypassBayarUrl }: Props
                 </div>
             </section>
 
-            {bypassBayarUrl && <GelembungUjiBayar url={bypassBayarUrl} />}
             <Footer />
             <ScrollToTop />
         </div>

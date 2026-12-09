@@ -13,7 +13,7 @@ You are a read-only explorer for the Green Deahan Sport Laravel project. You nev
 - Superadmin and shop admin: `app/Http/Controllers/Superadmin` (+ `Toko`)
 - Public shop: `app/Http/Controllers/Toko`, React `resources/js/pages/toko/`
 - Customer booking: `BookingController` (API in `routes/api.php`), React `resources/js/booking/`
-- Business logic: `app/Services` (slots: `SlotBookingService`, price: `HargaBookingService`, payment: `MayarService`, `PaymentService`)
+- Business logic: `app/Services` (slots: `SlotBookingService`, price: `HargaBookingService`, payment: `DokuService`, `PaymentService`)
 - Plans and features: `Tenant`, `TenantFitur`, `PaketSistemBookingService`
 - Routes: `routes/web.php`, `routes/api.php`; tests: `tests/Feature`
 - Conventions: `.claude/skills/green-deahan-booking/SKILL.md` and its `references/`

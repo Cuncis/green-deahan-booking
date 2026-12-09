@@ -5,12 +5,13 @@ namespace Tests\Feature;
 use App\Models\Tenant;
 use App\Models\TenantTagihanPerpanjangan;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 /**
- * Pengujian aktivasi ulang tenant lewat webhook Mayar untuk invoice
+ * Pengujian aktivasi ulang tenant lewat notifikasi DOKU untuk invoice
  * perpanjangan (PembayaranController::prosesWebhookPerpanjangan()).
- * Verifikasi token webhook itu sendiri ada di WebhookSignatureTest, dan
+ * Verifikasi tanda tangan notifikasi itu sendiri ada di WebhookSignatureTest, dan
  * pengujian jalur pendaftaran tenant baru (bukan perpanjangan) ada di
  * TenantBillingWebhookTest.
  */
@@ -30,32 +31,28 @@ class TenantRenewalWebhookTest extends TestCase
             'tenant_id' => $tenant->id,
             'kode' => TenantTagihanPerpanjangan::generateKode(),
             'jumlah' => Tenant::hitungHargaPerpanjangan('pro'),
-            'link_pembayaran' => 'https://sandbox.mayar.io/invoice/fake',
+            'link_pembayaran' => 'https://sandbox.doku.com/checkout-link-v2/fake',
             'status' => 'menunggu',
             'dikirim_pada' => now(),
         ]);
     }
 
-    private function payloadPerpanjangan(TenantTagihanPerpanjangan $tagihan, string $status): array
+    /**
+     * @return array<string, mixed>
+     */
+    private function payloadPerpanjangan(TenantTagihanPerpanjangan $tagihan, string $status, ?int $jumlah = null): array
     {
-        return [
-            'event' => 'payment.received',
-            'data' => [
-                'id' => 'invoice-'.$tagihan->id,
-                'transactionId' => 'TRX-'.$tagihan->id,
-                'status' => $status,
-                'amount' => $tagihan->jumlah,
-                'extraData' => [
-                    'noCustomer' => $tagihan->kode,
-                    'tipe' => 'perpanjangan_tenant',
-                ],
-            ],
-        ];
+        $statusDoku = ['PAID' => 'SUCCESS', 'UNPAID' => 'PENDING', 'EXPIRED' => 'EXPIRED'][$status];
+
+        return $this->notifikasiDoku($tagihan->kode, $jumlah ?? (int) $tagihan->jumlah, $statusDoku, 'VIRTUAL_ACCOUNT_BCA');
     }
 
-    private function postWebhook(array $payload)
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    private function postWebhook(array $payload): TestResponse
     {
-        return $this->postJson('/api/webhook/pembayaran?token=test-mayar-webhook-token', $payload);
+        return $this->kirimNotifikasiDoku($payload);
     }
 
     public function test_webhook_sukses_menandai_tagihan_dibayar_dan_memperpanjang_tanggal_berakhir(): void
@@ -117,19 +114,17 @@ class TenantRenewalWebhookTest extends TestCase
 
     public function test_webhook_kode_tidak_ditemukan_mengembalikan_404(): void
     {
-        $response = $this->postJson('/api/webhook/pembayaran?token=test-mayar-webhook-token', [
-            'event' => 'payment.received',
-            'data' => [
-                'id' => 'invoice-x',
-                'status' => 'PAID',
-                'amount' => 1_750_000,
-                'extraData' => [
-                    'noCustomer' => 'PRP-TIDAK-ADA',
-                    'tipe' => 'perpanjangan_tenant',
-                ],
-            ],
-        ]);
+        $response = $this->postWebhook($this->notifikasiDoku('PRP-TIDAK-ADA', 1_750_000));
 
         $response->assertNotFound();
+    }
+
+    public function test_webhook_dengan_nominal_beda_tidak_memperpanjang(): void
+    {
+        $tagihan = $this->buatTagihan();
+
+        $this->postWebhook($this->payloadPerpanjangan($tagihan, 'PAID', 1000))->assertOk();
+
+        $this->assertSame('menunggu', $tagihan->fresh()->status);
     }
 }

@@ -16,9 +16,9 @@ interface Pendaftaran {
 }
 
 /**
- * /daftar/sukses (back from Mayar) and the fallback after /daftar when the
+ * /daftar/sukses (back from DOKU) and the fallback after /daftar when the
  * payment link could not be created. The status comes from the tenant
- * record, since Mayar's webhook may arrive after the browser returns.
+ * record, since DOKU's webhook may arrive after the browser returns.
  */
 export default function DaftarSukses({ pendaftaran }: { pendaftaran: Pendaftaran }) {
     const { status, namaBisnis, domain, email, customDomainDiminta, pesan } = pendaftaran;

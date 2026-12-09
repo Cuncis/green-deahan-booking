@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Exceptions\MayarException;
+use App\Exceptions\DokuException;
 use App\Mail\ErrorBaruMail;
 use App\Models\PengaturanSitus;
 use App\Models\User;
@@ -47,7 +47,7 @@ class PeringatanErrorTest extends TestCase
         app(PeringatanErrorService::class)->simpanPenerima($idUser, $email);
     }
 
-    private function galat(string $pesan = 'Kunci Mayar belum diisi', string $kelas = MayarException::class): void
+    private function galat(string $pesan = 'Kunci DOKU belum diisi', string $kelas = DokuException::class): void
     {
         Log::error($pesan, ['exception' => new $kelas($pesan)]);
     }
@@ -65,8 +65,8 @@ class PeringatanErrorTest extends TestCase
         $this->assertSame(0, $biasa->notifications()->count());
 
         $data = $satu->notifications()->first()->data;
-        $this->assertSame('Error baru: MayarException', $data['judul']);
-        $this->assertSame('Kunci Mayar belum diisi', $data['pesan']);
+        $this->assertSame('Error baru: DokuException', $data['judul']);
+        $this->assertSame('Kunci DOKU belum diisi', $data['pesan']);
         $this->assertSame('error', $data['level']);
         $this->assertStringStartsWith('/superadmin/log-error?q=', $data['url']);
         $this->assertStringStartsWith('tests/Feature/PeringatanErrorTest.php:', (string) $data['lokasi']);
@@ -134,7 +134,7 @@ class PeringatanErrorTest extends TestCase
     {
         $admin = $this->superadmin();
 
-        $this->galat('Satu', MayarException::class);
+        $this->galat('Satu', DokuException::class);
         $this->galat('Dua', RuntimeException::class);
 
         $this->assertSame(2, $admin->notifications()->count());
@@ -206,14 +206,14 @@ class PeringatanErrorTest extends TestCase
     public function test_email_peringatan_memuat_pesan_lokasi_dan_tautan_log(): void
     {
         $mail = new ErrorBaruMail([
-            'level' => 'error', 'pesan' => 'Kunci Mayar belum diisi', 'kelas' => MayarException::class, 'lokasi' => 'app/Services/MayarService.php:88',
-            'waktu' => '2026-11-18 10:24:59', 'lingkungan' => 'production', 'url' => '/superadmin/log-error?q=MayarException',
+            'level' => 'error', 'pesan' => 'Kunci DOKU belum diisi', 'kelas' => DokuException::class, 'lokasi' => 'app/Services/DokuService.php:88',
+            'waktu' => '2026-11-18 10:24:59', 'lingkungan' => 'production', 'url' => '/superadmin/log-error?q=DokuException',
         ]);
 
-        $mail->assertSeeInHtml('Kunci Mayar belum diisi');
-        $mail->assertSeeInHtml('app/Services/MayarService.php:88');
-        $mail->assertSeeInHtml('/superadmin/log-error?q=MayarException');
-        $this->assertSame('['.config('app.name').'] Error baru: MayarException', $mail->envelope()->subject);
+        $mail->assertSeeInHtml('Kunci DOKU belum diisi');
+        $mail->assertSeeInHtml('app/Services/DokuService.php:88');
+        $mail->assertSeeInHtml('/superadmin/log-error?q=DokuException');
+        $this->assertSame('['.config('app.name').'] Error baru: DokuException', $mail->envelope()->subject);
     }
 
     public function test_penerima_tersimpan_di_pengaturan_dan_dibaca_kembali(): void

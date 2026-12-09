@@ -3,73 +3,46 @@
 namespace App\Services;
 
 use App\Jobs\ProsesPembayaranToko;
-use App\Models\MayarWebhookLog;
 use App\Models\Order;
+use App\Models\PaymentWebhookLog;
 use Illuminate\Http\JsonResponse;
 
 /**
- * Webhook Mayar untuk pesanan toko. Mayar hanya punya satu URL webhook per
- * akun, jadi webhook toko masuk lewat PembayaranController (URL yang sama
- * dengan booking) dan diteruskan ke sini kalau pembayarannya milik pesanan
+ * Notifikasi DOKU untuk pesanan toko. Satu Notification URL dipakai
+ * bersama, jadi notifikasi toko masuk lewat PembayaranController (URL yang
+ * sama dengan booking) dan diteruskan ke sini kalau invoice-nya kode pesanan
  * toko.
  *
- * Isi webhook TIDAK dipercaya: job ProsesPembayaranToko mengecek ulang
- * status dan nominal langsung ke API Mayar sebelum pesanan ditandai dibayar.
+ * Isi notifikasi TIDAK dipercaya begitu saja walaupun tanda tangannya sah:
+ * job ProsesPembayaranToko mengecek ulang status dan nominal langsung ke
+ * Check Status API DOKU sebelum pesanan ditandai dibayar.
  */
 class WebhookTokoService
 {
-    public const EVENT_DIBAYAR = 'payment.received';
-
     /**
-     * Cari pesanan toko dari isi webhook: lewat id pembayaran Mayar yang
-     * tersimpan di pesanan, atau lewat extraData yang kita kirim saat membuat
-     * payment request.
-     *
-     * @param  array<string, mixed>  $payload
+     * Invoice DOKU untuk pesanan toko adalah kode pesanan itu sendiri.
      */
-    public function cariPesanan(array $payload): ?Order
+    public function cariPesanan(string $invoice): ?Order
     {
-        $data = is_array($payload['data'] ?? null) ? $payload['data'] : [];
-
-        $kandidatId = collect(['id', 'paymentRequestId', 'paymentLinkId', 'productId', 'paymentId'])
-            ->map(fn (string $kunci) => $data[$kunci] ?? null)
-            ->filter(fn ($nilai) => is_string($nilai) && $nilai !== '')
-            ->values()
-            ->all();
-
-        if ($kandidatId !== []) {
-            $order = Order::whereIn('mayar_payment_id', $kandidatId)->first();
-
-            if ($order) {
-                return $order;
-            }
-        }
-
-        $extra = is_array($data['extraData'] ?? null) ? $data['extraData'] : [];
-
-        if (($extra['tipe'] ?? null) === 'toko' && is_string($extra['kode'] ?? null)) {
-            return Order::where('code', $extra['kode'])->first();
-        }
-
-        return null;
+        return Order::where('code', $invoice)->first();
     }
 
     /**
-     * Balas Mayar secepatnya; pengecekan ke API Mayar dan update pesanan
-     * berjalan di queue.
+     * Balas DOKU secepatnya; pengecekan ke DOKU dan update pesanan berjalan
+     * di queue. DOKU menyarankan cek status minimal 60 detik setelah bayar.
      */
-    public function terima(MayarWebhookLog $log, Order $order): JsonResponse
+    public function terima(PaymentWebhookLog $log, Order $order, string $status): JsonResponse
     {
         $log->update(['order_id' => $order->id]);
 
-        if ($log->event !== self::EVENT_DIBAYAR) {
-            $log->update(['result' => 'diabaikan', 'message' => 'Event selain payment.received tidak diproses.', 'processed_at' => now()]);
+        if ($status !== 'sukses') {
+            $log->update(['result' => 'diabaikan', 'message' => 'Status selain SUCCESS tidak diproses.', 'processed_at' => now()]);
 
-            return response()->json(['message' => 'Event diabaikan.']);
+            return response()->json(['message' => 'Notifikasi diabaikan.']);
         }
 
-        ProsesPembayaranToko::dispatch($log->id, $order->id);
+        ProsesPembayaranToko::dispatch($log->id, $order->id)->delay(now()->addMinute());
 
-        return response()->json(['message' => 'Webhook diterima.']);
+        return response()->json(['message' => 'Notifikasi diterima.']);
     }
 }

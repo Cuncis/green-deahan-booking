@@ -8,7 +8,7 @@ use App\Models\TenantFitur;
 /**
  * Logika aktivasi/perpanjangan masa aktif tenant, dipakai bareng oleh
  * AktifkanTenant (override manual/dukungan) dan
- * PembayaranController::prosesWebhookLangganan() (otomatis lewat Mayar),
+ * PembayaranController::prosesWebhookLangganan() (otomatis lewat DOKU),
  * supaya perhitungan tanggal_berakhir selalu konsisten di kedua jalur.
  * Validasi nilai $paket jadi tanggung jawab caller (AktifkanTenant sudah
  * validasi sebelum sampai sini), service ini asumsikan input sudah benar.

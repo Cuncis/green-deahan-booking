@@ -15,13 +15,13 @@ class TenantRegistrationControllerTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const MAYAR_REDIRECT_URL = 'https://sandbox.mayar.io/invoice/fake-langganan-invoice-id';
+    private const DOKU_REDIRECT_URL = 'https://sandbox.doku.com/checkout-link-v2/fake-langganan-invoice-id';
 
     /**
-     * store() sekarang selalu mencoba bikin invoice Mayar (lihat
-     * PaymentService::createLanggananTransaction()), jadi createInvoice()
+     * store() sekarang selalu mencoba bikin invoice DOKU (lihat
+     * PaymentService::createLanggananTransaction()), jadi buatHalamanBayar()
      * di-mock di semua test di sini supaya tidak ada panggilan network
-     * sungguhan ke sandbox Mayar. Lihat PaymentServiceTest untuk pengujian
+     * sungguhan ke sandbox DOKU. Lihat PaymentServiceTest untuk pengujian
      * PaymentService itu sendiri, dan BookingControllerTest untuk pola yang
      * sama di jalur booking.
      */
@@ -31,12 +31,7 @@ class TenantRegistrationControllerTest extends TestCase
 
         $this->partialMock(PaymentService::class, function ($mock) {
             $mock->shouldAllowMockingProtectedMethods()
-                ->shouldReceive('createInvoice')->andReturn([
-                    'data' => [
-                        'id' => 'fake-langganan-invoice-id',
-                        'link' => self::MAYAR_REDIRECT_URL,
-                    ],
-                ]);
+                ->shouldReceive('buatHalamanBayar')->andReturn(['redirect_url' => self::DOKU_REDIRECT_URL, 'token_id' => 'token-uji']);
         });
     }
 
@@ -103,13 +98,13 @@ class TenantRegistrationControllerTest extends TestCase
             ->assertSessionHasErrors(['subdomain' => 'Alamat website hanya boleh huruf kecil.']);
     }
 
-    public function test_pendaftaran_lewat_inertia_diarahkan_penuh_ke_halaman_pembayaran_mayar(): void
+    public function test_pendaftaran_lewat_inertia_diarahkan_penuh_ke_halaman_pembayaran_doku(): void
     {
         Mail::fake();
 
         $this->post(route('daftar.store'), $this->dataPendaftaran(), ['X-Inertia' => 'true'])
             ->assertStatus(409)
-            ->assertHeader('X-Inertia-Location', self::MAYAR_REDIRECT_URL);
+            ->assertHeader('X-Inertia-Location', self::DOKU_REDIRECT_URL);
     }
 
     public function test_halaman_status_membaca_status_tenant_sebenarnya(): void
@@ -133,7 +128,7 @@ class TenantRegistrationControllerTest extends TestCase
 
         $response = $this->post(route('daftar.store'), $this->dataPendaftaran());
 
-        $response->assertRedirect(self::MAYAR_REDIRECT_URL);
+        $response->assertRedirect(self::DOKU_REDIRECT_URL);
 
         $tenant = Tenant::where('domain', 'arena-baru-sport.greendeahan.com')->first();
         $this->assertNotNull($tenant);
@@ -157,13 +152,13 @@ class TenantRegistrationControllerTest extends TestCase
         $capturedParams = null;
         $this->partialMock(PaymentService::class, function ($mock) use (&$capturedParams) {
             $mock->shouldAllowMockingProtectedMethods()
-                ->shouldReceive('createInvoice')
+                ->shouldReceive('buatHalamanBayar')
                 ->withArgs(function ($params) use (&$capturedParams) {
                     $capturedParams = $params;
 
                     return true;
                 })
-                ->andReturn(['data' => ['id' => 'x', 'link' => self::MAYAR_REDIRECT_URL]]);
+                ->andReturn(['redirect_url' => self::DOKU_REDIRECT_URL, 'token_id' => 'token-uji']);
         });
 
         $this->post(route('daftar.store'), $this->dataPendaftaran([
@@ -173,7 +168,7 @@ class TenantRegistrationControllerTest extends TestCase
 
         $this->assertSame(
             Tenant::HARGA_PAKET['pro'] + Tenant::HARGA_ADDON_CUSTOM_DOMAIN,
-            $capturedParams['items'][0]['rate'],
+            $capturedParams['jumlah'],
         );
     }
 
@@ -222,14 +217,14 @@ class TenantRegistrationControllerTest extends TestCase
         $response = $this->withHeaders(['Host' => 'greendeahan.com'])
             ->post('/daftar', $this->dataPendaftaran(['subdomain' => 'dari-host-asing']));
 
-        $response->assertRedirect(self::MAYAR_REDIRECT_URL);
+        $response->assertRedirect(self::DOKU_REDIRECT_URL);
         $this->assertDatabaseHas('cabang', ['nama_cabang' => 'Cabang Utama']);
         $this->assertNotNull(Cabang::whereHas('tenant', fn ($q) => $q->where('domain', 'dari-host-asing.greendeahan.com'))->first());
     }
 
     /**
      * Tenant hasil pendaftaran mandiri berstatus nonaktif sampai invoice
-     * Mayar-nya dibayar (lihat TenantRegistrationController@store dan
+     * DOKU-nya dibayar (lihat TenantRegistrationController@store dan
      * PembayaranController::prosesWebhookLangganan()), jadi domain-nya
      * sendiri harus belum bisa diakses sama sekali (IdentifikasiTenant
      * menolak tenant nonaktif) sampai webhook itu datang.
@@ -254,7 +249,7 @@ class TenantRegistrationControllerTest extends TestCase
             'custom_domain_diminta' => 'arenabarusport.com',
         ]));
 
-        $response->assertRedirect(self::MAYAR_REDIRECT_URL);
+        $response->assertRedirect(self::DOKU_REDIRECT_URL);
 
         $tenant = Tenant::where('domain', 'arena-baru-sport.greendeahan.com')->firstOrFail();
         $this->assertSame('arenabarusport.com', $tenant->custom_domain_diminta);
@@ -310,24 +305,24 @@ class TenantRegistrationControllerTest extends TestCase
 
         $response = $this->post(route('daftar.store'), $this->dataPendaftaran(['paket' => 'pro']));
 
-        $response->assertRedirect(self::MAYAR_REDIRECT_URL);
+        $response->assertRedirect(self::DOKU_REDIRECT_URL);
         $response->assertSessionHasNoErrors();
     }
 
     /**
-     * Kalau pembuatan invoice Mayar gagal (network error, dst), tenant tetap
+     * Kalau pembuatan invoice DOKU gagal (network error, dst), tenant tetap
      * tersimpan (tidak boleh hilang cuma karena gateway pembayaran gagal),
      * dan customer diberi tahu lewat halaman sukses versi fallback,
      * bukan error 500.
      */
-    public function test_pendaftaran_tetap_tersimpan_walau_pembuatan_invoice_mayar_gagal(): void
+    public function test_pendaftaran_tetap_tersimpan_walau_pembuatan_invoice_doku_gagal(): void
     {
         Mail::fake();
 
         $this->partialMock(PaymentService::class, function ($mock) {
             $mock->shouldAllowMockingProtectedMethods()
-                ->shouldReceive('createInvoice')
-                ->andThrow(new \RuntimeException('Mayar API gagal.'));
+                ->shouldReceive('buatHalamanBayar')
+                ->andThrow(new \RuntimeException('DOKU API gagal.'));
         });
 
         $response = $this->post(route('daftar.store'), $this->dataPendaftaran());

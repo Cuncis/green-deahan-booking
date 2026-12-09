@@ -24,8 +24,6 @@ class WilayahCheckoutTest extends TestCase
     {
         parent::setUp();
 
-        config(['mayar.api_key' => 'kunci-uji', 'mayar.env' => 'sandbox']);
-
         foreach ([
             ['31', 'DKI Jakarta', null],
             ['32', 'Jawa Barat', null],
@@ -57,7 +55,7 @@ class WilayahCheckoutTest extends TestCase
 
     private function isiKeranjang(): void
     {
-        Http::fake(['api.mayar.io/hl/v2/payments/create' => Http::response(['statusCode' => 200, 'data' => ['id' => 'pay-1', 'transactionId' => 't-1', 'link' => 'https://testingmayar.myr.id/pl/abc']])]);
+        Http::fake([self::URL_CHECKOUT_DOKU => $this->responsCheckoutDoku('https://sandbox.doku.com/checkout-link-v2/abc')]);
         $produk = Product::factory()->create(['sell_price' => 95000]);
         $this->post(self::SITUS.'/keranjang', ['product_id' => $produk->id]);
     }
@@ -104,7 +102,7 @@ class WilayahCheckoutTest extends TestCase
 
         $this->post(self::SITUS.'/checkout', $this->data([
             'province' => 'Provinsi Palsu', 'city' => 'Kota Palsu', 'district' => 'Kecamatan Palsu', 'village' => 'Kelurahan Palsu', 'postal_code' => '99999',
-        ]))->assertRedirect('https://testingmayar.myr.id/pl/abc');
+        ]))->assertRedirect('https://sandbox.doku.com/checkout-link-v2/abc');
 
         $order = Order::sole();
         $this->assertSame(
@@ -121,7 +119,7 @@ class WilayahCheckoutTest extends TestCase
         $this->post(self::SITUS.'/checkout', $this->data(['wilayah_kode' => '31.74.01.1002']))->assertSessionHasErrors('postal_code');
         $this->assertSame(0, Order::count());
 
-        $this->post(self::SITUS.'/checkout', $this->data(['wilayah_kode' => '31.74.01.1002', 'postal_code' => '12820']))->assertRedirect('https://testingmayar.myr.id/pl/abc');
+        $this->post(self::SITUS.'/checkout', $this->data(['wilayah_kode' => '31.74.01.1002', 'postal_code' => '12820']))->assertRedirect('https://sandbox.doku.com/checkout-link-v2/abc');
         $this->assertSame('12820', Order::sole()->postal_code);
     }
 

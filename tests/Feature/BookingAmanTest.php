@@ -30,9 +30,7 @@ class BookingAmanTest extends TestCase
 
         $this->partialMock(PaymentService::class, function ($mock) {
             $mock->shouldAllowMockingProtectedMethods()
-                ->shouldReceive('createInvoice')->andReturn([
-                    'data' => ['id' => 'fake-invoice-id', 'link' => 'https://sandbox.mayar.io/invoice/fake-invoice-id'],
-                ]);
+                ->shouldReceive('buatHalamanBayar')->andReturn(['redirect_url' => 'https://sandbox.doku.com/checkout-link-v2/fake-invoice-id', 'token_id' => 'token-uji']);
         });
     }
 

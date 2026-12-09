@@ -14,8 +14,8 @@ class KirimTagihanPerpanjanganTest extends TestCase
     use RefreshDatabase;
 
     /**
-     * createInvoice() di-mock supaya tidak ada panggilan network sungguhan
-     * ke sandbox Mayar, sama seperti pola di BookingControllerTest.
+     * buatHalamanBayar() di-mock supaya tidak ada panggilan network sungguhan
+     * ke sandbox DOKU, sama seperti pola di BookingControllerTest.
      */
     protected function setUp(): void
     {
@@ -25,12 +25,7 @@ class KirimTagihanPerpanjanganTest extends TestCase
 
         $this->partialMock(PaymentService::class, function ($mock) {
             $mock->shouldAllowMockingProtectedMethods()
-                ->shouldReceive('createInvoice')->andReturn([
-                    'data' => [
-                        'id' => 'fake-perpanjangan-invoice-id',
-                        'link' => 'https://sandbox.mayar.io/invoice/fake-perpanjangan-invoice-id',
-                    ],
-                ]);
+                ->shouldReceive('buatHalamanBayar')->andReturn(['redirect_url' => 'https://sandbox.doku.com/checkout-link-v2/fake-perpanjangan-invoice-id', 'token_id' => 'token-uji']);
         });
     }
 

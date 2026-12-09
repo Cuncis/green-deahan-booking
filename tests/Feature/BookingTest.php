@@ -11,8 +11,8 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * Fokus khusus ke verifikasi token webhook pembayaran
- * (PembayaranController::verifyMayarToken()). Pengujian logika bisnis
+ * Fokus khusus ke verifikasi tanda tangan notifikasi pembayaran
+ * (DokuService::notifikasiSah()). Pengujian logika bisnis
  * webhook (konfirmasi booking, reminder, dst) ada di PembayaranControllerTest.
  */
 class BookingTest extends TestCase
@@ -42,26 +42,19 @@ class BookingTest extends TestCase
         ]);
     }
 
-    private function payloadMayar(Booking $booking): array
+    /**
+     * @return array<string, mixed>
+     */
+    private function payloadDoku(Booking $booking): array
     {
-        return [
-            'event' => 'payment.received',
-            'data' => [
-                'id' => 'invoice-'.$booking->id,
-                'transactionId' => 'TRX-'.$booking->id,
-                'status' => 'PAID',
-                'amount' => $booking->total_bayar,
-                'paymentMethod' => 'QRIS',
-                'extraData' => ['noCustomer' => $booking->kode_booking],
-            ],
-        ];
+        return $this->notifikasiDoku($booking->kode_booking, (int) $booking->total_bayar);
     }
 
-    public function test_webhook_ditolak_tanpa_token_valid(): void
+    public function test_webhook_ditolak_tanpa_tanda_tangan(): void
     {
         $booking = $this->buatBookingMenunggu($this->tenant());
 
-        $response = $this->postJson('/api/webhook/pembayaran', $this->payloadMayar($booking));
+        $response = $this->postJson('/api/webhook/pembayaran', $this->payloadDoku($booking));
 
         $response->assertStatus(401);
         $response->assertJson(['message' => 'Unauthorized']);
@@ -69,24 +62,21 @@ class BookingTest extends TestCase
         $this->assertDatabaseCount('pembayaran', 0);
     }
 
-    public function test_webhook_ditolak_kalau_token_salah(): void
+    public function test_webhook_ditolak_kalau_tanda_tangan_salah(): void
     {
         $booking = $this->buatBookingMenunggu($this->tenant());
 
-        $response = $this->postJson('/api/webhook/pembayaran?token=token-salah', $this->payloadMayar($booking));
+        $response = $this->kirimNotifikasiDoku($this->payloadDoku($booking), rahasia: 'secret-salah');
 
         $response->assertStatus(401);
         $this->assertSame('menunggu', $booking->fresh()->status_booking);
     }
 
-    public function test_webhook_diterima_dengan_token_valid(): void
+    public function test_webhook_diterima_dengan_tanda_tangan_sah(): void
     {
         $booking = $this->buatBookingMenunggu($this->tenant());
 
-        $response = $this->postJson(
-            '/api/webhook/pembayaran?token=test-mayar-webhook-token',
-            $this->payloadMayar($booking),
-        );
+        $response = $this->kirimNotifikasiDoku($this->payloadDoku($booking));
 
         $response->assertOk();
         $this->assertSame('dikonfirmasi', $booking->fresh()->status_booking);

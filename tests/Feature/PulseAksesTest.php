@@ -53,14 +53,14 @@ class PulseAksesTest extends TestCase
         $sumber = file_get_contents(resource_path('views/vendor/pulse/livewire/exceptions.blade.php'));
 
         $this->assertStringContainsString("route('superadmin.log-error', ['q' => \$exception->class, 'level' => 'semua'], false)", $sumber);
-        $this->assertSame('/superadmin/log-error?q=App%5CExceptions%5CMayarException&level=semua', route('superadmin.log-error', ['q' => 'App\\Exceptions\\MayarException', 'level' => 'semua'], false));
+        $this->assertSame('/superadmin/log-error?q=App%5CExceptions%5CDokuException&level=semua', route('superadmin.log-error', ['q' => 'App\\Exceptions\\DokuException', 'level' => 'semua'], false));
     }
 
     public function test_cache_file_dan_database_bisa_menyimpan_hasil_query_kartu_pulse(): void
     {
         // Kartu Pulse menyimpan Collection stdClass dengan tanggal Carbon. Cache yang menserialisasi
         // (file, database) hanya membangun ulang kelas yang diizinkan di config/cache.php.
-        $nilai = collect([(object) ['class' => 'App\Exceptions\MayarException', 'latest' => CarbonImmutable::parse('2026-11-23 10:00:00'), 'count' => 3]]);
+        $nilai = collect([(object) ['class' => 'App\Exceptions\DokuException', 'latest' => CarbonImmutable::parse('2026-11-23 10:00:00'), 'count' => 3]]);
         $toko = Cache::store('file');
         $toko->put('uji-pulse-cache', [$nilai, 12.5, '2026-11-23 10:00:00'], 60);
 
@@ -79,9 +79,9 @@ class PulseAksesTest extends TestCase
 
         $this->assertNotNull($grup);
         $this->assertSame(
-            ['Monitoring Server' => false, 'Log Error' => true, 'Keamanan Login' => true, 'Pembayaran Mayar' => true, 'Email & Notifikasi' => true],
+            ['Monitoring Server' => false, 'Log Error' => true, 'Keamanan Login' => true, 'Pembayaran DOKU' => true, 'Email & Notifikasi' => true],
             collect($grup['item'])->pluck('inertia', 'label')->all(),
         );
-        $this->assertSame(['/pulse', '/superadmin/log-error', '/superadmin/keamanan-login', '/superadmin/pengaturan/mayar', '/superadmin/pengaturan/notifikasi'], collect($grup['item'])->map(fn ($item) => parse_url($item['href'], PHP_URL_PATH))->all());
+        $this->assertSame(['/pulse', '/superadmin/log-error', '/superadmin/keamanan-login', '/superadmin/pengaturan/doku', '/superadmin/pengaturan/notifikasi'], collect($grup['item'])->map(fn ($item) => parse_url($item['href'], PHP_URL_PATH))->all());
     }
 }

@@ -50,7 +50,7 @@ const juta = (nilai: number) => `Rp${(nilai / 1_000_000).toLocaleString('id-ID',
 /**
  * /daftar: sign-up for the booking system, a port of Fuzio's register page
  * (AccountSec). The total shown is an estimate; the server recalculates the
- * invoice (Tenant::hitungHargaLangganan) and sends the visitor to Mayar.
+ * invoice (Tenant::hitungHargaLangganan) and sends the visitor to DOKU.
  */
 export default function Daftar({ paket, paketTerpilih, hargaAddonDomain }: { paket: PaketSistem[]; paketTerpilih: string; hargaAddonDomain: number }) {
     const form = useForm<DataForm>({ paket: paketTerpilih, nama_bisnis: '', subdomain: '', custom_domain_diminta: '', nama_pic: '', email_pic: '', whatsapp_pic: '' });
@@ -226,7 +226,7 @@ export default function Daftar({ paket, paketTerpilih, hargaAddonDomain }: { pak
                                     </div>
 
                                     <div className="gd-pembayaran mt-4">
-                                        <strong>Pembayaran online lewat Mayar</strong>
+                                        <strong>Pembayaran online lewat DOKU</strong>
                                         <p className="mb-0">
                                             Setelah menekan tombol di bawah, Anda diarahkan ke halaman pembayaran. Sudah termasuk setup awal dan support 1 tahun.
                                         </p>

@@ -46,7 +46,7 @@ class TenantTagihanPerpanjangan extends Model
     }
 
     /**
-     * Kode referensi unik untuk mencocokkan invoice Mayar kembali ke baris
+     * Kode referensi unik untuk mencocokkan invoice DOKU kembali ke baris
      * tagihan ini di webhook (lihat
      * PaymentService::createPerpanjanganTransaction() dan
      * PembayaranController::prosesWebhookPerpanjangan()), sama seperti

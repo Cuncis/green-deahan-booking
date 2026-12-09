@@ -1,7 +1,7 @@
 <x-mail::message>
 # Pesanan baru sudah dibayar
 
-Pesanan **{{ $order->code }}** sudah dibayar lewat Mayar. Silakan beli barangnya ke supplier lalu kirim ke alamat pelanggan.
+Pesanan **{{ $order->code }}** sudah dibayar lewat DOKU. Silakan beli barangnya ke supplier lalu kirim ke alamat pelanggan.
 
 <x-mail::table>
 | Barang | Jumlah | Harga |

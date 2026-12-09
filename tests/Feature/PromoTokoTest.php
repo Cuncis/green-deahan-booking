@@ -31,7 +31,7 @@ class PromoTokoTest extends TestCase
     {
         parent::setUp();
 
-        config(['mayar.api_key' => 'kunci-uji', 'mayar.env' => 'sandbox', 'toko.ongkir_flat' => 15000]);
+        config(['toko.ongkir_flat' => 15000]);
 
         foreach ([['31', 'DKI Jakarta', null], ['31.74', 'Kota Administrasi Jakarta Selatan', null], ['31.74.01', 'Tebet', null], ['31.74.01.1001', 'Tebet Barat', '12810']] as [$kode, $nama, $kodepos]) {
             Wilayah::create(['kode' => $kode, 'nama' => $nama, 'level' => Wilayah::levelDari($kode), 'induk' => Wilayah::indukDari($kode), 'kodepos' => $kodepos]);
@@ -52,7 +52,7 @@ class PromoTokoTest extends TestCase
      */
     private function isiKeranjang(int $harga = 100000, int $qty = 2): void
     {
-        Http::fake(['api.mayar.io/hl/v2/payments/create' => fn () => Http::response(['statusCode' => 200, 'data' => ['id' => 'pay-'.++$this->urutanPembayaran, 'transactionId' => 't-1', 'link' => 'https://testingmayar.myr.id/pl/abc']])]);
+        Http::fake([self::URL_CHECKOUT_DOKU => fn () => $this->responsCheckoutDoku('https://sandbox.doku.com/checkout-link-v2/abc', 'pay-'.++$this->urutanPembayaran)]);
         $produk = Product::factory()->create(['sell_price' => $harga]);
         $this->post(self::SITUS.'/keranjang', ['product_id' => $produk->id, 'qty' => $qty]);
     }
@@ -130,12 +130,12 @@ class PromoTokoTest extends TestCase
         $this->getJson(self::SITUS.'/checkout/promo')->assertStatus(422)->assertJsonPath('message', 'Isi kode promo dulu.');
     }
 
-    public function test_checkout_memotong_subtotal_dan_menagih_total_baru_ke_mayar(): void
+    public function test_checkout_memotong_subtotal_dan_menagih_total_baru_ke_doku(): void
     {
         PromoCode::factory()->create(['code' => 'HEMAT10', 'value' => 10]);
         $this->isiKeranjang();
 
-        $this->post(self::SITUS.'/checkout', $this->data(['promo_code' => 'hemat10']))->assertRedirect('https://testingmayar.myr.id/pl/abc');
+        $this->post(self::SITUS.'/checkout', $this->data(['promo_code' => 'hemat10']))->assertRedirect('https://sandbox.doku.com/checkout-link-v2/abc');
 
         $order = Order::firstOrFail();
         $this->assertSame(200000, $order->subtotal);
@@ -143,7 +143,7 @@ class PromoTokoTest extends TestCase
         $this->assertSame('HEMAT10', $order->promo_code);
         $this->assertSame(15000, $order->shipping_cost);
         $this->assertSame(195000, $order->total);
-        Http::assertSent(fn (Request $request) => str_contains($request->url(), '/payments/create') && $request['amount'] === 195000);
+        Http::assertSent(fn (Request $request) => str_contains($request->url(), '/checkout/v1/payment') && $request['order']['amount'] === 195000);
     }
 
     public function test_diskon_dihitung_ulang_di_server_bukan_dari_browser(): void

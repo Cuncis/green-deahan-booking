@@ -13,6 +13,7 @@ use App\Models\TenantFitur;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 class PembayaranControllerTest extends TestCase
@@ -47,33 +48,24 @@ class PembayaranControllerTest extends TestCase
 
     /**
      * @param  'PAID'|'EXPIRED'|'UNPAID'  $status
+     * @return array<string, mixed>
      */
-    private function payloadWebhook(Booking $booking, string $status): array
+    private function payloadWebhook(Booking $booking, string $status, string $channel = 'QRIS'): array
     {
-        return [
-            'event' => 'payment.received',
-            'data' => [
-                'id' => 'invoice-'.$booking->id,
-                'transactionId' => 'TRX-'.$booking->id,
-                'status' => $status,
-                'amount' => $booking->total_bayar,
-                'paymentMethod' => 'QRIS',
-                'extraData' => ['noCustomer' => $booking->kode_booking],
-            ],
-        ];
+        $statusDoku = ['PAID' => 'SUCCESS', 'EXPIRED' => 'EXPIRED', 'UNPAID' => 'PENDING'][$status];
+
+        return $this->notifikasiDoku($booking->kode_booking, (int) $booking->total_bayar, $statusDoku, $channel);
     }
 
     /**
-     * Lewat query string ?token=..., supaya test yang fokus ke logika
-     * bisnis (bukan ke verifikasi token-nya sendiri) tidak perlu ulang
-     * setup token tiap test. Lihat WebhookSignatureTest untuk pengujian
-     * verifikasi token itu sendiri.
+     * Notifikasi bertanda tangan sah, lihat TestCase::kirimNotifikasiDoku().
+     * Verifikasi tanda tangannya sendiri diuji di WebhookSignatureTest.
+     *
+     * @param  array<string, mixed>  $payload
      */
-    private function postWebhook(string $url, array $payload)
+    private function postWebhook(string $url, array $payload): TestResponse
     {
-        $separator = str_contains($url, '?') ? '&' : '?';
-
-        return $this->postJson($url.$separator.'token=test-mayar-webhook-token', $payload);
+        return $this->kirimNotifikasiDoku($payload, url: $url);
     }
 
     public function test_webhook_bisa_diakses_tanpa_tenant_terdaftar_di_domain(): void
@@ -117,7 +109,7 @@ class PembayaranControllerTest extends TestCase
             'booking_id' => $booking->id,
             'status' => 'sukses',
             'metode' => 'qris',
-            'kode_transaksi_gateway' => 'TRX-'.$booking->id,
+            'kode_transaksi_gateway' => 'REQ-'.$booking->kode_booking.'-SUCCESS',
         ]);
     }
 
@@ -195,17 +187,7 @@ class PembayaranControllerTest extends TestCase
 
     public function test_webhook_kode_booking_tidak_ditemukan_mengembalikan_404(): void
     {
-        $response = $this->postWebhook('/api/webhook/pembayaran', [
-            'event' => 'payment.received',
-            'data' => [
-                'id' => 'invoice-x',
-                'transactionId' => 'TRX-X',
-                'status' => 'PAID',
-                'amount' => 10000,
-                'paymentMethod' => 'QRIS',
-                'extraData' => ['noCustomer' => 'TIDAK-ADA'],
-            ],
-        ]);
+        $response = $this->postWebhook('/api/webhook/pembayaran', $this->notifikasiDoku('TIDAK-ADA', 10000));
 
         $response->assertNotFound();
     }
@@ -214,8 +196,7 @@ class PembayaranControllerTest extends TestCase
     {
         $booking = $this->buatBookingMenunggu($this->tenant());
 
-        $payload = $this->payloadWebhook($booking, 'PAID');
-        $payload['data']['paymentMethod'] = 'BANK_TRANSFER';
+        $payload = $this->payloadWebhook($booking, 'PAID', 'VIRTUAL_ACCOUNT_BCA');
 
         $response = $this->postWebhook('/api/webhook/pembayaran', $payload);
 
@@ -231,8 +212,7 @@ class PembayaranControllerTest extends TestCase
     {
         $booking = $this->buatBookingMenunggu($this->tenant());
 
-        $payload = $this->payloadWebhook($booking, 'PAID');
-        $payload['data']['paymentMethod'] = 'GOPAY';
+        $payload = $this->payloadWebhook($booking, 'PAID', 'EMONEY_SHOPEE_PAY');
 
         $response = $this->postWebhook('/api/webhook/pembayaran', $payload);
 
@@ -244,23 +224,48 @@ class PembayaranControllerTest extends TestCase
         ]);
     }
 
-    public function test_webhook_ditolak_kalau_metode_pembayaran_belum_dikenal(): void
+    public function test_webhook_metode_lain_dicatat_sebagai_lainnya_dan_tetap_mengonfirmasi_booking(): void
+    {
+        Queue::fake();
+
+        $booking = $this->buatBookingMenunggu($this->tenant());
+
+        $this->postWebhook('/api/webhook/pembayaran', $this->payloadWebhook($booking, 'PAID', 'CREDIT_CARD'))->assertOk();
+
+        $this->assertSame('dikonfirmasi', $booking->fresh()->status_booking);
+        $this->assertDatabaseHas('pembayaran', ['booking_id' => $booking->id, 'status' => 'sukses', 'metode' => 'lainnya']);
+    }
+
+    public function test_webhook_failed_belum_final_dan_tidak_membatalkan_booking(): void
     {
         $booking = $this->buatBookingMenunggu($this->tenant());
 
-        $payload = $this->payloadWebhook($booking, 'PAID');
-        $payload['data']['paymentMethod'] = 'CREDIT_CARD';
+        $this->postWebhook('/api/webhook/pembayaran', $this->notifikasiDoku($booking->kode_booking, (int) $booking->total_bayar, 'FAILED'))->assertOk();
 
-        $response = $this->postWebhook('/api/webhook/pembayaran', $payload);
-
-        $response->assertStatus(401);
         $this->assertSame('menunggu', $booking->fresh()->status_booking);
-        $this->assertDatabaseMissing('pembayaran', ['booking_id' => $booking->id]);
+        $this->assertSame('hold', $booking->slot->fresh()->status);
+        $this->assertDatabaseHas('pembayaran', ['booking_id' => $booking->id, 'status' => 'pending']);
+    }
+
+    public function test_webhook_sukses_dengan_nominal_beda_tidak_mengonfirmasi_booking(): void
+    {
+        Queue::fake();
+        Log::spy();
+
+        $booking = $this->buatBookingMenunggu($this->tenant());
+
+        $this->postWebhook('/api/webhook/pembayaran', $this->notifikasiDoku($booking->kode_booking, (int) $booking->total_bayar - 1000))->assertOk();
+
+        $this->assertSame('menunggu', $booking->fresh()->status_booking);
+        Queue::assertNothingPushed();
+        Log::shouldHaveReceived('error')->once()->withArgs(fn (string $pesan, array $konteks) => str_contains($pesan, 'Nominal') && $konteks['kode'] === $booking->kode_booking);
+        $this->assertDatabaseHas('pembayaran', ['booking_id' => $booking->id, 'status' => 'pending', 'waktu_bayar' => null]);
+        $this->assertDatabaseMissing('pembayaran', ['booking_id' => $booking->id, 'status' => 'sukses']);
     }
 
     /**
      * Booking yang sudah dibatalkan command pelepas slot: slot kosong lagi
-     * (atau sudah dipegang customer lain), invoice Mayar masih bisa dibayar.
+     * (atau sudah dipegang customer lain), invoice DOKU masih bisa dibayar.
      */
     private function buatBookingDibatalkan(Tenant $tenant, array $slotOverride = []): Booking
     {
