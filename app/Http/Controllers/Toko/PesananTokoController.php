@@ -7,10 +7,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Toko\LacakPesananRequest;
 use App\Models\Order;
 use App\Models\OrderItem;
-use App\Services\BypassBayarToko;
 use App\Services\PesanPesananTokoService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -84,7 +82,7 @@ class PesananTokoController extends Controller
         return redirect()->to(url($order->pathStatus()));
     }
 
-    public function show(string $token, Request $request, BypassBayarToko $bypass): Response
+    public function show(string $token): Response
     {
         $order = Order::with('items', 'shipments')->where('status_token', $token)->firstOrFail();
 
@@ -115,10 +113,6 @@ class PesananTokoController extends Controller
                 'dibuat' => $order->created_at->timezone('Asia/Jakarta')->format('d/m/Y H:i'),
                 'dibayar' => $order->paid_at?->timezone('Asia/Jakarta')->format('d/m/Y H:i'),
             ],
-            // SEMENTARA (BypassBayarToko): url tombol gelembung mode uji, null kalau tidak boleh dipakai.
-            'bypassBayarUrl' => $bypass->bolehDipakai($request->user()) && in_array($order->status, [OrderStatus::PendingPayment, OrderStatus::Expired], true)
-                ? url($order->pathStatus().'/bypass-bayar')
-                : null,
             'timeline' => $this->timeline($order),
             'meta' => ['title' => "Pesanan {$order->code} | Toko Green Deahan Sport", 'noindex' => true],
         ]);
@@ -175,20 +169,5 @@ class PesananTokoController extends Controller
             $kunci,
             array_keys($kunci),
         );
-    }
-
-    /**
-     * SEMENTARA (BypassBayarToko): tandai dibayar tanpa DOKU. Hanya superadmin
-     * yang login dan hanya saat mode uji dinyalakan; selain itu 404.
-     */
-    public function bypassBayar(string $token, Request $request, BypassBayarToko $bypass): RedirectResponse
-    {
-        abort_unless($bypass->bolehDipakai($request->user()), 404);
-
-        $order = Order::where('status_token', $token)->firstOrFail();
-
-        return $bypass->tandaiDibayar($order)
-            ? back()->with('success', 'Mode uji: pesanan ditandai dibayar.')
-            : back()->with('error', 'Pesanan ini sudah tidak menunggu pembayaran.');
     }
 }

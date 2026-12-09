@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Superadmin;
 
 use App\Http\Controllers\Controller;
-use App\Services\BypassBayarToko;
 use App\Services\PengaturanDoku;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,7 +20,7 @@ class PengaturanDokuController extends Controller
 {
     public function __construct(private readonly PengaturanDoku $pengaturan) {}
 
-    public function edit(BypassBayarToko $bypass): Response
+    public function edit(): Response
     {
         return Inertia::render('superadmin/PengaturanDoku', [
             'mode' => $this->modeAktif(),
@@ -39,7 +38,6 @@ class PengaturanDokuController extends Controller
                 ]];
             })->all(),
             'notifikasiUrl' => route('webhook.pembayaran'),
-            'bypassAktif' => $bypass->aktif(),
             'url' => [
                 'simpan' => route('superadmin.doku.simpan'),
                 'mode' => route('superadmin.doku.mode'),

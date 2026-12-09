@@ -1,4 +1,4 @@
-import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Head, router, useForm } from '@inertiajs/react';
 import { CircleCheck, Copy, PlugZap, TriangleAlert } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
@@ -27,7 +27,6 @@ interface Props {
     sumber: 'halaman' | 'env';
     lingkungan: Record<Mode, Lingkungan>;
     notifikasiUrl: string;
-    bypassAktif: boolean;
     url: { simpan: string; mode: string; uji: string };
 }
 
@@ -38,7 +37,7 @@ const URUTAN: Mode[] = ['sandbox', 'production'];
  * a connection test per environment, and the switch to production once
  * everything checks out. Applies to the shop, tenant bookings and tenant billing.
  */
-export default function PengaturanDoku({ mode, sumber, lingkungan, notifikasiUrl, bypassAktif, url }: Props) {
+export default function PengaturanDoku({ mode, sumber, lingkungan, notifikasiUrl, url }: Props) {
     const form = useForm({
         sandbox_client_id: lingkungan.sandbox.clientId,
         sandbox_secret_key: '',
@@ -109,18 +108,6 @@ export default function PengaturanDoku({ mode, sumber, lingkungan, notifikasiUrl
                 </div>
                 {!produksi && !lingkungan.production.kunciTerisi && (
                     <p className="mt-3 text-xs text-muted-foreground">Isi dan simpan Client ID dan Secret Key produksi dulu untuk mengaktifkan tombol pindah ke produksi.</p>
-                )}
-                {bypassAktif && (
-                    <p className="mt-3 flex items-start gap-2 rounded-lg bg-orange-100 px-3 py-2 text-sm text-orange-900">
-                        <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                        <span>
-                            Mode uji bayar (lewati DOKU) masih aktif untuk superadmin. Matikan di{' '}
-                            <Link href="/superadmin/toko/pesanan" className="font-semibold underline">
-                                Pesanan Toko
-                            </Link>{' '}
-                            sebelum jualan sungguhan.
-                        </span>
-                    </p>
                 )}
             </Card>
 

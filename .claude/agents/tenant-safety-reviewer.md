@@ -15,7 +15,7 @@ Start by running `git diff` (and `git diff --staged`) to see what changed. If a 
 2. **Anti double-booking.** Any code that changes `jadwal_slot` status must run inside `DB::transaction()` with `lockForUpdate()`. Hold and release go through `SlotBookingService` and must use `hold_token`. Every path that sets a slot to `kosong` or `booked` must also clear `hold_token`. `hold_token` must never be sent to the client. Customer price must come only from `HargaBookingService::hitung()`. "Past" and "today" use `Asia/Jakarta`.
 3. **Plan gating.** Paid features must be checked with `$tenant->punyaFitur('...')` on the server. Data for locked features must be `null` in the Inertia props, not sent and hidden in React. Check the court-count limit per plan.
 4. **Private shop data.** `cost_price`, `supplier_id`, `supplier_product_url` must never reach customer pages (only `Product::dataPublik()`). Prices, totals and shipping must be recalculated on the server, never trusted from the browser.
-5. **Payments and webhooks.** Webhook handlers must be idempotent and verify the DOKU Signature header (`DokuService::notifikasiSah()`), check the amount against what was billed, and (for shop orders) re-verify with DOKU's Check Status API. Flag any new code that weakens or extends `BypassBayarToko`.
+5. **Payments and webhooks.** Webhook handlers must be idempotent and verify the DOKU Signature header (`DokuService::notifikasiSah()`), check the amount against what was billed, and (for shop orders) re-verify with DOKU's Check Status API.
 6. **Authorization and validation.** Missing role or ownership checks, mass assignment, validation missing in a FormRequest.
 7. **Tests.** Behavior changed without a matching PHPUnit test (this project requires one per change).
 

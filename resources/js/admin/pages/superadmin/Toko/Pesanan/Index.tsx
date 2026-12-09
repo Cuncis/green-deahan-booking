@@ -110,7 +110,6 @@ interface Props {
     pesanan: Paginated<PesananBaris>;
     filterStatus: string;
     pilihanStatus: { nilai: string; label: string; jumlah: number }[];
-    bypassBayar: { aktif: boolean; url: string };
 }
 
 export const varianStatusPesanan = (status: string) =>
@@ -127,31 +126,13 @@ export const varianStatusPesanan = (status: string) =>
     )[status as 'paid'] ?? 'info';
 
 /** Shop orders, all statuses by default, filtered with the status chips. */
-export default function Index({ pesanan, filterStatus, pilihanStatus, bypassBayar }: Props) {
+export default function Index({ pesanan, filterStatus, pilihanStatus }: Props) {
     const totalSemua = pilihanStatus.filter((item) => item.nilai !== 'perlu_refund').reduce((jumlah, item) => jumlah + item.jumlah, 0);
     const saring = (status: string) => router.get('/superadmin/toko/pesanan', { status }, { preserveState: true, preserveScroll: true, replace: true });
 
     return (
         <AdminLayout judul="Pesanan Toko" deskripsi="Semua pesanan toko. Pesanan berstatus Dibayar perlu segera dibeli ke supplier.">
             <Head title="Pesanan Toko" />
-            {/* TEMPORARY (BypassBayarToko): remove once the DOKU sandbox is tested. */}
-            <Card className={`mb-5 border-2 border-dashed p-4 ${bypassBayar.aktif ? 'border-orange-400 bg-orange-50' : ''}`}>
-                <label className="flex cursor-pointer items-start gap-3">
-                    <input
-                        type="checkbox"
-                        className="mt-0.5 h-5 w-5 shrink-0 accent-green"
-                        checked={bypassBayar.aktif}
-                        onChange={(event) => router.put(bypassBayar.url, { aktif: event.target.checked }, { preserveScroll: true })}
-                    />
-                    <span className="space-y-1">
-                        <span className="block text-sm font-semibold">Mode uji bayar (lewati DOKU)</span>
-                        <span className="block text-xs text-muted-foreground sm:text-sm">
-                            Selama sandbox DOKU belum teruji. Saat aktif dan Anda login sebagai superadmin, checkout tidak membuka DOKU dan
-                            halaman pesanan menampilkan gelembung oranye di kanan untuk menandai pesanan dibayar. Pengunjung biasa tetap memakai DOKU.
-                        </span>
-                    </span>
-                </label>
-            </Card>
             <ChipFilter
                 pilihan={[{ nilai: 'semua', label: 'Semua', jumlah: totalSemua }, ...pilihanStatus]}
                 aktif={filterStatus}

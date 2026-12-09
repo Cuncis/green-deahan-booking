@@ -10,7 +10,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Toko\CheckoutRequest;
 use App\Models\Order;
 use App\Models\Wilayah;
-use App\Services\BypassBayarToko;
 use App\Services\DokuService;
 use App\Services\KeranjangService;
 use App\Services\OngkirTokoService;
@@ -39,7 +38,6 @@ class CheckoutController extends Controller
         private readonly PaymentService $payment,
         private readonly OngkirTokoService $ongkir,
         private readonly PromoTokoService $promo,
-        private readonly BypassBayarToko $bypass,
     ) {}
 
     public function create(): Response|RedirectResponse
@@ -53,8 +51,6 @@ class CheckoutController extends Controller
         return Inertia::render('toko/Checkout', [
             'keranjang' => $ringkasan,
             'sandbox' => $this->doku->modeSandbox(),
-            // SEMENTARA (BypassBayarToko): hapus setelah sandbox DOKU teruji.
-            'bypassBayar' => $this->bypass->bolehDipakai(request()->user()),
             // Dropdown alamat butuh data dari `php artisan wilayah:impor`; tanpa itu form menampilkan pemberitahuan.
             'wilayahTersedia' => Wilayah::query()->exists(),
             'wilayahUrl' => url('/wilayah'),
@@ -207,13 +203,6 @@ class CheckoutController extends Controller
 
             return $order;
         });
-
-        // SEMENTARA (BypassBayarToko): mode uji untuk superadmin, DOKU dilewati. Hapus setelah sandbox DOKU teruji.
-        if ($this->bypass->bolehDipakai($request->user())) {
-            $this->keranjang->kosongkan();
-
-            return redirect()->to(url($order->pathStatus()))->with('success', 'Mode uji: pesanan dibuat tanpa DOKU. Klik gelembung di kanan untuk menandai dibayar.');
-        }
 
         // Panggilan ke DOKU di LUAR transaksi supaya database tidak terkunci selama menunggu jaringan.
         try {

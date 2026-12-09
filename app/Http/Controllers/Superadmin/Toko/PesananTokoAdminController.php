@@ -14,7 +14,6 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderMessage;
 use App\Models\OrderShipment;
-use App\Services\BypassBayarToko;
 use App\Services\PesanPesananTokoService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -31,7 +30,7 @@ class PesananTokoAdminController extends Controller
 {
     private const FILTER_PERLU_REFUND = 'perlu_refund';
 
-    public function index(Request $request, BypassBayarToko $bypass, PesanPesananTokoService $pesan): Response
+    public function index(Request $request, PesanPesananTokoService $pesan): Response
     {
         $status = $request->query('status', 'semua');
         $perluRefund = $status === self::FILTER_PERLU_REFUND;
@@ -70,20 +69,7 @@ class PesananTokoAdminController extends Controller
                 'label' => $s->label(),
                 'jumlah' => Order::where('status', $s)->count(),
             ])->push(['nilai' => self::FILTER_PERLU_REFUND, 'label' => 'Perlu refund', 'jumlah' => Order::menungguRefund()->count()])->all(),
-            // SEMENTARA (BypassBayarToko): hapus setelah sandbox DOKU teruji.
-            'bypassBayar' => ['aktif' => $bypass->aktif(), 'url' => route('superadmin.toko.bypass-bayar')],
         ]);
-    }
-
-    /**
-     * SEMENTARA (BypassBayarToko): nyalakan/matikan mode uji bayar toko.
-     */
-    public function aturBypassBayar(Request $request, BypassBayarToko $bypass): RedirectResponse
-    {
-        $aktif = $request->validate(['aktif' => ['required', 'boolean']])['aktif'];
-        $bypass->atur((bool) $aktif);
-
-        return back()->with('success', $aktif ? 'Mode uji bayar aktif. Ingat matikan lagi setelah selesai menguji.' : 'Mode uji bayar dimatikan.');
     }
 
     public function show(Order $order, PesanPesananTokoService $pesan): Response
