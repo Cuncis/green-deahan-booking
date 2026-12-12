@@ -1,10 +1,13 @@
 import { Head, usePage, usePoll } from '@inertiajs/react';
-import { Crown } from 'lucide-react';
+import { CalendarCheck, CalendarRange, Clock3, Crown, Gauge, Medal, Trophy } from 'lucide-react';
 import { useEffect } from 'react';
 import DaftarBooking, { type BookingRingkas } from '../../components/booking/DaftarBooking';
 import FilterCabang, { type DataFilterCabang } from '../../components/FilterCabang';
 import PanelReminder, { type ReminderRingkas } from '../../components/dashboard/PanelReminder';
+import KartuStatistik from '../../components/dashboard/KartuStatistik';
 import PanelStaf, { type StafRingkas } from '../../components/dashboard/PanelStaf';
+import PanelTerkunci, { KartuTerkunci, type PanelTerkunciRingkas } from '../../components/dashboard/PanelTerkunci';
+import Sambutan from '../../components/dashboard/Sambutan';
 import AdminLayout from '../../components/layout/AdminLayout';
 import { Card, CardHeader, CardTitle } from '../../components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/ui/table';
@@ -31,25 +34,20 @@ interface Props {
     staf: StafRingkas[] | null;
     membership: { tier: string; label: string; jumlah: number; persen: number }[] | null;
     reminder: ReminderRingkas[] | null;
+    terkunci: PanelTerkunciRingkas[];
 }
 
 /** Everything except the shared layout props, so polling refreshes only the dashboard data. */
-const DATA_DASHBOARD = ['filterCabang', 'statistik', 'bookingTerbaru', 'perbandinganCabang', 'staf', 'membership', 'reminder'];
-
-function KartuAngka({ label, nilai }: { label: string; nilai: string }) {
-    return (
-        <Card className="p-4 md:p-5">
-            <div className="text-xs font-semibold text-muted-foreground">{label}</div>
-            <div className="mt-1.5 font-display text-2xl font-semibold">{nilai}</div>
-        </Card>
-    );
-}
+const DATA_DASHBOARD = ['filterCabang', 'statistik', 'bookingTerbaru', 'perbandinganCabang', 'staf', 'membership', 'reminder', 'terkunci'];
 
 function PerbandinganCabang({ data }: { data: NonNullable<Props['perbandinganCabang']> }) {
     return (
         <Card id="analitik" className="mb-6 scroll-mt-24 overflow-hidden">
             <CardHeader className="border-b border-border py-4">
-                <CardTitle className="text-xs uppercase tracking-wide text-green">Perbandingan Performa Cabang</CardTitle>
+                <CardTitle className="flex items-center gap-2 text-xs uppercase tracking-wide text-green">
+                    <Trophy className="size-4" aria-hidden="true" />
+                    Perbandingan Performa Cabang
+                </CardTitle>
             </CardHeader>
             {data.length === 0 ? (
                 <p className="px-5 py-6 text-center text-sm text-muted-foreground">Belum ada cabang.</p>
@@ -69,7 +67,11 @@ function PerbandinganCabang({ data }: { data: NonNullable<Props['perbandinganCab
                             <TableBody>
                                 {data.map((item, index) => (
                                     <TableRow key={item.nama}>
-                                        <TableCell className="font-bold">#{index + 1}</TableCell>
+                                        <TableCell>
+                                            <span className="inline-flex items-center gap-1.5 font-bold">
+                                                {index === 0 ? <Trophy className="size-4 text-gold" aria-hidden="true" /> : <Medal className="size-4 text-ink-soft" aria-hidden="true" />}#{index + 1}
+                                            </span>
+                                        </TableCell>
                                         <TableCell>{item.nama}</TableCell>
                                         <TableCell>{angka(item.totalBooking)}</TableCell>
                                         <TableCell>{rupiah(item.pendapatan)}</TableCell>
@@ -99,15 +101,21 @@ function PerbandinganCabang({ data }: { data: NonNullable<Props['perbandinganCab
     );
 }
 
+/** Crown color per member tier. */
+const WARNA_TIER: Record<string, string> = { bronze: 'text-brown', silver: 'text-ink-soft', gold: 'text-gold' };
+
 function PanelMembership({ data }: { data: NonNullable<Props['membership']> }) {
     return (
         <Card id="membership" className="mb-6 scroll-mt-24 p-5">
-            <div className="mb-4 text-xs font-bold uppercase tracking-wide text-green">Membership Tiers</div>
+            <div className="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-green">
+                <Crown className="size-4" aria-hidden="true" />
+                Membership Tiers
+            </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 {data.map((tier) => (
-                    <div key={tier.tier} className="rounded-xl border border-border p-4">
+                    <div key={tier.tier} className="rounded-xl border border-border bg-cream/50 p-4">
                         <div className="mb-2 flex items-center gap-2">
-                            <Crown className="size-4 text-gold" aria-hidden="true" />
+                            <Crown className={`size-4 ${WARNA_TIER[tier.tier] ?? 'text-gold'}`} aria-hidden="true" />
                             <span className="font-bold">{tier.label}</span>
                         </div>
                         <div className="font-display text-xl font-semibold">{angka(tier.jumlah)}</div>
@@ -135,28 +143,48 @@ export default function Dashboard(props: Props) {
         }
     }, []);
 
+    const { auth } = usePage<SharedProps>().props;
+    const namaDepan = (auth.user?.name ?? 'Admin').split(' ')[0];
+    const kunciStatistik = props.terkunci.find((panel) => panel.fitur === 'laporan_pendapatan');
+    const kunciLain = props.terkunci.filter((panel) => panel.fitur !== 'laporan_pendapatan');
+
     return (
         <AdminLayout judul="Dashboard" deskripsi={`Ringkasan booking dan performa ${tenant?.nama_bisnis ?? ''}.`}>
             <Head title="Dashboard" />
 
+            <Sambutan nama={namaDepan} namaBisnis={tenant?.nama_bisnis ?? ''} paket={tenant?.paket ?? 'basic'} bookingHariIni={statistik.bookingHariIni} menunggu={statistik.menungguKonfirmasi} />
+
             {props.filterCabang && <FilterCabang filter={props.filterCabang} url="/admin" only={DATA_DASHBOARD} />}
 
-            <div className={`mb-6 grid grid-cols-2 gap-3 md:gap-3.5 ${statistikLengkap ? 'lg:grid-cols-4' : ''}`}>
-                <KartuAngka label="Booking Hari Ini" nilai={angka(statistik.bookingHariIni)} />
-                <KartuAngka label="Menunggu Konfirmasi" nilai={angka(statistik.menungguKonfirmasi)} />
-                {statistikLengkap && (
+            <div className="mb-6 grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+                <KartuStatistik label="Booking Hari Ini" nilai={angka(statistik.bookingHariIni)} ikon={CalendarCheck} petunjuk="Tidak termasuk yang dibatalkan" />
+                <KartuStatistik
+                    label="Menunggu Konfirmasi"
+                    nilai={angka(statistik.menungguKonfirmasi)}
+                    ikon={Clock3}
+                    nada={statistik.menungguKonfirmasi > 0 ? 'amber' : 'netral'}
+                    petunjuk={statistik.menungguKonfirmasi > 0 ? 'Perlu ditindaklanjuti' : 'Tidak ada antrean'}
+                />
+                {statistikLengkap ? (
                     <>
-                        <KartuAngka label="Booking Minggu Ini" nilai={angka(statistik.bookingMingguIni ?? 0)} />
-                        <KartuAngka label="Tingkat Keterisian" nilai={`${statistik.tingkatKeterisian ?? 0}%`} />
+                        <KartuStatistik label="Booking Minggu Ini" nilai={angka(statistik.bookingMingguIni ?? 0)} ikon={CalendarRange} petunjuk="Senin sampai Minggu" />
+                        <KartuStatistik label="Tingkat Keterisian" nilai={`${statistik.tingkatKeterisian ?? 0}%`} ikon={Gauge} persen={statistik.tingkatKeterisian ?? 0} />
                     </>
+                ) : (
+                    kunciStatistik && (
+                        <div className="col-span-2">
+                            <KartuTerkunci panel={kunciStatistik} ringkas />
+                        </div>
+                    )
                 )}
             </div>
 
-            <DaftarBooking booking={props.bookingTerbaru} />
+            <DaftarBooking booking={props.bookingTerbaru} lihatSemuaUrl="/admin/booking" />
             {props.perbandinganCabang && <PerbandinganCabang data={props.perbandinganCabang} />}
             {props.staf && <PanelStaf staf={props.staf} />}
             {props.membership && <PanelMembership data={props.membership} />}
             {props.reminder && <PanelReminder reminder={props.reminder} />}
+            <PanelTerkunci panel={kunciLain} />
         </AdminLayout>
     );
 }

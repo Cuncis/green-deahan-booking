@@ -9,6 +9,7 @@ use App\Models\Membership;
 use App\Models\ReminderLog;
 use App\Models\Staf;
 use App\Models\Tenant;
+use App\Models\TenantFitur;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
@@ -20,6 +21,20 @@ use Illuminate\Support\Collection;
  */
 class DashboardAdminService
 {
+    /**
+     * Fitur yang punya panel di dashboard: judul dan satu kalimat manfaat
+     * untuk kartu terkunci.
+     *
+     * @var array<string, array{0: string, 1: string}>
+     */
+    private const PANEL_BERFITUR = [
+        'laporan_pendapatan' => ['Statistik Mingguan', 'Pantau booking minggu ini dan tingkat keterisian lapangan.'],
+        'analitik_lanjutan' => ['Perbandingan Cabang', 'Bandingkan booking, pendapatan, dan keterisian antar cabang.'],
+        'manajemen_staf' => ['Manajemen Staf', 'Atur manager dan staf lapangan dengan hak akses terpisah.'],
+        'sistem_membership' => ['Membership', 'Beri diskon otomatis untuk pelanggan setia per tingkat member.'],
+        'reminder_otomatis' => ['Reminder Booking', 'Kirim pengingat jadwal ke pelanggan sebelum main.'],
+    ];
+
     /**
      * @return array<string, mixed>
      */
@@ -50,7 +65,46 @@ class DashboardAdminService
             'staf' => $tenant->punyaFitur('manajemen_staf') ? $this->daftarStaf($tenant) : null,
             'membership' => $tenant->punyaFitur('sistem_membership') ? $this->ringkasanMembership($tenant) : null,
             'reminder' => $tenant->punyaFitur('reminder_otomatis') ? $this->daftarReminder($tenant)->values()->all() : null,
+            'terkunci' => $this->panelTerkunci($tenant),
         ];
+    }
+
+    /**
+     * Panel dashboard yang belum aktif untuk tenant ini, dengan paket terendah
+     * yang membukanya, supaya dashboard bisa menampilkan ajakan upgrade tanpa
+     * data apa pun dari panel itu. paketTujuan null berarti fitur ini tidak
+     * bisa dibuka lewat upgrade (misal dimatikan manual untuk akun ini).
+     *
+     * @return array<int, array{fitur: string, judul: string, deskripsi: string, paketMinimal: string, paketTujuan: string|null}>
+     */
+    private function panelTerkunci(Tenant $tenant): array
+    {
+        $urutan = ['basic', 'pro', 'premium'];
+        $peringkatSekarang = array_search($tenant->paket, $urutan, true);
+
+        $kerja = [];
+
+        foreach (self::PANEL_BERFITUR as $fitur => [$judul, $deskripsi]) {
+            if ($tenant->punyaFitur($fitur)) {
+                continue;
+            }
+
+            $paketMinimal = collect($urutan)->first(fn (string $paket) => (bool) (TenantFitur::presetUntukPaket($paket)[$fitur] ?? false));
+
+            if ($paketMinimal === null) {
+                continue;
+            }
+
+            $kerja[] = [
+                'fitur' => $fitur,
+                'judul' => $judul,
+                'deskripsi' => $deskripsi,
+                'paketMinimal' => $paketMinimal,
+                'paketTujuan' => array_search($paketMinimal, $urutan, true) > $peringkatSekarang ? $paketMinimal : null,
+            ];
+        }
+
+        return $kerja;
     }
 
     private function bookingMingguIni(Tenant $tenant, ?int $cabangId): int

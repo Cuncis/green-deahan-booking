@@ -56,6 +56,28 @@ export default function Index({ lapangan, batasLapangan, jumlahLapangan, paketUp
         >
             <Head title="Lapangan Saya" />
 
+            {batasLapangan !== null && (
+                <Card className="mb-5 p-4">
+                    <div className="mb-2 flex items-center justify-between gap-3 text-sm">
+                        <span className="font-semibold">Kuota lapangan</span>
+                        <span className="text-muted-foreground">
+                            {jumlahLapangan} dari {batasLapangan} dipakai
+                        </span>
+                    </div>
+                    <div
+                        className="h-2 overflow-hidden rounded-full bg-cream-dark"
+                        role="progressbar"
+                        aria-valuenow={Math.min(jumlahLapangan, batasLapangan)}
+                        aria-valuetext={`${jumlahLapangan} dari ${batasLapangan} dipakai`}
+                        aria-valuemin={0}
+                        aria-valuemax={batasLapangan}
+                        aria-label="Kuota lapangan terpakai"
+                    >
+                        <div className={`h-full rounded-full ${penuh ? 'bg-amber' : 'bg-green'}`} style={{ width: `${Math.min(100, (jumlahLapangan / Math.max(1, batasLapangan)) * 100)}%` }} />
+                    </div>
+                </Card>
+            )}
+
             {penuh && (
                 <Card className="mb-5 border-amber/30 bg-amber-pale p-4">
                     <p className="mb-3 text-sm text-amber">Paketmu dibatasi {batasLapangan} lapangan. Upgrade paket untuk menambah lebih banyak.</p>

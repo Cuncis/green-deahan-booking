@@ -86,7 +86,7 @@ const TEMA = {
         judul: 'text-green',
         sub: 'text-muted-foreground',
         grup: 'text-muted-foreground',
-        aktif: 'bg-green-pale font-bold text-green',
+        aktif: 'bg-green-pale font-bold text-green before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-full before:bg-green',
         biasa: 'hover:bg-accent hover:text-foreground',
         garis: 'border-border',
         tutup: 'text-ink-mid hover:bg-accent',
@@ -128,7 +128,7 @@ function hrefAktif(navigasi: NavGrup[], url: string): string | null {
 
 function TautanNav({ item, aktif, tema, onPilih }: { item: NavItem; aktif: boolean; tema: (typeof TEMA)['admin']; onPilih?: () => void }) {
     const Ikon = IKON[item.ikon] ?? LayoutDashboard;
-    const kelas = cn('flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm transition-colors md:min-h-10', aktif ? tema.aktif : tema.biasa);
+    const kelas = cn('relative flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm transition-colors md:min-h-10', aktif ? tema.aktif : tema.biasa);
     const isi = (
         <>
             <Ikon className="size-[18px] shrink-0" aria-hidden="true" />
@@ -233,7 +233,15 @@ function IsiSidebar({ navigasi, url, onPilih }: { navigasi: NavGrup[]; url: stri
                     </div>
                 ))}
             </nav>
-            {tenant && (
+            {tenant && area === 'admin' && (
+                <div className={cn('border-t p-3', tema.garis)}>
+                    <div className="flex items-center justify-between gap-2 rounded-xl bg-cream px-3 py-2.5 text-xs text-muted-foreground">
+                        <span>Paket aktif</span>
+                        <Badge variant={varianPaket(tenant.paket)}>{tenant.paket}</Badge>
+                    </div>
+                </div>
+            )}
+            {tenant && area !== 'admin' && (
                 <div className={cn('border-t px-5 py-3.5 text-xs', tema.garis, tema.sub)}>
                     Paket <strong className="capitalize text-foreground">{tenant.paket}</strong>
                 </div>
@@ -452,7 +460,7 @@ export default function AdminLayout({ judul, deskripsi, aksi, children }: AdminL
                 <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:px-8 md:py-7">
                     <div className="mb-5 flex flex-wrap items-end justify-between gap-3 md:mb-6">
                         <div className="min-w-0">
-                            <h1 className="hidden font-display text-xl font-semibold md:block">{judul}</h1>
+                            <h1 className={cn('hidden font-display font-semibold md:block', area === 'admin' ? 'text-2xl' : 'text-xl')}>{judul}</h1>
                             {deskripsi && <p className="text-sm text-muted-foreground md:mt-0.5">{deskripsi}</p>}
                         </div>
                         {aksi && <div className="flex w-full flex-wrap gap-2 sm:w-auto">{aksi}</div>}

@@ -444,4 +444,56 @@ class DashboardAdminTest extends TestCase
 
         $this->assertSame('menunggu', $log->fresh()->status);
     }
+
+    public function test_paket_basic_mendapat_semua_panel_terkunci_dengan_paket_tujuan_tanpa_data_panelnya(): void
+    {
+        $tenant = $this->tenant();
+        TenantFitur::create(array_merge(['tenant_id' => $tenant->id], TenantFitur::presetUntukPaket('basic')));
+        $tenant->update(['paket' => 'basic']);
+
+        $this->dashboard()->assertInertia(fn (Assert $page) => $page
+            ->where('staf', null)
+            ->where('membership', null)
+            ->where('reminder', null)
+            ->where('perbandinganCabang', null)
+            ->where('statistik.bookingMingguIni', null)
+            ->has('terkunci', 5)
+            ->where('terkunci.0', ['fitur' => 'laporan_pendapatan', 'judul' => 'Statistik Mingguan', 'deskripsi' => 'Pantau booking minggu ini dan tingkat keterisian lapangan.', 'paketMinimal' => 'pro', 'paketTujuan' => 'pro'])
+            ->where('terkunci.1.fitur', 'analitik_lanjutan')
+            ->where('terkunci.1.paketTujuan', 'premium'));
+    }
+
+    public function test_paket_pro_hanya_mengunci_panel_premium(): void
+    {
+        $tenant = $this->tenant();
+        TenantFitur::create(array_merge(['tenant_id' => $tenant->id], TenantFitur::presetUntukPaket('pro')));
+        $tenant->update(['paket' => 'pro']);
+
+        $this->dashboard()->assertInertia(fn (Assert $page) => $page
+            ->has('terkunci', 4)
+            ->where('terkunci', fn ($terkunci) => collect($terkunci)->pluck('fitur')->all() === ['analitik_lanjutan', 'manajemen_staf', 'sistem_membership', 'reminder_otomatis']
+                && collect($terkunci)->pluck('paketTujuan')->unique()->all() === ['premium']));
+    }
+
+    public function test_paket_premium_tidak_punya_panel_terkunci(): void
+    {
+        $tenant = $this->tenant();
+        TenantFitur::create(array_merge(['tenant_id' => $tenant->id], TenantFitur::presetUntukPaket('premium')));
+        $tenant->update(['paket' => 'premium']);
+
+        $this->dashboard()->assertInertia(fn (Assert $page) => $page->where('terkunci', []));
+    }
+
+    public function test_fitur_yang_dimatikan_manual_di_paket_tertinggi_tidak_menawarkan_upgrade(): void
+    {
+        $tenant = $this->tenant();
+        TenantFitur::create(array_merge(['tenant_id' => $tenant->id], TenantFitur::presetUntukPaket('premium'), ['reminder_otomatis' => false]));
+        $tenant->update(['paket' => 'premium']);
+
+        $this->dashboard()->assertInertia(fn (Assert $page) => $page
+            ->has('terkunci', 1)
+            ->where('terkunci.0.fitur', 'reminder_otomatis')
+            ->where('terkunci.0.paketTujuan', null)
+            ->where('reminder', null));
+    }
 }

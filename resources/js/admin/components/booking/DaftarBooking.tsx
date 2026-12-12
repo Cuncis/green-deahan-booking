@@ -1,5 +1,5 @@
-import { router } from '@inertiajs/react';
-import { Check, MessageCircle, X } from 'lucide-react';
+import { Link, router } from '@inertiajs/react';
+import { ArrowRight, CalendarCheck, Check, MessageCircle, X } from 'lucide-react';
 import { useState } from 'react';
 import { rupiah } from '../../lib/format';
 import { bukaChatWhatsApp } from '../../lib/whatsapp';
@@ -77,13 +77,15 @@ interface DaftarBookingProps {
     kosong?: string;
     /** rendered under the list, e.g. pagination */
     footer?: React.ReactNode;
+    /** shows a "Lihat semua" link in the header */
+    lihatSemuaUrl?: string;
 }
 
 /**
  * Booking list: table on desktop, cards on phones. Confirm/cancel use the
  * booking endpoints, which send the admin back to the page they were on.
  */
-export default function DaftarBooking({ booking, judul = 'Booking Terbaru', tampilkanKode = false, kosong = 'Belum ada booking.', footer }: DaftarBookingProps) {
+export default function DaftarBooking({ booking, judul = 'Booking Terbaru', tampilkanKode = false, kosong = 'Belum ada booking.', footer, lihatSemuaUrl }: DaftarBookingProps) {
     const [dibatalkan, setDibatalkan] = useState<BookingRingkas | null>(null);
     const [alasan, setAlasan] = useState('');
     const [memproses, setMemproses] = useState(false);
@@ -109,12 +111,23 @@ export default function DaftarBooking({ booking, judul = 'Booking Terbaru', tamp
 
     return (
         <Card className="mb-6 overflow-hidden">
-            <CardHeader className="border-b border-border py-4">
+            <CardHeader className="flex-row items-center justify-between gap-3 border-b border-border py-4">
                 <CardTitle className="text-xs uppercase tracking-wide text-green">{judul}</CardTitle>
+                {lihatSemuaUrl && (
+                    <Link href={lihatSemuaUrl} className="inline-flex items-center gap-1 text-xs font-semibold text-green hover:underline">
+                        Lihat semua
+                        <ArrowRight className="size-3.5" aria-hidden="true" />
+                    </Link>
+                )}
             </CardHeader>
 
             {booking.length === 0 ? (
-                <p className="px-5 py-6 text-center text-sm text-muted-foreground">{kosong}</p>
+                <div className="px-5 py-10 text-center">
+                    <span className="mx-auto mb-3 flex size-11 items-center justify-center rounded-full bg-cream-dark text-ink-soft">
+                        <CalendarCheck className="size-5" aria-hidden="true" />
+                    </span>
+                    <p className="text-sm text-muted-foreground">{kosong}</p>
+                </div>
             ) : (
                 <>
                     <div className="hidden lg:block">
@@ -135,8 +148,15 @@ export default function DaftarBooking({ booking, judul = 'Booking Terbaru', tamp
                                     <TableRow key={item.id}>
                                         {tampilkanKode && <TableCell className="whitespace-nowrap font-bold">{item.kode}</TableCell>}
                                         <TableCell>
-                                            <div className="font-bold">{item.customer}</div>
-                                            <div className="text-xs text-muted-foreground">{item.telepon}</div>
+                                            <div className="flex items-center gap-3">
+                                                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-green-pale text-sm font-bold uppercase text-green" aria-hidden="true">
+                                                    {item.customer.charAt(0)}
+                                                </span>
+                                                <div className="min-w-0">
+                                                    <div className="font-bold">{item.customer}</div>
+                                                    <div className="text-xs text-muted-foreground">{item.telepon}</div>
+                                                </div>
+                                            </div>
                                         </TableCell>
                                         <TableCell>{item.lapangan}</TableCell>
                                         <TableCell className="whitespace-nowrap">{item.jadwal}</TableCell>
