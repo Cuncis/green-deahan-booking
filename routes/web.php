@@ -67,6 +67,14 @@ $situsKorporat = function () {
         ],
     ]))->name('home');
     Route::get('/v2', fn () => view('pages.home'))->name('home.v2');
+
+    // Halaman pratinjau tersembunyi: tidak ada di navigasi, sitemap, maupun
+    // robots.txt (sengaja, supaya path tidak terbaca). Hanya yang tahu URL-nya
+    // yang bisa buka. noindex lewat meta dan header X-Robots-Tag.
+    Route::get('/sample-001', fn () => response()
+        ->view('pages.pratinjau-tersembunyi')
+        ->header('X-Robots-Tag', 'noindex, nofollow, noarchive, nosnippet'))
+        ->name('pratinjau.tersembunyi');
     Route::get('/tentang-kami', fn () => Inertia::render('TentangKami', [
         'meta' => [
             'title' => 'Tentang Kami - Green Deahan Sport',
