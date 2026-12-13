@@ -197,9 +197,9 @@ h1,h2,h3,h4,h6{font-family:var(--head);letter-spacing:-.02em;line-height:1.1}
 .card-setup img{width:min(400px,100%);margin-top:auto}
 
 /* ---------- Testimonials ---------- */
-.testimonials{background:var(--navy);padding:var(--section) 0 calc(var(--section) * 1.4)}
-.testi-head{display:flex;align-items:center;justify-content:space-between;gap:24px}
-.testi-head h2{font-size:var(--fs-h2);font-weight:700;max-width:760px}
+.testimonials{background:#F5F5F5;color:#1c1c1c;padding:var(--section) 0 calc(var(--section) * 1.1);overflow:hidden}
+.testi-head{display:flex;align-items:center;justify-content:center;text-align:center;gap:24px}
+.testi-head h2{font-size:var(--fs-h2);font-weight:700;max-width:760px;color:#1c1c1c}
 
 /* ---------- Stores ---------- */
 .stores{padding:var(--section) 0}
@@ -315,13 +315,6 @@ h1,h2,h3,h4,h6{font-family:var(--head);letter-spacing:-.02em;line-height:1.1}
 .daftar li b{font-weight:700}
 .fasilitas{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:100%;max-width:520px;margin-top:24px}
 .fasilitas span{background:#fff;border-radius:999px;padding:12px 20px;font-weight:600;font-size:15px;color:var(--ink)}
-.ulasan{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:48px}
-.ulasan figure{margin:0;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:var(--radius);padding:32px}
-.ulasan blockquote{margin:0 0 24px;font-size:17px;line-height:1.65;color:#f1f1f6}
-.ulasan figcaption{display:flex;align-items:center;gap:14px;font-weight:600}
-.ulasan figcaption small{display:block;font-weight:400;color:#b9b9d0;font-size:14px}
-.avatar{width:44px;height:44px;border-radius:50%;background:var(--green);color:var(--ink);display:grid;place-items:center;font-weight:800}
-.bintang{color:var(--green);letter-spacing:2px;margin-bottom:14px;font-size:15px}
 .tabel-wrap{overflow-x:auto;margin-top:8px;border:1px solid var(--line);border-radius:var(--radius)}
 .tabel{width:100%;border-collapse:collapse;min-width:680px}
 .tabel th,.tabel td{padding:18px 22px;text-align:left;border-bottom:1px solid var(--line);font-size:16px}
@@ -329,10 +322,6 @@ h1,h2,h3,h4,h6{font-family:var(--head);letter-spacing:-.02em;line-height:1.1}
 .tabel tr:last-child td{border-bottom:0}
 .tabel td b{font-weight:700}
 .tag{display:inline-block;padding:4px 12px;border-radius:999px;background:var(--pill);font-size:13px;font-weight:600;color:var(--text-2)}
-.jam-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:40px}
-.jam-grid h4{grid-column:1/-1;font-size:18px;margin:16px 0 0;font-weight:700}
-.jam-grid .slot{padding:14px 6px}
-@media (max-width:1024px){.ulasan{grid-template-columns:1fr}}
 @media (max-width:767px){.slot-grid{grid-template-columns:repeat(2,1fr)}.card-speed .card-teks{margin-bottom:260px}}
 
 /* ---------- Popup booking ---------- */
@@ -411,6 +400,30 @@ h1,h2,h3,h4,h6{font-family:var(--head);letter-spacing:-.02em;line-height:1.1}
 .peta iframe{width:100%;height:100%;min-height:380px;border:0;display:block}
 .footer-desc{margin:0;max-width:360px;font-size:15px;line-height:1.65;color:var(--text-3)}
 @media (max-width:860px){.lokasi-grid{grid-template-columns:1fr}}
+
+.tc{margin-top:clamp(40px,5vw,72px)}
+.tc-viewport{overflow:hidden;outline:0;touch-action:pan-y;cursor:grab}
+.tc-viewport.drag,.tc-viewport.drag .tc-slide{cursor:grabbing}
+.tc-track{display:flex;gap:clamp(24px,5vw,72px);transition:transform .6s cubic-bezier(.22,1,.36,1);will-change:transform}
+.tc-slide{flex:0 0 min(62%,760px);margin:0;text-align:center;cursor:pointer;user-select:none}
+.tc-slide blockquote{color:#8f8f8f;transition:color .5s ease}
+.tc-judul,.tc-bintang,.tc-slide figcaption{opacity:0;transition:opacity .5s ease}
+.tc-slide.aktif{cursor:default}
+.tc-slide.aktif blockquote{color:#222}
+.tc-slide.aktif .tc-judul,.tc-slide.aktif .tc-bintang,.tc-slide.aktif figcaption{opacity:1}
+.tc-judul{margin:0 0 10px;font-size:15px;font-weight:600;color:#4a4a4a}
+.tc-bintang{color:#C8891A;letter-spacing:3px;font-size:16px;margin-bottom:28px}
+.tc-slide blockquote{margin:0 0 32px;font-family:var(--head);font-size:clamp(26px,3.6vw,50px);line-height:1.22;font-weight:500;letter-spacing:-.01em}
+.tc-slide figcaption{font-size:15px;font-weight:600;color:#333}
+.tc-nav{display:flex;align-items:center;justify-content:center;gap:20px;margin-top:44px}
+.tc-btn{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#e4e4e4;color:#222;transition:background-color .2s ease,color .2s ease}
+.tc-btn:hover{background:#222;color:#F5F5F5}
+.tc-dots{display:flex;gap:10px}
+.tc-dot{width:10px;height:10px;padding:0;border-radius:50%;background:#c4c4c4;transition:background-color .25s ease,width .25s ease,border-radius .25s ease}
+.tc-dot:hover{background:#888}
+.tc-dot[aria-current="true"]{width:26px;border-radius:999px;background:#222}
+@media (max-width:767px){.tc-slide{flex-basis:80%}.tc-slide blockquote{font-size:clamp(22px,6vw,30px)}}
+@media (prefers-reduced-motion:reduce){.tc-track,.tc-slide,.tc-slide blockquote,.tc-judul,.tc-bintang,.tc-slide figcaption,.tc-dot,.tc-btn{transition:none!important}}
 /* animasi halus */
 .bk-modal{transform:translateX(100%);transition:transform .45s cubic-bezier(.22,1,.36,1)}
 .bk-overlay.open .bk-modal{transform:none}
@@ -640,7 +653,7 @@ h1,h2,h3,h4,h6{font-family:var(--head);letter-spacing:-.02em;line-height:1.1}
           <h3>Fasilitas lengkap</h3>
           <p>Datang, ganti baju, main. Semua kebutuhan dasar sudah kami siapkan.</p>
           <div class="fasilitas" aria-label="Daftar fasilitas">
-            <span class="fas"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/></svg>Parkir luas</span><span class="fas"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>Ruang ganti</span><span class="fas"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>Kantin</span><span class="fas"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a4 4 0 0 0 0 8 6 6 0 1 1-6 6"/><path d="M12 2v2"/></svg>Musala</span><span class="fas"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><path d="M12 20h.01"/></svg>Wi-Fi</span><span class="fas"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m12 8 3.5 2.5-1.3 4.1H9.8l-1.3-4.1Z"/><path d="M12 2v6M3 9.5l5.5 1M21 9.5l-5.5 1M6 19l3.8-4.4M18 19l-3.8-4.4"/></svg>Sewa bola</span><span class="fas"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M3 15h18"/><path d="M3 10h18"/><path d="M6 20v-5M12 15v-5M18 10V5"/></svg>Tribun</span><span class="fas"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.75 12h3.63a1.62 1.62 0 0 1 1.17 2.74l-.56.56"/><path d="M3 4l16.5 6L7 17Z"/><path d="M7 17v4M3 21h8"/></svg>CCTV 24 jam</span>
+            <span class="fas"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/></svg>Parkir luas</span><span class="fas"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>Ruang ganti</span><span class="fas"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>Kantin</span><span class="fas"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21v-7a7 7 0 0 1 14 0v7"/><path d="M12 7V3.5"/><path d="M10 21v-3a2 2 0 0 1 4 0v3"/><path d="M2.5 21V9.5L3.75 7 5 9.5"/><path d="M19 9.5 20.25 7l1.25 2.5V21"/></svg>Musala</span><span class="fas"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><path d="M12 20h.01"/></svg>Wi-Fi</span><span class="fas"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m12 8 3.5 2.5-1.3 4.1H9.8l-1.3-4.1Z"/><path d="M12 2v6M3 9.5l5.5 1M21 9.5l-5.5 1M6 19l3.8-4.4M18 19l-3.8-4.4"/></svg>Sewa bola</span><span class="fas"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M3 15h18"/><path d="M3 10h18"/><path d="M6 20v-5M12 15v-5M18 10V5"/></svg>Tribun</span><span class="fas"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.75 12h3.63a1.62 1.62 0 0 1 1.17 2.74l-.56.56"/><path d="M3 4l16.5 6L7 17Z"/><path d="M7 17v4M3 21h8"/></svg>CCTV 24 jam</span>
           </div>
         </div>
       </div>
@@ -651,25 +664,46 @@ h1,h2,h3,h4,h6{font-family:var(--head);letter-spacing:-.02em;line-height:1.1}
   <section class="testimonials" id="ulasan">
     <div class="container testi-head">
       <h2>Kata pemain yang sudah booking</h2>
-      <a class="btn btn-white" href="#jadwal" data-booking>Booking Sekarang</a>
     </div>
-    <div class="container">
-      <div class="ulasan">
-        <figure>
-          <div class="bintang" aria-label="5 dari 5">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-          <blockquote>Dulu tiap minggu harus chat admin dan tunggu balasan. Sekarang booking Sabtu malam cukup 2 menit dari HP.</blockquote>
-          <figcaption><span class="avatar">BS</span><span>Budi Santoso<small>Komunitas Futsal Kamis Malam</small></span></figcaption>
-        </figure>
-        <figure>
-          <div class="bintang" aria-label="5 dari 5">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-          <blockquote>Lapangan bersih, lampunya terang, dan jadwalnya tidak pernah bentrok. Pengingat WhatsApp-nya sangat membantu.</blockquote>
-          <figcaption><span class="avatar">RA</span><span>Rina Anggraini<small>Pemain badminton rutin</small></span></figcaption>
-        </figure>
-        <figure>
-          <div class="bintang" aria-label="4 dari 5">&#9733;&#9733;&#9733;&#9733;&#9734;</div>
-          <blockquote>Cocok untuk turnamen antar kantor. Bayar patungan lewat QRIS jadi lebih rapi dan semua tercatat.</blockquote>
-          <figcaption><span class="avatar">DP</span><span>Dimas Pratama<small>Panitia turnamen kantor</small></span></figcaption>
-        </figure>
+    <div class="tc" role="region" aria-roledescription="carousel" aria-label="Ulasan pemain">
+      <div class="tc-viewport" id="tcViewport" tabindex="0">
+        <div class="tc-track" id="tcTrack">
+          <figure class="tc-slide" aria-roledescription="slide" aria-label="1 dari 5">
+            <p class="tc-judul">Praktis banget!</p>
+            <div class="tc-bintang" role="img" aria-label="5 dari 5 bintang">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+            <blockquote>Dulu tiap minggu harus chat admin dan tunggu balasan. Sekarang booking Sabtu malam cukup 2 menit dari HP.</blockquote>
+            <figcaption>&mdash; Budi Santoso, Komunitas Futsal Kamis Malam</figcaption>
+          </figure>
+          <figure class="tc-slide" aria-roledescription="slide" aria-label="2 dari 5">
+            <p class="tc-judul">Sangat direkomendasikan!</p>
+            <div class="tc-bintang" role="img" aria-label="5 dari 5 bintang">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+            <blockquote>Lapangan bersih, lampunya terang, dan jadwalnya tidak pernah bentrok. Pengingat WhatsApp-nya sangat membantu.</blockquote>
+            <figcaption>&mdash; Rina Anggraini, pemain badminton rutin</figcaption>
+          </figure>
+          <figure class="tc-slide" aria-roledescription="slide" aria-label="3 dari 5">
+            <p class="tc-judul">Rapi dan transparan</p>
+            <div class="tc-bintang" role="img" aria-label="4 dari 5 bintang">&#9733;&#9733;&#9733;&#9733;&#9734;</div>
+            <blockquote>Cocok untuk turnamen antar kantor. Bayar patungan lewat QRIS jadi lebih rapi dan semua tercatat.</blockquote>
+            <figcaption>&mdash; Dimas Pratama, panitia turnamen kantor</figcaption>
+          </figure>
+          <figure class="tc-slide" aria-roledescription="slide" aria-label="4 dari 5">
+            <p class="tc-judul">Lapangan terawat</p>
+            <div class="tc-bintang" role="img" aria-label="5 dari 5 bintang">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+            <blockquote>Rumput sintetisnya masih empuk, garisnya jelas, dan ruang gantinya bersih. Anak-anak tim kami betah main di sini.</blockquote>
+            <figcaption>&mdash; Andi Wijaya, pelatih SSB Merdeka</figcaption>
+          </figure>
+          <figure class="tc-slide" aria-roledescription="slide" aria-label="5 dari 5">
+            <p class="tc-judul">Tidak ada lagi jadwal ganda</p>
+            <div class="tc-bintang" role="img" aria-label="5 dari 5 bintang">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+            <blockquote>Pernah rebutan jam di tempat lain. Di sini slot yang sudah dipesan langsung tertutup, jadi tidak ada drama.</blockquote>
+            <figcaption>&mdash; Sari Lestari, ibu-ibu senam dan badminton</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="tc-nav">
+        <button type="button" class="tc-btn" id="tcPrev" aria-label="Ulasan sebelumnya"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <div class="tc-dots" id="tcDots"><button type="button" class="tc-dot" aria-label="Ulasan 1"></button><button type="button" class="tc-dot" aria-label="Ulasan 2"></button><button type="button" class="tc-dot" aria-label="Ulasan 3"></button><button type="button" class="tc-dot" aria-label="Ulasan 4"></button><button type="button" class="tc-dot" aria-label="Ulasan 5"></button></div>
+        <button type="button" class="tc-btn" id="tcNext" aria-label="Ulasan berikutnya"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
       </div>
     </div>
   </section>
@@ -679,7 +713,7 @@ h1,h2,h3,h4,h6{font-family:var(--head);letter-spacing:-.02em;line-height:1.1}
     <div class="container">
       <div class="section-head">
         <h2>Jadwal &amp; harga lapangan</h2>
-        <p>Contoh jadwal hari Sabtu. Hijau berarti masih kosong, abu-abu sudah dipesan.</p>
+        <p>Tarif per jam untuk tiap lapangan. Pilih jam yang masih kosong lewat tombol Booking.</p>
       </div>
 
       <div class="tabel-wrap">
@@ -691,12 +725,6 @@ h1,h2,h3,h4,h6{font-family:var(--head);letter-spacing:-.02em;line-height:1.1}
             <tr><td><b>Badminton 1</b></td><td><span class="tag">Indoor</span></td><td>Rp 60.000</td><td>Rp 75.000</td><td>Rp 90.000</td><td>4 pemain</td></tr>
           </tbody>
         </table>
-      </div>
-
-      <div class="jam-grid" aria-label="Jadwal Futsal A hari Sabtu">
-        <h4>Futsal A, Sabtu</h4>
-        <span class="slot penuh">16.00</span><span class="slot">17.00</span><span class="slot penuh">18.00</span><span class="slot penuh">19.00</span>
-        <span class="slot">20.00</span><span class="slot">21.00</span><span class="slot penuh">22.00</span>
       </div>
 
       <div class="cta-row" style="margin-top:48px">
@@ -1121,6 +1149,164 @@ document.addEventListener("DOMContentLoaded", () => {
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && overlay.classList.contains("open")) { close(); }
   });
+})();
+@endverbatim
+</script>
+<script>
+@verbatim
+(function () {
+  var vp = document.getElementById("tcViewport");
+  var track = document.getElementById("tcTrack");
+  if (!vp || !track) { return; }
+  var asli = Array.prototype.slice.call(track.children);
+  var n = asli.length;
+  var K = 2; // jumlah klon di tiap ujung
+  var dots = Array.prototype.slice.call(document.querySelectorAll("#tcDots .tc-dot"));
+  var timer = null, startX = null;
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function klon(el) {
+    var c = el.cloneNode(true);
+    c.setAttribute("aria-hidden", "true");
+    c.removeAttribute("aria-label");
+    return c;
+  }
+  for (var a = 0; a < K; a++) {
+    track.insertBefore(klon(asli[n - 1 - a]), track.firstChild);
+    track.appendChild(klon(asli[a]));
+  }
+  var all = Array.prototype.slice.call(track.children);
+  var pos = K; // posisi di daftar yang sudah ditambah klon
+
+  function nyata() { return ((pos - K) % n + n) % n; }
+
+  function offsetFor(i) {
+    var el = all[i];
+    return vp.clientWidth / 2 - (el.offsetLeft + el.offsetWidth / 2);
+  }
+
+  function tandai() {
+    all.forEach(function (sl, i) {
+      sl.classList.toggle("aktif", i === pos);
+      var klonan = i < K || i >= n + K;
+      sl.setAttribute("aria-hidden", (i === pos && !klonan) ? "false" : "true");
+    });
+    var r = nyata();
+    dots.forEach(function (d, i) {
+      if (i === r) { d.setAttribute("aria-current", "true"); } else { d.removeAttribute("aria-current"); }
+    });
+  }
+
+  function layout(animate) {
+    var offset = offsetFor(pos);
+    if (!animate) { track.style.transition = "none"; }
+    track.style.transform = "translateX(" + offset + "px)";
+    if (!animate) { void track.offsetWidth; track.style.transition = ""; }
+    tandai();
+  }
+
+  // posisi X track saat ini (termasuk saat animasi sedang berjalan)
+  function xSekarang() {
+    var t = getComputedStyle(track).transform;
+    if (!t || t === "none") { return 0; }
+    return new DOMMatrixReadOnly(t).m41;
+  }
+
+  // pindah dari klon ke kembarannya di daftar asli tanpa mengubah tampilan:
+  // transform digeser sebesar selisih posisi, jadi animasi yang sedang jalan tidak patah
+  function rapikan() {
+    if (pos >= K && pos < n + K) { return; }
+    var dari = offsetFor(pos);
+    pos += pos < K ? n : -n;
+    var cur = xSekarang();
+    track.style.transition = "none";
+    track.style.transform = "translateX(" + (cur + offsetFor(pos) - dari) + "px)";
+    void track.offsetWidth;
+    track.style.transition = "";
+    tandai();
+  }
+
+  // geser relatif: dihitung SETELAH rapikan() supaya tidak memakai posisi lama
+  function geser(delta) { rapikan(); pos += delta; layout(true); }
+  function keAsli(i) { rapikan(); pos = i + K; layout(true); }
+  function next() { geser(1); }
+  function prev() { geser(-1); }
+  function play() {
+    if (reduce) { return; }
+    stop();
+    timer = setInterval(next, 7000);
+  }
+  function stop() { if (timer) { clearInterval(timer); timer = null; } }
+
+  track.addEventListener("transitionend", function (e) { if (e.target === track) { rapikan(); } });
+
+  document.getElementById("tcPrev").addEventListener("click", function () { prev(); play(); });
+  document.getElementById("tcNext").addEventListener("click", function () { next(); play(); });
+  dots.forEach(function (d, i) { d.addEventListener("click", function () { keAsli(i); play(); }); });
+  all.forEach(function (sl, i) { sl.addEventListener("click", function () { if (suppressClick) { return; } if (i !== pos) { geser(i - pos); play(); } }); });
+
+  vp.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowLeft") { prev(); play(); }
+    if (e.key === "ArrowRight") { next(); play(); }
+  });
+  // geser mengikuti jari/kursor, lalu snap ke slide terdekat
+  var drag = null, suppressClick = false;
+  vp.addEventListener("pointerdown", function (e) {
+    if (e.pointerType === "mouse" && e.button !== 0) { return; }
+    rapikan();
+    stop();
+    var cx = xSekarang();
+    track.style.transition = "none";
+    track.style.transform = "translateX(" + cx + "px)";
+    drag = { x: e.clientX, t: e.timeStamp, base: cx, dx: 0, v: 0, lastX: e.clientX, lastT: e.timeStamp, aktif: false, id: e.pointerId };
+  });
+  vp.addEventListener("pointermove", function (e) {
+    if (!drag) { return; }
+    var dx = e.clientX - drag.x;
+    if (!drag.aktif) {
+      if (Math.abs(dx) < 6) { return; }
+      drag.aktif = true;
+      track.style.transition = "none";
+      vp.classList.add("drag");
+      try { vp.setPointerCapture(drag.id); } catch (err) {}
+    }
+    var langkah = all[pos + 1].offsetLeft - all[pos].offsetLeft;
+    dx = Math.max(-langkah * 1.1, Math.min(langkah * 1.1, dx));
+    var dt = e.timeStamp - drag.lastT;
+    if (dt > 0) { drag.v = (e.clientX - drag.lastX) / dt; drag.lastX = e.clientX; drag.lastT = e.timeStamp; }
+    drag.dx = dx;
+    track.style.transform = "translateX(" + (drag.base + dx) + "px)";
+  });
+  function lepas() {
+    if (!drag) { return; }
+    var d = drag; drag = null;
+    vp.classList.remove("drag");
+    if (!d.aktif) { track.style.transition = ""; layout(true); play(); return; }
+    suppressClick = true;
+    setTimeout(function () { suppressClick = false; }, 0);
+    track.style.transition = "";
+    var langkah = all[pos + 1].offsetLeft - all[pos].offsetLeft;
+    var maju = Math.abs(d.dx) > langkah * 0.18 || Math.abs(d.v) > 0.45;
+    if (maju) {
+      var arah = (Math.abs(d.v) > 0.45 ? d.v : d.dx) < 0 ? 1 : -1;
+      geser(arah);
+    } else {
+      layout(true);
+    }
+    play();
+  }
+  vp.addEventListener("pointerup", lepas);
+  vp.addEventListener("pointercancel", lepas);
+
+  vp.addEventListener("mouseenter", stop);
+  vp.addEventListener("mouseleave", play);
+  vp.addEventListener("focusin", stop);
+  vp.addEventListener("focusout", play);
+  window.addEventListener("resize", function () { layout(false); });
+  window.addEventListener("load", function () { layout(false); });
+
+  layout(false);
+  play();
 })();
 @endverbatim
 </script>
