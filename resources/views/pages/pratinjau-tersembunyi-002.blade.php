@@ -49,7 +49,7 @@
 
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;overflow-x:clip;-webkit-text-size-adjust:100%}
-body{background:var(--bg);color:var(--white);font-family:var(--body);font-size:var(--fs-body);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{background:var(--bg);color:var(--white);font-family:var(--body);font-size:var(--fs-body);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip}
 img{display:block;max-width:100%;height:auto}
 a{color:inherit;text-decoration:none}
 ul{list-style:none}
@@ -67,7 +67,7 @@ h1,h2,h3,h4,h6{font-family:var(--head);letter-spacing:-.02em;line-height:1.1}
 .btn-dark{background:var(--pill);color:#fff;border-color:var(--pill)}
 
 /* ---------- Header ---------- */
-.site-header{position:sticky;top:0;z-index:60;background:rgba(18,18,18,.86);backdrop-filter:saturate(160%) blur(14px);-webkit-backdrop-filter:saturate(160%) blur(14px);border-bottom:1px solid transparent;transition:border-color .25s}
+.site-header{position:sticky;top:0;z-index:199;background:rgba(18,18,18,.86);backdrop-filter:saturate(160%) blur(14px);-webkit-backdrop-filter:saturate(160%) blur(14px);border-bottom:1px solid transparent;transition:border-color .25s}
 .site-header.scrolled{border-bottom-color:var(--line)}
 .header-inner{display:flex;align-items:center;justify-content:space-between;height:88px;gap:24px}
 .logo img{width:150px}
@@ -94,7 +94,7 @@ h1,h2,h3,h4,h6{font-family:var(--head);letter-spacing:-.02em;line-height:1.1}
 .mega-links a:hover{background:#000;color:#fff}
 
 /* Mobile drawer */
-.mobile-menu{position:fixed;inset:0;background:var(--bg);z-index:100;padding:96px var(--gutter) 32px;display:flex;flex-direction:column;overflow-y:auto;transform:translateX(100%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility .35s}
+.mobile-menu{position:fixed;inset:0;background:var(--bg);z-index:199;padding:96px var(--gutter) 32px;display:flex;flex-direction:column;overflow-y:auto;transform:translateX(100%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility .35s}
 .mobile-menu.open{transform:none;visibility:visible}
 .mobile-close{position:absolute;top:20px;right:var(--gutter);width:48px;height:48px;border-radius:12px;background:var(--pill);font-size:30px;line-height:1}
 .mobile-menu details{border-bottom:1px solid var(--line)}
@@ -327,11 +327,16 @@ h1,h2,h3,h4,h6{font-family:var(--head);letter-spacing:-.02em;line-height:1.1}
 /* ---------- Popup booking ---------- */
 .bk-overlay{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.72);backdrop-filter:blur(4px);display:flex;align-items:stretch;justify-content:flex-end;padding:0;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .4s ease,visibility 0s linear .45s}
 .bk-overlay.open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .4s ease,visibility 0s}
-.bk-modal{width:100%;max-width:560px;height:100%;max-height:100vh;overflow-y:auto;background:var(--surface);border-left:1px solid var(--line);border-radius:24px 0 0 24px;box-shadow:-24px 0 60px rgba(0,0,0,.35);padding:clamp(22px,3vw,36px);position:relative;color:#fff}
+.bk-modal{display:flex;flex-direction:column;width:100%;max-width:560px;height:100%;max-height:100vh;max-height:100dvh;overflow:hidden;background:var(--surface);border-left:1px solid var(--line);border-radius:24px 0 0 24px;box-shadow:-24px 0 60px rgba(0,0,0,.35);padding:0;position:relative;color:#fff}
 .bk-close{position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:12px;background:var(--pill);font-size:26px;line-height:1;color:#fff}
 .bk-close:hover{background:#33333a}
 .bk-modal h2{font-size:clamp(24px,2.4vw,30px);font-weight:700;margin:0 56px 6px 0}
-.bk-sub{color:var(--text-3);font-size:15px;margin-bottom:24px}
+.bk-sub{color:var(--text-3);font-size:15px;margin:0}
+#bkForm{display:flex;flex-direction:column;flex:1;min-height:0}
+#bkForm[hidden]{display:none}
+.bk-head{flex:none;padding:clamp(22px,3vw,32px) clamp(20px,3vw,32px) 16px}
+.bk-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px clamp(20px,3vw,32px) 12px;border-top:1px solid var(--line)}
+.bk-foot{flex:none;padding:16px clamp(20px,3vw,32px) calc(18px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--surface)}
 .bk-step{margin-bottom:24px}
 .bk-step h3{font-size:14px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px}
 .bk-courts{display:flex;flex-wrap:wrap;gap:8px}
@@ -358,15 +363,15 @@ h1,h2,h3,h4,h6{font-family:var(--head);letter-spacing:-.02em;line-height:1.1}
 .bk-fields input{width:100%;height:50px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:#121212;color:#fff;font:inherit;font-size:16px;outline:0}
 .bk-fields input:focus{border-color:var(--green)}
 .bk-err{color:#ff8a8a;font-size:13px;margin-top:6px;min-height:18px}
-.bk-ringkas{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:20px;margin-top:8px}
+.bk-ringkas{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .bk-ringkas p{margin:0;font-size:15px;color:var(--text-2);line-height:1.5}
 .bk-ringkas strong{display:block;font-size:24px;color:#fff;font-family:var(--head)}
-.bk-sukses{text-align:center;padding:24px 0 8px}
+.bk-sukses{text-align:center;padding:clamp(48px,10vh,96px) clamp(20px,3vw,32px) 32px;overflow-y:auto;flex:1;min-height:0}
 .bk-sukses .bk-ok{width:64px;height:64px;margin:0 auto 20px;border-radius:50%;background:var(--green);display:grid;place-items:center}
 .bk-kode{display:inline-block;margin:16px 0;padding:12px 22px;border-radius:12px;background:var(--pill);font-family:var(--head);font-size:22px;font-weight:700;letter-spacing:.06em}
 .bk-sukses p{color:var(--text-2);max-width:460px;margin:0 auto 8px}
 
-#jadwal,#ulasan,#kontak,#lokasi{scroll-margin-top:96px}
+#jadwal,#ulasan,#kontak,#lokasi,#cara-booking{scroll-margin-top:96px}
 
 
 .fasilitas span.fas{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;aspect-ratio:1/1;text-align:center;background:#fff;border-radius:16px;padding:12px 8px;font-weight:600;font-size:14px;line-height:1.3;color:var(--ink);box-shadow:0 1px 0 rgba(0,0,0,.04);transition:transform .25s cubic-bezier(.2,.8,.2,1),background-color .25s ease,color .25s ease,box-shadow .25s ease}
@@ -424,6 +429,86 @@ h1,h2,h3,h4,h6{font-family:var(--head);letter-spacing:-.02em;line-height:1.1}
 .tc-dot[aria-current="true"]{width:26px;border-radius:999px;background:#222}
 @media (max-width:767px){.tc-slide{flex-basis:80%}.tc-slide blockquote{font-size:clamp(22px,6vw,30px)}}
 @media (prefers-reduced-motion:reduce){.tc-track,.tc-slide,.tc-slide blockquote,.tc-judul,.tc-bintang,.tc-slide figcaption,.tc-dot,.tc-btn{transition:none!important}}
+
+.tabel td:last-child,.tabel th:last-child{white-space:nowrap}
+.aksi-link{display:inline-flex;align-items:center;gap:6px;padding:0;background:none;color:var(--green);font:inherit;font-weight:600;font-size:15px;cursor:pointer;border-bottom:1px solid transparent;transition:color .2s ease,border-color .2s ease}
+.aksi-link:hover{color:var(--green-hover);border-bottom-color:currentColor}
+.aksi-chev{transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.aksi-link[aria-expanded="true"] .aksi-chev{transform:rotate(180deg)}
+.tabel .jd-row td{padding:0;border-bottom:0}
+.tabel .jd-row.buka td{border-bottom:1px solid var(--line)}
+.jd-wrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.2,.8,.2,1)}
+.jd-row.buka .jd-wrap{grid-template-rows:1fr}
+.jd-inner{overflow:hidden;min-height:0}
+.jd-isi{padding:22px 22px 26px;background:var(--surface);opacity:0;transition:opacity .3s ease}
+.jd-row.buka .jd-isi{opacity:1;transition-delay:.1s}
+.jd-tanggal{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:14px}
+.jd-tgl{flex:none;min-width:62px;padding:9px 8px;border-radius:12px;background:var(--pill);border:2px solid transparent;color:var(--text-2);font:inherit;font-weight:600;line-height:1.3;cursor:pointer;text-align:center;transition:background-color .2s ease,border-color .2s ease,color .2s ease}
+.jd-tgl small{display:block;font-size:11px;font-weight:500;opacity:.7}
+.jd-tgl b{display:block;font-size:18px}
+.jd-tgl:hover{background:#33333a;color:#fff}
+.jd-tgl[aria-pressed="true"]{border-color:var(--green);color:#fff;background:#222}
+.jd-slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.jd-slot{padding:10px 6px;border-radius:10px;text-align:center;font-weight:700;font-size:15px;line-height:1.3;border:1px solid transparent}
+.jd-slot small{display:block;font-size:11px;font-weight:600;margin-top:2px}
+.jd-slot.tersedia{background:rgba(146,235,95,.12);border-color:rgba(146,235,95,.4);color:var(--green)}
+.jd-slot.terpesan{background:#1f1f22;color:#76767e}
+.jd-slot.terpesan b{text-decoration:line-through}
+.jd-slot.lewat{background:transparent;border-color:var(--line);color:#5c5c64}
+.jd-legenda{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;font-size:13px;color:var(--text-3)}
+.jd-legenda span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+@media (prefers-reduced-motion:reduce){.jd-wrap,.jd-isi,.aksi-chev,.aksi-link,.jd-tgl{transition:none!important}}
+#bkKirim:disabled{opacity:.4;cursor:not-allowed;background:var(--green);color:var(--ink);transform:none}
+#bkKirim:disabled:hover{background:var(--green);color:var(--ink)}
+
+/* header saat halaman di-scroll */
+.site-header{transition:background-color .3s ease,box-shadow .3s ease,border-color .3s ease}
+.site-header::after{content:"";position:absolute;left:0;bottom:-1px;height:2px;width:var(--p,0%);background:var(--green);opacity:0;transition:opacity .3s ease}
+.site-header.scrolled::after{opacity:1}
+.header-inner{transition:height .3s cubic-bezier(.2,.8,.2,1)}
+.logo-teks,.logo-teks i,.nav-pill,.nav-link,.header-cta{transition:all .3s cubic-bezier(.2,.8,.2,1)}
+.site-header.scrolled{background:rgba(18,18,18,.94);box-shadow:0 10px 30px -10px rgba(0,0,0,.55)}
+.site-header.scrolled .header-inner{height:66px}
+.site-header.scrolled .logo-teks{font-size:19px}
+.site-header.scrolled .logo-teks i{width:34px;height:34px;font-size:16px;border-radius:10px}
+.site-header.scrolled .nav-pill{padding:0;background:transparent;border-radius:0}
+.site-header.scrolled .nav-link{padding:8px 16px;font-size:15px}
+.site-header.scrolled .header-cta{min-height:42px;padding:0 20px;font-size:14px}
+.nav-link.aktif{background:#000;color:#fff}
+@media (prefers-reduced-motion:reduce){.site-header,.site-header::after,.header-inner,.logo-teks,.logo-teks i,.nav-pill,.nav-link,.header-cta{transition:none!important}}
+
+/* ---------- Cara booking ---------- */
+.cara{padding:var(--section) 0 0}
+.journey{position:relative;list-style:none;margin:clamp(40px,5vw,64px) auto 0;padding:0;max-width:1000px}
+.journey-line{position:absolute;top:24px;bottom:24px;left:50%;width:2px;margin-left:-1px;background:var(--line);border-radius:2px;overflow:hidden}
+.journey-fill{position:absolute;left:0;top:0;width:100%;height:var(--fill,0%);background:var(--green);transition:height .15s linear}
+.j-step{position:relative;display:grid;grid-template-columns:1fr 96px 1fr;align-items:center}
+.j-step + .j-step{margin-top:28px}
+.j-dot{grid-column:2;grid-row:1;justify-self:center;position:relative;z-index:1;width:48px;height:48px;border-radius:50%;background:var(--bg);border:2px solid var(--line);display:grid;place-items:center;font-family:var(--head);font-weight:800;font-size:18px;color:var(--text-2);transition:background-color .35s ease,border-color .35s ease,color .35s ease,box-shadow .35s ease}
+.j-step.aktif .j-dot{background:var(--green);border-color:var(--green);color:var(--ink);box-shadow:0 0 0 6px rgba(146,235,95,.14)}
+.j-card{grid-column:1;grid-row:1;justify-self:end;width:100%;max-width:420px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px 26px;transition:border-color .35s ease,opacity .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1)}
+.j-step:nth-of-type(odd) .j-card{grid-column:3;justify-self:start}
+.j-step.aktif .j-card{border-color:#34343a}
+.j-top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.j-ikon{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--pill);color:var(--green)}
+.j-meta{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3)}
+.j-card h3{font-size:var(--fs-h4);font-weight:700;margin:0 0 8px}
+.j-card p{margin:0 0 16px;font-size:var(--fs-small);color:var(--text-2);line-height:1.65}
+.j-tag{display:inline-block;padding:5px 12px;border-radius:999px;background:rgba(146,235,95,.1);color:var(--green);font-size:12.5px;font-weight:600}
+.journey.siap .j-card{opacity:0;transform:translateY(22px)}
+.journey.siap .j-step.muncul .j-card{opacity:1;transform:none}
+.cara-cta{margin-top:clamp(40px,5vw,56px)}
+@media (max-width:900px){
+  .journey-line{left:23px;margin-left:0}
+  .j-step{grid-template-columns:48px 1fr;column-gap:18px;align-items:start}
+  .j-dot{grid-column:1}
+  .j-card,.j-step:nth-of-type(odd) .j-card{grid-column:2;justify-self:stretch;max-width:none;padding:20px}
+  .j-step + .j-step{margin-top:20px}
+}
+@media (prefers-reduced-motion:reduce){
+  .journey-fill,.j-dot,.j-card{transition:none!important}
+  .journey.siap .j-card{opacity:1;transform:none}
+}
 /* animasi halus */
 .bk-modal{transform:translateX(100%);transition:transform .45s cubic-bezier(.22,1,.36,1)}
 .bk-overlay.open .bk-modal{transform:none}
@@ -442,14 +527,14 @@ h1,h2,h3,h4,h6{font-family:var(--head);letter-spacing:-.02em;line-height:1.1}
   #bkForm,.bk-sukses{animation:none!important}
 }
 /* scrollbar popup booking */
-.bk-modal,.bk-dates{scrollbar-width:thin;scrollbar-color:#4a4a52 transparent}
-.bk-modal::-webkit-scrollbar,.bk-dates::-webkit-scrollbar{width:8px;height:8px}
-.bk-modal::-webkit-scrollbar-track,.bk-dates::-webkit-scrollbar-track{background:transparent}
-.bk-modal::-webkit-scrollbar-thumb,.bk-dates::-webkit-scrollbar-thumb{background:#4a4a52;border-radius:999px;border:2px solid transparent;background-clip:content-box}
-.bk-modal::-webkit-scrollbar-thumb:hover,.bk-dates::-webkit-scrollbar-thumb:hover{background:#6a6a74;background-clip:content-box}
-.bk-modal{scrollbar-gutter:stable}
+.bk-body,.bk-sukses,.bk-dates{scrollbar-width:thin;scrollbar-color:#4a4a52 transparent}
+.bk-body::-webkit-scrollbar,.bk-sukses::-webkit-scrollbar,.bk-dates::-webkit-scrollbar{width:8px;height:8px}
+.bk-body::-webkit-scrollbar-track,.bk-sukses::-webkit-scrollbar-track,.bk-dates::-webkit-scrollbar-track{background:transparent}
+.bk-body::-webkit-scrollbar-thumb,.bk-sukses::-webkit-scrollbar-thumb,.bk-dates::-webkit-scrollbar-thumb{background:#4a4a52;border-radius:999px;border:2px solid transparent;background-clip:content-box}
+.bk-body::-webkit-scrollbar-thumb:hover,.bk-sukses::-webkit-scrollbar-thumb:hover,.bk-dates::-webkit-scrollbar-thumb:hover{background:#6a6a74;background-clip:content-box}
+.bk-body{scrollbar-gutter:stable}
 @media (max-width:480px){.fasilitas{grid-template-columns:repeat(2,1fr)}}
-@media (max-width:640px){.bk-fields{grid-template-columns:1fr}.bk-overlay{align-items:flex-end;justify-content:center}.bk-modal{max-width:none;height:auto;max-height:92vh;border-left:0;border-top:1px solid var(--line);border-radius:24px 24px 0 0;box-shadow:0 -24px 60px rgba(0,0,0,.35)}}
+@media (max-width:640px){.bk-fields{grid-template-columns:1fr}.bk-overlay{align-items:flex-end;justify-content:center}.bk-modal{max-width:none;height:auto;max-height:92vh;max-height:92dvh;border-left:0;border-top:1px solid var(--line);border-radius:24px 24px 0 0;box-shadow:0 -24px 60px rgba(0,0,0,.35)}}
 @endverbatim
   </style>
 </head>
@@ -462,9 +547,7 @@ h1,h2,h3,h4,h6{font-family:var(--head);letter-spacing:-.02em;line-height:1.1}
 
     <nav class="main-nav" id="mainNav">
       <ul class="nav-pill">
-        <li class="nav-item has-drop" data-drop="themes">
-          <button class="nav-link">Lapangan <svg class="chev" width="10" height="6" viewBox="0 0 13 7"><path d="M1 1l5.5 5L12 1" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        </li>
+        <li class="nav-item"><a class="nav-link" href="#cara-booking">Cara Booking</a></li>
         <li class="nav-item"><a class="nav-link" href="#jadwal">Jadwal &amp; Harga</a></li>
         <li class="nav-item"><a class="nav-link" href="#ulasan">Ulasan</a></li>
         <li class="nav-item has-drop" data-drop="help">
@@ -477,19 +560,10 @@ h1,h2,h3,h4,h6{font-family:var(--head);letter-spacing:-.02em;line-height:1.1}
     <button class="burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button>
   </div>
 
-  <div class="mega mega-small" data-panel="themes">
-    <div class="container">
-      <ul class="mega-links">
-        <li><a href="#jadwal">Futsal A</a></li>
-        <li><a href="#jadwal">Mini Soccer</a></li>
-        <li><a href="#jadwal">Badminton</a></li>
-      </ul>
-    </div>
-  </div>
   <div class="mega mega-small" data-panel="help">
     <div class="container">
       <ul class="mega-links">
-        <li><a href="#kontak">Cara Booking</a></li>
+        <li><a href="#lokasi">Lokasi</a></li>
         <li><a href="#kontak">Kebijakan Pembatalan</a></li>
         <li><a href="#kontak">Hubungi Kami</a></li>
       </ul>
@@ -500,11 +574,7 @@ h1,h2,h3,h4,h6{font-family:var(--head);letter-spacing:-.02em;line-height:1.1}
 <!-- Mobile menu -->
 <div class="mobile-menu" id="mobileMenu">
   <button class="mobile-close" id="mobileClose" aria-label="Tutup">&times;</button>
-  <details><summary>Lapangan</summary>
-    <a href="#jadwal">Futsal A</a>
-    <a href="#jadwal">Mini Soccer</a>
-    <a href="#jadwal">Badminton</a>
-  </details>
+  <a class="mobile-top" href="#cara-booking">Cara Booking</a>
   <a class="mobile-top" href="#jadwal">Jadwal &amp; Harga</a>
   <a class="mobile-top" href="#ulasan">Ulasan</a>
   <a class="mobile-top" href="#kontak">Bantuan</a>
@@ -708,28 +778,90 @@ h1,h2,h3,h4,h6{font-family:var(--head);letter-spacing:-.02em;line-height:1.1}
     </div>
   </section>
 
+  <!-- ================= CARA BOOKING ================= -->
+  <section class="cara" id="cara-booking">
+    <div class="container">
+      <div class="section-head">
+        <h2>Cara booking</h2>
+        <p>Lima langkah singkat dari memilih lapangan sampai siap main.</p>
+      </div>
+
+      <ol class="journey" id="journey">
+        <li class="journey-line" aria-hidden="true"><span class="journey-fill"></span></li>
+        <li class="j-step">
+          <div class="j-dot" aria-hidden="true">1</div>
+          <div class="j-card">
+            <div class="j-top"><span class="j-ikon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M12 4v16"/><circle cx="12" cy="12" r="3"/></svg></span><span class="j-meta">Langkah 1</span></div>
+            <h3>Pilih lapangan</h3>
+            <p>Klik tombol Booking, lalu pilih Futsal, Mini Soccer, atau Badminton sesuai kebutuhan tim.</p>
+            <span class="j-tag">Kurang dari 10 detik</span>
+          </div>
+        </li>
+        <li class="j-step">
+          <div class="j-dot" aria-hidden="true">2</div>
+          <div class="j-card">
+            <div class="j-top"><span class="j-ikon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M12 14v3l2 1"/></svg></span><span class="j-meta">Langkah 2</span></div>
+            <h3>Tentukan tanggal dan jam</h3>
+            <p>Pilih tanggal dalam 7 hari ke depan, lalu ambil jam yang masih hijau. Bisa beberapa jam berurutan.</p>
+            <span class="j-tag">Jadwal real-time</span>
+          </div>
+        </li>
+        <li class="j-step">
+          <div class="j-dot" aria-hidden="true">3</div>
+          <div class="j-card">
+            <div class="j-top"><span class="j-ikon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></span><span class="j-meta">Langkah 3</span></div>
+            <h3>Isi data pemesan</h3>
+            <p>Masukkan nama dan nomor WhatsApp. Konfirmasi dan pengingat akan dikirim ke nomor ini.</p>
+            <span class="j-tag">Cukup 2 isian</span>
+          </div>
+        </li>
+        <li class="j-step">
+          <div class="j-dot" aria-hidden="true">4</div>
+          <div class="j-card">
+            <div class="j-top"><span class="j-ikon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg></span><span class="j-meta">Langkah 4</span></div>
+            <h3>Bayar online</h3>
+            <p>Bayar lewat QRIS, transfer bank, atau e-wallet. Booking langsung terkonfirmasi begitu pembayaran masuk.</p>
+            <span class="j-tag">Otomatis terkonfirmasi</span>
+          </div>
+        </li>
+        <li class="j-step">
+          <div class="j-dot" aria-hidden="true">5</div>
+          <div class="j-card">
+            <div class="j-top"><span class="j-ikon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg></span><span class="j-meta">Langkah 5</span></div>
+            <h3>Datang dan main</h3>
+            <p>Tunjukkan kode booking di meja depan, lalu langsung ke lapangan. Pengingat dikirim 2 jam sebelum main.</p>
+            <span class="j-tag">Selesai</span>
+          </div>
+        </li>
+      </ol>
+
+      <div class="cta-row cara-cta">
+        <a class="btn btn-green" href="#jadwal" data-booking>Booking Sekarang</a>
+        <p class="cta-note">Rata-rata selesai<br>kurang dari 2 menit.</p>
+      </div>
+    </div>
+  </section>
+
   <!-- ================= JADWAL & HARGA ================= -->
   <section class="stores" id="jadwal">
     <div class="container">
       <div class="section-head">
         <h2>Jadwal &amp; harga lapangan</h2>
-        <p>Tarif per jam untuk tiap lapangan. Pilih jam yang masih kosong lewat tombol Booking.</p>
+        <p>Tarif per jam untuk tiap lapangan. Klik "Lihat jadwal" untuk melihat jam yang masih kosong mulai hari ini.</p>
       </div>
 
       <div class="tabel-wrap">
         <table class="tabel">
-          <thead><tr><th>Lapangan</th><th>Jenis</th><th>Pagi</th><th>Sore</th><th>Malam</th><th>Kapasitas</th></tr></thead>
+          <thead><tr><th>Lapangan</th><th>Jenis</th><th>Pagi</th><th>Sore</th><th>Malam</th><th>Aksi</th></tr></thead>
           <tbody>
-            <tr><td><b>Futsal A</b></td><td><span class="tag">Indoor</span></td><td>Rp 120.000</td><td>Rp 150.000</td><td>Rp 180.000</td><td>10 pemain</td></tr>
-            <tr><td><b>Mini Soccer</b></td><td><span class="tag">Outdoor</span></td><td>Rp 250.000</td><td>Rp 300.000</td><td>Rp 350.000</td><td>14 pemain</td></tr>
-            <tr><td><b>Badminton 1</b></td><td><span class="tag">Indoor</span></td><td>Rp 60.000</td><td>Rp 75.000</td><td>Rp 90.000</td><td>4 pemain</td></tr>
+            <tr class="jd-utama"><td><b>Futsal A</b></td><td><span class="tag">Indoor</span></td><td>Rp 120.000</td><td>Rp 150.000</td><td>Rp 180.000</td><td><button type="button" class="aksi-link" data-jd="0" aria-expanded="false" aria-controls="jd-0">Lihat jadwal <svg class="aksi-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></td></tr>
+            <tr class="jd-row" id="jd-0"><td colspan="6"><div class="jd-wrap"><div class="jd-inner"><div class="jd-isi" data-jd-isi="0"></div></div></div></td></tr>
+            <tr class="jd-utama"><td><b>Mini Soccer</b></td><td><span class="tag">Outdoor</span></td><td>Rp 250.000</td><td>Rp 300.000</td><td>Rp 350.000</td><td><button type="button" class="aksi-link" data-jd="1" aria-expanded="false" aria-controls="jd-1">Lihat jadwal <svg class="aksi-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></td></tr>
+            <tr class="jd-row" id="jd-1"><td colspan="6"><div class="jd-wrap"><div class="jd-inner"><div class="jd-isi" data-jd-isi="1"></div></div></div></td></tr>
+            <tr class="jd-utama"><td><b>Badminton 1</b></td><td><span class="tag">Indoor</span></td><td>Rp 60.000</td><td>Rp 75.000</td><td>Rp 90.000</td><td><button type="button" class="aksi-link" data-jd="2" aria-expanded="false" aria-controls="jd-2">Lihat jadwal <svg class="aksi-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></td></tr>
+            <tr class="jd-row" id="jd-2"><td colspan="6"><div class="jd-wrap"><div class="jd-inner"><div class="jd-isi" data-jd-isi="2"></div></div></div></td></tr>
           </tbody>
         </table>
-      </div>
-
-      <div class="cta-row" style="margin-top:48px">
-        <a class="btn btn-green" href="#kontak">Booking via WhatsApp</a>
-        <p class="cta-note">Halaman ini memakai data dummy.<br>Tombol booking belum terhubung.</p>
       </div>
     </div>
   </section>
@@ -787,7 +919,7 @@ h1,h2,h3,h4,h6{font-family:var(--head);letter-spacing:-.02em;line-height:1.1}
     <div>
       <h6>Bantuan</h6>
       <ul>
-        <li><a href="#jadwal">Cara booking</a></li>
+        <li><a href="#cara-booking">Cara booking</a></li>
         <li><a href="#jadwal">Kebijakan pembatalan</a></li>
         <li><a href="#jadwal">Syarat dan ketentuan</a></li>
         <li><a href="#kontak">Hubungi kami</a></li>
@@ -816,9 +948,12 @@ h1,h2,h3,h4,h6{font-family:var(--head);letter-spacing:-.02em;line-height:1.1}
     <button class="bk-close" id="bkClose" type="button" aria-label="Tutup">&times;</button>
 
     <div id="bkForm">
-      <h2 id="bkJudul">Booking lapangan</h2>
-      <p class="bk-sub">Pilih lapangan, tanggal, dan jam main.</p>
+      <div class="bk-head">
+        <h2 id="bkJudul">Booking lapangan</h2>
+        <p class="bk-sub">Pilih lapangan, tanggal, dan jam main.</p>
+      </div>
 
+      <div class="bk-body" id="bkBody">
       <div class="bk-step"><h3>1. Lapangan</h3><div class="bk-courts" id="bkCourts"></div></div>
       <div class="bk-step"><h3>2. Tanggal</h3><div class="bk-dates" id="bkDates"></div></div>
       <div class="bk-step">
@@ -834,10 +969,13 @@ h1,h2,h3,h4,h6{font-family:var(--head);letter-spacing:-.02em;line-height:1.1}
         </div>
         <p class="bk-err" id="bkErr" role="alert"></p>
       </div>
+      </div>
 
+      <div class="bk-foot">
       <div class="bk-ringkas">
         <p id="bkRingkas">Belum ada jam dipilih.<strong id="bkTotal">Rp 0</strong></p>
-        <button class="btn btn-green" id="bkKirim" type="button">Lanjut Booking</button>
+        <button class="btn btn-green" id="bkKirim" type="button" disabled>Lanjut Booking</button>
+      </div>
       </div>
     </div>
 
@@ -888,10 +1026,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   /* ---------- Mobile menu ---------- */
   const mobile = document.getElementById("mobileMenu");
-  const closeMobile = () => { mobile.classList.remove("open"); document.body.style.overflow = ""; };
+  const closeMobile = () => { mobile.classList.remove("open"); document.documentElement.style.overflow = ""; };
   document.getElementById("burger").addEventListener("click", () => {
     mobile.classList.add("open");
-    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
   });
   document.getElementById("mobileClose").addEventListener("click", closeMobile);
 
@@ -1084,12 +1222,29 @@ document.addEventListener("DOMContentLoaded", () => {
     return pad(a) + ".00 - " + pad(z) + ".00 (" + state.jam.length + " jam)";
   }
 
+  var RE_HP = /^(\+62|62|0)8\d{7,11}$/;
+  function kurang() {
+    var nama = document.getElementById("bkNama").value.trim();
+    var hp = document.getElementById("bkHp").value.replace(/[\s-]/g, "");
+    var k = [];
+    if (!state.jam.length) { k.push("jam main"); }
+    if (nama.length < 3) { k.push("nama"); }
+    if (!RE_HP.test(hp)) { k.push("nomor WhatsApp"); }
+    return k;
+  }
+  function perbaruiTombol() {
+    var k = kurang();
+    var btn = document.getElementById("bkKirim");
+    btn.disabled = k.length > 0;
+  }
+
   function renderRingkas() {
     if (!state.jam.length) {
       elRingkas.innerHTML = "Belum ada jam dipilih.<strong id=\"bkTotal\">Rp 0</strong>";
-      return;
+    } else {
+      elRingkas.innerHTML = COURTS[state.court].nama + ", " + labelTanggal() + "<br>" + labelJam() + "<strong id=\"bkTotal\">" + rp(totalHarga()) + "</strong>";
     }
-    elRingkas.innerHTML = COURTS[state.court].nama + ", " + labelTanggal() + "<br>" + labelJam() + "<strong id=\"bkTotal\">" + rp(totalHarga()) + "</strong>";
+    perbaruiTombol();
   }
 
   function renderAll() { renderCourts(); renderDates(); renderSlots(); renderRingkas(); elErr.textContent = ""; }
@@ -1102,15 +1257,15 @@ document.addEventListener("DOMContentLoaded", () => {
     renderAll();
     overlay.classList.add("open");
     overlay.setAttribute("aria-hidden", "false");
-    document.body.style.overflow = "hidden";
-    overlay.querySelector(".bk-modal").scrollTop = 0;
+    document.documentElement.style.overflow = "hidden";
+    document.getElementById("bkBody").scrollTop = 0;
     document.getElementById("bkClose").focus({ preventScroll: true });
   }
 
   function close() {
     overlay.classList.remove("open");
     overlay.setAttribute("aria-hidden", "true");
-    document.body.style.overflow = "";
+    document.documentElement.style.overflow = "";
     if (lastFocus && lastFocus.focus) { lastFocus.focus(); }
   }
 
@@ -1119,7 +1274,7 @@ document.addEventListener("DOMContentLoaded", () => {
     var hp = document.getElementById("bkHp").value.replace(/[\s-]/g, "");
     if (!state.jam.length) { elErr.textContent = "Pilih minimal satu jam main."; return; }
     if (nama.length < 3) { elErr.textContent = "Isi nama pemesan."; return; }
-    if (!/^(\+62|62|0)8\d{7,11}$/.test(hp)) { elErr.textContent = "Nomor WhatsApp tidak valid. Contoh: 081234567890."; return; }
+    if (!RE_HP.test(hp)) { elErr.textContent = "Nomor WhatsApp tidak valid. Contoh: 081234567890."; return; }
     elErr.textContent = "";
     var kode = "BK" + Math.random().toString(36).slice(2, 8).toUpperCase();
     document.getElementById("bkKode").textContent = kode;
@@ -1145,7 +1300,10 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("bkClose").addEventListener("click", close);
   document.getElementById("bkTutup").addEventListener("click", close);
   document.getElementById("bkKirim").addEventListener("click", kirim);
+  document.getElementById("bkNama").addEventListener("input", perbaruiTombol);
+  document.getElementById("bkHp").addEventListener("input", perbaruiTombol);
   overlay.addEventListener("click", function (e) { if (e.target === overlay) { close(); } });
+  window.GDBooking = { COURTS: COURTS, HARI: HARI, BULAN: BULAN, JAM_BUKA: JAM_BUKA, JAM_TUTUP: JAM_TUTUP, terpesan: terpesan, tarifJam: tarifJam, rp: rp, pad: pad };
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && overlay.classList.contains("open")) { close(); }
   });
@@ -1307,6 +1465,161 @@ document.addEventListener("DOMContentLoaded", () => {
 
   layout(false);
   play();
+})();
+@endverbatim
+</script>
+<script>
+@verbatim
+(function () {
+  var B = window.GDBooking;
+  var tombol = document.querySelectorAll(".aksi-link");
+  if (!B || !tombol.length) { return; }
+
+  var hari = [];
+  var base = new Date(); base.setHours(0, 0, 0, 0);
+  for (var i = 0; i < 7; i++) { var d = new Date(base); d.setDate(base.getDate() + i); hari.push(d); }
+  var pilih = {};
+
+  function render(idx) {
+    var isi = document.querySelector('[data-jd-isi="' + idx + '"]');
+    var dIdx = pilih[idx] || 0;
+    var now = new Date();
+    var html = '<div class="jd-tanggal" role="group" aria-label="Pilih tanggal">';
+    hari.forEach(function (d, k) {
+      html += '<button type="button" class="jd-tgl" data-k="' + k + '" aria-pressed="' + (k === dIdx) + '">' +
+        '<small>' + (k === 0 ? "Hari ini" : B.HARI[d.getDay()]) + '</small><b>' + d.getDate() + '</b><small>' + B.BULAN[d.getMonth()] + '</small></button>';
+    });
+    html += '</div><div class="jd-slots">';
+    for (var j = B.JAM_BUKA; j < B.JAM_TUTUP; j++) {
+      var lewat = dIdx === 0 && j <= now.getHours();
+      var penuh = B.terpesan(idx, hari[dIdx], j);
+      var kelas = lewat ? "lewat" : penuh ? "terpesan" : "tersedia";
+      var label = lewat ? "Lewat" : penuh ? "Terpesan" : "Tersedia";
+      html += '<div class="jd-slot ' + kelas + '"><b>' + B.pad(j) + '.00</b><small>' + label + '</small></div>';
+    }
+    html += '</div><div class="jd-legenda"><span style="--c:rgba(146,235,95,.6)">Tersedia</span><span style="--c:#3a3a40">Terpesan</span></div>';
+    isi.innerHTML = html;
+    Array.prototype.forEach.call(isi.querySelectorAll(".jd-tgl"), function (b) {
+      b.addEventListener("click", function () { pilih[idx] = parseInt(b.dataset.k, 10); render(idx); });
+    });
+  }
+
+  Array.prototype.forEach.call(tombol, function (t) {
+    t.addEventListener("click", function () {
+      var idx = parseInt(t.dataset.jd, 10);
+      var row = document.getElementById("jd-" + idx);
+      var buka = !row.classList.contains("buka");
+      if (buka) { render(idx); }
+      row.classList.toggle("buka", buka);
+      t.setAttribute("aria-expanded", buka ? "true" : "false");
+      t.firstChild.nodeValue = buka ? "Tutup jadwal " : "Lihat jadwal ";
+    });
+  });
+})();
+@endverbatim
+</script>
+<script>
+@verbatim
+(function () {
+  var header = document.querySelector(".site-header");
+  if (!header) { return; }
+
+  // garis progres scroll di bawah header
+  var ticking = false;
+  function progres() {
+    var doc = document.documentElement;
+    var maks = doc.scrollHeight - window.innerHeight;
+    var p = maks > 0 ? Math.min(100, Math.max(0, (window.scrollY / maks) * 100)) : 0;
+    header.style.setProperty("--p", p + "%");
+    ticking = false;
+  }
+  window.addEventListener("scroll", function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(progres); }
+  }, { passive: true });
+  progres();
+
+  // tandai menu navigasi sesuai bagian yang sedang terlihat
+  var tautan = {};
+  Array.prototype.forEach.call(document.querySelectorAll(".nav-pill a.nav-link[href^='#']"), function (a) {
+    tautan[a.getAttribute("href").slice(1)] = a;
+  });
+  var ids = Object.keys(tautan);
+  if (!ids.length || !("IntersectionObserver" in window)) { return; }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      var a = tautan[en.target.id];
+      if (a) { a.classList.toggle("aktif", en.isIntersecting); }
+    });
+  }, { rootMargin: "-40% 0px -55% 0px" });
+  ids.forEach(function (id) { var el = document.getElementById(id); if (el) { io.observe(el); } });
+})();
+@endverbatim
+</script>
+<script>
+@verbatim
+(function () {
+  // tautan #bagian: gulir halus tanpa menambah #hash di URL
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.addEventListener("click", function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) { return; }
+    var a = e.target.closest('a[href^="#"]');
+    if (!a || a.hasAttribute("data-booking")) { return; }
+    var id = a.getAttribute("href").slice(1);
+    if (!id) { return; }
+    var target = id === "top" ? null : document.getElementById(id);
+    if (id !== "top" && !target) { return; }
+    e.preventDefault();
+
+    var mm = document.getElementById("mobileMenu");
+    if (mm && mm.classList.contains("open")) {
+      mm.classList.remove("open");
+      document.documentElement.style.overflow = "";
+    }
+    Array.prototype.forEach.call(document.querySelectorAll(".nav-item.open, .mega.open"), function (el) { el.classList.remove("open"); });
+
+    var perilaku = reduce ? "auto" : "smooth";
+    if (target) { target.scrollIntoView({ behavior: perilaku, block: "start" }); }
+    else { window.scrollTo({ top: 0, behavior: perilaku }); }
+  }, true);
+})();
+@endverbatim
+</script>
+<script>
+@verbatim
+(function () {
+  var journey = document.getElementById("journey");
+  if (!journey) { return; }
+  var steps = Array.prototype.slice.call(journey.querySelectorAll(".j-step"));
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // kartu muncul saat masuk layar
+  if (!reduce && "IntersectionObserver" in window) {
+    journey.classList.add("siap");
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add("muncul"); io.unobserve(en.target); }
+      });
+    }, { rootMargin: "0px 0px -12% 0px" });
+    steps.forEach(function (st) { io.observe(st); });
+  }
+
+  // garis terisi hijau dan titik menyala mengikuti scroll
+  var ticking = false;
+  function update() {
+    ticking = false;
+    var r = journey.getBoundingClientRect();
+    var batas = window.innerHeight * 0.6;
+    var p = Math.min(1, Math.max(0, (batas - r.top) / r.height));
+    journey.style.setProperty("--fill", (p * 100).toFixed(2) + "%");
+    steps.forEach(function (st) {
+      var dot = st.querySelector(".j-dot").getBoundingClientRect();
+      st.classList.toggle("aktif", dot.top + dot.height / 2 <= batas);
+    });
+  }
+  function minta() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+  window.addEventListener("scroll", minta, { passive: true });
+  window.addEventListener("resize", minta);
+  update();
 })();
 @endverbatim
 </script>
