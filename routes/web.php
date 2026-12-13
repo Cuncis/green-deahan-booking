@@ -75,6 +75,10 @@ $situsKorporat = function () {
         ->view('pages.pratinjau-tersembunyi')
         ->header('X-Robots-Tag', 'noindex, nofollow, noarchive, nosnippet'))
         ->name('pratinjau.tersembunyi');
+    Route::get('/sample-002', fn () => response()
+        ->view('pages.pratinjau-tersembunyi-002')
+        ->header('X-Robots-Tag', 'noindex, nofollow, noarchive, nosnippet'))
+        ->name('pratinjau.tersembunyi.002');
     Route::get('/tentang-kami', fn () => Inertia::render('TentangKami', [
         'meta' => [
             'title' => 'Tentang Kami - Green Deahan Sport',

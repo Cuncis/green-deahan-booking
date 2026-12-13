@@ -21,4 +21,12 @@ class PratinjauTersembunyiTest extends TestCase
 
         $this->get('/sitemap.xml')->assertDontSee($path, false);
     }
+
+    public function test_halaman_sample_002_bisa_dibuka_dengan_noindex(): void
+    {
+        $response = $this->get(route('pratinjau.tersembunyi.002'));
+
+        $response->assertOk();
+        $response->assertHeader('X-Robots-Tag', 'noindex, nofollow, noarchive, nosnippet');
+    }
 }
