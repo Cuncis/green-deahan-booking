@@ -520,6 +520,32 @@ h1,h2,h3,h4,h6{font-family:var(--head);letter-spacing:-.02em;line-height:1.1}
 }
 @media (max-width:420px){.jr{--hexw:72px}.jr-row{column-gap:14px}}
 @media (prefers-reduced-motion:reduce){.jr-end .jaring{animation:none!important}.jr-gol,.jr-end{transition:none!important}.jr-hex,.jr.siap .jr-row{transition:none!important}.jr.siap .jr-row{opacity:1;transform:none}.jr-row:hover .jr-hex{transform:none}}
+
+/* ---------- Popup syarat & pembatalan ---------- */
+.info-overlay{z-index:210}
+.info-head{flex:none;padding:clamp(22px,3vw,32px) clamp(20px,3vw,32px) 16px}
+.info-head h2{margin:0 56px 16px 0}
+.info-tabs{display:flex;gap:6px;padding:5px;background:#121212;border:1px solid var(--line);border-radius:14px}
+.info-tab{flex:1;padding:11px 10px;border-radius:10px;background:transparent;color:var(--text-2);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background-color .2s ease,color .2s ease}
+.info-tab:hover{color:#fff;background:#26262b}
+.info-tab[aria-selected="true"]{background:var(--green);color:var(--ink)}
+.info-doc section{padding:18px 0;border-bottom:1px solid var(--line)}
+.info-doc section:first-child{padding-top:8px}
+.info-doc h3{font-size:18px;font-weight:700;margin:0 0 8px}
+.info-doc p,.info-doc li{font-size:16px;line-height:1.65;color:var(--text-2);margin:0}
+.info-doc ul{margin:0;padding-left:20px;display:grid;gap:6px}
+.info-doc a{color:var(--green)}
+.info-tgl{padding-top:16px;font-size:13px!important;color:var(--text-3)!important}
+.refund{display:grid;gap:10px;margin-top:4px}
+.refund-item{display:flex;align-items:center;gap:16px;padding:14px 16px;border-radius:14px;background:#121212;border:1px solid var(--line)}
+.refund-item b{flex:none;min-width:64px;font-family:var(--head);font-size:24px;font-weight:800;color:var(--green)}
+.refund-item.nol b{color:#ff8a8a}
+.refund-item span{font-size:15px;line-height:1.5;color:var(--text-2)}
+.info-foot{display:flex;justify-content:flex-end}
+.bk-setuju{margin:12px 0 0;font-size:13px;line-height:1.55;color:var(--text-3)}
+.bk-setuju a{color:var(--text-2);text-decoration:underline;text-underline-offset:2px}
+.bk-setuju a:hover{color:var(--green)}
+#docSyarat[hidden],#docPembatalan[hidden]{display:none}
 /* animasi halus */
 .bk-modal{transform:translateX(100%);transition:transform .45s cubic-bezier(.22,1,.36,1)}
 .bk-overlay.open .bk-modal{transform:none}
@@ -574,9 +600,9 @@ h1,h2,h3,h4,h6{font-family:var(--head);letter-spacing:-.02em;line-height:1.1}
   <div class="mega mega-small" data-panel="help">
     <div class="container">
       <ul class="mega-links">
-        <li><a href="#lokasi">Lokasi</a></li>
-        <li><a href="#kontak">Kebijakan Pembatalan</a></li>
-        <li><a href="#kontak">Hubungi Kami</a></li>
+        <li><a href="#" data-info="syarat">Syarat dan Ketentuan</a></li>
+        <li><a href="#" data-info="pembatalan">Kebijakan Pembatalan</a></li>
+        <li><a href="#lokasi">Hubungi Kami</a></li>
       </ul>
     </div>
   </div>
@@ -938,9 +964,9 @@ h1,h2,h3,h4,h6{font-family:var(--head);letter-spacing:-.02em;line-height:1.1}
       <h6>Bantuan</h6>
       <ul>
         <li><a href="#cara-booking">Cara booking</a></li>
-        <li><a href="#jadwal">Kebijakan pembatalan</a></li>
-        <li><a href="#jadwal">Syarat dan ketentuan</a></li>
-        <li><a href="#kontak">Hubungi kami</a></li>
+        <li><a href="#" data-info="pembatalan">Kebijakan pembatalan</a></li>
+        <li><a href="#" data-info="syarat">Syarat dan ketentuan</a></li>
+        <li><a href="#lokasi">Hubungi kami</a></li>
       </ul>
     </div>
     <div>
@@ -994,6 +1020,7 @@ h1,h2,h3,h4,h6{font-family:var(--head);letter-spacing:-.02em;line-height:1.1}
         <p id="bkRingkas">Belum ada jam dipilih.<strong id="bkTotal">Rp 0</strong></p>
         <button class="btn btn-green" id="bkKirim" type="button" disabled>Lanjut Booking</button>
       </div>
+      <p class="bk-setuju">Dengan menekan Lanjut Booking, berarti setuju dengan <a href="#" data-info="syarat">Syarat dan Ketentuan</a> serta <a href="#" data-info="pembatalan">Kebijakan Pembatalan</a>.</p>
       </div>
     </div>
 
@@ -1004,6 +1031,68 @@ h1,h2,h3,h4,h6{font-family:var(--head);letter-spacing:-.02em;line-height:1.1}
       <p id="bkDetail"></p>
       <p style="font-size:13px;color:var(--text-3)">Ini data dummy, belum tersimpan dan belum ada pembayaran.</p>
       <button class="btn btn-white" id="bkTutup" type="button" style="margin-top:20px">Selesai</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ================= POPUP SYARAT & PEMBATALAN ================= -->
+<div class="bk-overlay info-overlay" id="infoOverlay" aria-hidden="true">
+  <div class="bk-modal" role="dialog" aria-modal="true" aria-labelledby="infoJudul">
+    <button class="bk-close" id="infoClose" type="button" aria-label="Tutup">&times;</button>
+    <div class="info-head">
+      <h2 id="infoJudul">Syarat dan Ketentuan</h2>
+      <div class="info-tabs" role="tablist" aria-label="Pilih dokumen">
+        <button type="button" role="tab" class="info-tab" id="tabSyarat" data-tab="syarat" aria-controls="docSyarat" aria-selected="true">Syarat dan Ketentuan</button>
+        <button type="button" role="tab" class="info-tab" id="tabPembatalan" data-tab="pembatalan" aria-controls="docPembatalan" aria-selected="false" tabindex="-1">Kebijakan Pembatalan</button>
+      </div>
+    </div>
+    <div class="bk-body info-body" id="infoBody">
+      <article class="info-doc" id="docSyarat" role="tabpanel" aria-labelledby="tabSyarat">
+        <section><h3>1. Pemesanan</h3><p>Booking sah setelah pembayaran diterima dan kode booking muncul. Satu kode booking berlaku untuk satu lapangan dan jam yang dipilih.</p></section>
+        <section><h3>2. Waktu main</h3>
+          <ul>
+            <li>Datang 10 menit sebelum jam main.</li>
+            <li>Terlambat datang tidak menambah waktu main.</li>
+            <li>Waktu main tidak bisa diperpanjang kalau jam berikutnya sudah dipesan orang lain.</li>
+          </ul>
+        </section>
+        <section><h3>3. Pembayaran</h3>
+          <ul>
+            <li>Harga mengikuti tarif saat memesan.</li>
+            <li>Bayar lewat transfer bank, QRIS, atau dompet digital.</li>
+            <li>Satu pesanan hanya bisa memakai satu kode promo.</li>
+          </ul>
+        </section>
+        <section><h3>4. Aturan di lapangan</h3>
+          <ul>
+            <li>Pakai sepatu olahraga yang sesuai dengan lapangan.</li>
+            <li>Dilarang merokok di area lapangan.</li>
+            <li>Jaga kebersihan dan buang sampah di tempatnya.</li>
+          </ul>
+        </section>
+        <section><h3>5. Kerusakan dan barang pribadi</h3><p>Kerusakan fasilitas karena kelalaian menjadi tanggung jawab pemesan. Kami tidak bertanggung jawab atas barang pribadi yang hilang.</p></section>
+        <section><h3>6. Perubahan aturan</h3><p>Aturan ini bisa berubah sewaktu-waktu. Versi terbaru selalu ada di sini.</p></section>
+        <p class="info-tgl">Terakhir diperbarui 15 Desember 2026</p>
+      </article>
+
+      <article class="info-doc" id="docPembatalan" role="tabpanel" aria-labelledby="tabPembatalan" hidden>
+        <section><h3>Uang kembali</h3>
+          <div class="refund">
+            <div class="refund-item"><b>100%</b><span>Batal lebih dari 24 jam sebelum jam main</span></div>
+            <div class="refund-item"><b>50%</b><span>Batal 6 sampai 24 jam sebelum jam main</span></div>
+            <div class="refund-item nol"><b>0%</b><span>Batal kurang dari 6 jam, atau tidak datang</span></div>
+          </div>
+        </section>
+        <section><h3>Cara membatalkan</h3><p>Kirim pesan WhatsApp ke <a href="tel:+6281200000000">0812-0000-0000</a> dan sebutkan kode booking. Kami balas di jam buka, 07.00 sampai 23.00.</p></section>
+        <section><h3>Ganti jadwal</h3><p>Boleh ganti tanggal atau jam satu kali tanpa biaya, paling lambat 24 jam sebelum jam main, selama jam yang baru masih kosong.</p></section>
+        <section><h3>Hujan atau gangguan dari kami</h3><p>Kalau lapangan tidak bisa dipakai karena hujan deras (lapangan outdoor) atau listrik padam dari pihak kami, uang kembali penuh atau jadwal diganti, sesuai pilihan pemesan.</p></section>
+        <section><h3>Waktu pengembalian uang</h3><p>Uang dikembalikan paling lama 3 hari kerja ke rekening atau dompet digital yang dipakai saat membayar.</p></section>
+        <p class="info-tgl">Terakhir diperbarui 15 Desember 2026</p>
+      </article>
+    </div>
+    <div class="bk-foot info-foot">
+      <button type="button" class="btn btn-green" id="infoOk">Saya mengerti</button>
     </div>
   </div>
 </div>
@@ -1702,6 +1791,76 @@ document.addEventListener("DOMContentLoaded", () => {
   window.addEventListener("resize", siapkan);
   window.addEventListener("load", siapkan);
   siapkan();
+})();
+@endverbatim
+</script>
+<script>
+@verbatim
+(function () {
+  var overlay = document.getElementById("infoOverlay");
+  if (!overlay) { return; }
+  var judul = document.getElementById("infoJudul");
+  var body = document.getElementById("infoBody");
+  var tabs = Array.prototype.slice.call(overlay.querySelectorAll(".info-tab"));
+  var dok = { syarat: document.getElementById("docSyarat"), pembatalan: document.getElementById("docPembatalan") };
+  var nama = { syarat: "Syarat dan Ketentuan", pembatalan: "Kebijakan Pembatalan" };
+  var pemicu = null;
+
+  function pilih(key) {
+    tabs.forEach(function (t) {
+      var aktif = t.dataset.tab === key;
+      t.setAttribute("aria-selected", aktif ? "true" : "false");
+      t.tabIndex = aktif ? 0 : -1;
+    });
+    Object.keys(dok).forEach(function (k) { dok[k].hidden = k !== key; });
+    judul.textContent = nama[key];
+    body.scrollTop = 0;
+  }
+
+  function buka(key, el) {
+    pemicu = el || document.activeElement;
+    var mm = document.getElementById("mobileMenu");
+    if (mm) { mm.classList.remove("open"); }
+    Array.prototype.forEach.call(document.querySelectorAll(".nav-item.open, .mega.open"), function (x) { x.classList.remove("open"); });
+    pilih(key);
+    overlay.classList.add("open");
+    overlay.setAttribute("aria-hidden", "false");
+    document.documentElement.style.overflow = "hidden";
+    document.getElementById("infoClose").focus({ preventScroll: true });
+  }
+
+  function tutup() {
+    overlay.classList.remove("open");
+    overlay.setAttribute("aria-hidden", "true");
+    // popup booking masih terbuka di belakang? scroll halaman tetap dikunci
+    var booking = document.getElementById("bkOverlay");
+    if (!booking || !booking.classList.contains("open")) { document.documentElement.style.overflow = ""; }
+    if (pemicu && pemicu.focus) { pemicu.focus({ preventScroll: true }); }
+  }
+
+  // capture: menu dropdown menghentikan bubbling klik
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest("[data-info]");
+    if (!a) { return; }
+    e.preventDefault();
+    e.stopPropagation();
+    buka(a.dataset.info, a);
+  }, true);
+
+  tabs.forEach(function (t, i) {
+    t.addEventListener("click", function () { pilih(t.dataset.tab); });
+    t.addEventListener("keydown", function (e) {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") { return; }
+      var n = tabs[(i + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length];
+      pilih(n.dataset.tab); n.focus();
+    });
+  });
+  document.getElementById("infoClose").addEventListener("click", tutup);
+  document.getElementById("infoOk").addEventListener("click", tutup);
+  overlay.addEventListener("click", function (e) { if (e.target === overlay) { tutup(); } });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && overlay.classList.contains("open")) { e.stopImmediatePropagation(); tutup(); }
+  }, true);
 })();
 @endverbatim
 </script>
