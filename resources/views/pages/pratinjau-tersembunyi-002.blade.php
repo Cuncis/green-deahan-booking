@@ -480,13 +480,13 @@ h1,h2,h3,h4,h6{font-family:var(--head);letter-spacing:-.02em;line-height:1.1}
 /* ---------- Cara booking (journey map) ---------- */
 .cara{padding:var(--section) 0 0}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.jr{position:relative;margin:clamp(40px,5vw,64px) auto 0;max-width:1000px;--hexw:170px;--pathw:120px}
+.jr{position:relative;margin:clamp(40px,5vw,64px) auto 0;width:fit-content;max-width:100%;--hexw:170px;--pathw:120px;--textw:480px}
 .jr-path{position:absolute;top:0;bottom:0;left:var(--hexw);width:var(--pathw);display:flex;flex-direction:column;align-items:center;color:#cfcfcf}
 .jr-line{flex:1;width:100%;margin:6px 0}
 .jr-ujung{flex:none;display:grid;place-items:center;width:58px;height:58px;border-radius:50%}
 .jr-start{background:var(--green);color:var(--ink)}
 .jr-end{background:#fff;color:var(--ink)}
-.jr-row{display:grid;grid-template-columns:var(--hexw) var(--pathw) 1fr;align-items:center;padding:12px 0}
+.jr-row{display:grid;grid-template-columns:var(--hexw) var(--pathw) minmax(0,var(--textw));align-items:center;padding:12px 0}
 .jr-path + .jr-row{padding-top:70px}
 .jr-row:last-child{padding-bottom:70px}
 .jr-hex{width:var(--hexw);aspect-ratio:1.16/1;background:var(--green);color:var(--ink);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);display:grid;place-items:center;transition:transform .35s cubic-bezier(.34,1.56,.64,1),background-color .3s ease}
@@ -494,13 +494,12 @@ h1,h2,h3,h4,h6{font-family:var(--head);letter-spacing:-.02em;line-height:1.1}
 .jr-row:hover .jr-hex{transform:scale(1.05);background:var(--green-hover)}
 .jr-isi{grid-column:3}
 .jr-isi h3{font-size:clamp(24px,2.4vw,34px);font-weight:800;margin:0 0 10px;letter-spacing:-.01em}
-.jr-isi > p{margin:0;color:var(--text-2);font-size:18px;line-height:1.6;max-width:540px}
+.jr-isi > p{margin:0;color:var(--text-2);font-size:18px;line-height:1.6}
 .jr.siap .jr-row{opacity:0;transform:translateY(24px);transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1)}
 .jr.siap .jr-row.muncul{opacity:1;transform:none}
-.cara-cta{margin-top:clamp(32px,4vw,48px)}
-@media (max-width:1100px){.jr{--hexw:150px;--pathw:90px}}
+@media (max-width:1100px){.jr{--hexw:150px;--pathw:90px;--textw:420px}}
 @media (max-width:860px){
-  .jr{--hexw:96px}
+  .jr{--hexw:96px;width:auto;max-width:600px}
   .jr-path{display:none}
   .jr-row{grid-template-columns:var(--hexw) 1fr;column-gap:20px;padding:16px 0}
   .jr-path + .jr-row{padding-top:0}
@@ -840,11 +839,6 @@ h1,h2,h3,h4,h6{font-family:var(--head);letter-spacing:-.02em;line-height:1.1}
             <p>Datang 10 menit sebelum jam main. Sebutkan kode booking di meja depan.</p>
           </div>
         </div>
-      </div>
-
-      <div class="cta-row cara-cta">
-        <a class="btn btn-green" href="#jadwal" data-booking>Booking Sekarang</a>
-        <p class="cta-note">Rata-rata selesai<br>kurang dari 2 menit.</p>
       </div>
     </div>
   </section>
