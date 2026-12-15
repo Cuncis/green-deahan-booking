@@ -484,8 +484,17 @@ h1,h2,h3,h4,h6{font-family:var(--head);letter-spacing:-.02em;line-height:1.1}
 .jr-path{position:absolute;top:0;bottom:0;left:var(--hexw);width:var(--pathw);display:flex;flex-direction:column;align-items:center;color:#cfcfcf}
 .jr-line{flex:1;width:100%;margin:6px 0}
 .jr-ujung{flex:none;display:grid;place-items:center;width:58px;height:58px;border-radius:50%}
-.jr-start{background:var(--green);color:var(--ink)}
-.jr-end{background:#fff;color:var(--ink)}
+.jr-start{background:transparent;border:2px dashed #55555d}
+.jr-end{position:relative;width:88px;height:66px;border-radius:0;color:#e6e6e6;transition:color .4s ease,filter .4s ease}
+.jr-end .jaring{transform-box:fill-box;transform-origin:50% 0}
+.jr-end.gol{color:var(--green);filter:drop-shadow(0 0 14px rgba(146,235,95,.45))}
+.jr-end.gol .jaring{animation:jaring .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes jaring{0%{transform:none}35%{transform:scale(1.06,1.14)}65%{transform:scale(.98,.95)}100%{transform:none}}
+.jr-gol{position:absolute;left:50%;top:-74px;z-index:1;display:grid;place-items:center;width:86px;height:86px;transform:translate(-50%,10px) rotate(-14deg) scale(.4);opacity:0;font-family:var(--head);font-weight:800;font-size:19px;letter-spacing:.04em;color:#111;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35));transition:opacity .3s ease,transform .45s cubic-bezier(.34,1.56,.64,1);pointer-events:none}
+.jr-gol::before{content:"";position:absolute;inset:0;z-index:-1;background:#fff;clip-path:polygon(50.0% 0.0%,58.5% 13.0%,71.7% 5.0%,73.7% 20.3%,89.1% 18.8%,84.2% 33.5%,98.7% 38.9%,88.0% 50.0%,98.7% 61.1%,84.2% 66.5%,89.1% 81.2%,73.7% 79.7%,71.7% 95.0%,58.5% 87.0%,50.0% 100.0%,41.5% 87.0%,28.3% 95.0%,26.3% 79.7%,10.9% 81.2%,15.8% 66.5%,1.3% 61.1%,12.0% 50.0%,1.3% 38.9%,15.8% 33.5%,10.9% 18.8%,26.3% 20.3%,28.3% 5.0%,41.5% 13.0%)}
+.jr-gol::after{content:"";position:absolute;inset:14px;z-index:-1;border-radius:50%;border:2px solid var(--green)}
+.jr-end.gol .jr-gol{opacity:1;transform:translate(-50%,0) rotate(-8deg) scale(1)}
+.jr-bola{position:absolute;left:0;top:0;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;z-index:3;box-shadow:0 8px 18px rgba(0,0,0,.45);will-change:transform}
 .jr-row{display:grid;grid-template-columns:var(--hexw) var(--pathw) minmax(0,var(--textw));align-items:center;padding:12px 0}
 .jr-path + .jr-row{padding-top:70px}
 .jr-row:last-child{padding-bottom:70px}
@@ -510,7 +519,7 @@ h1,h2,h3,h4,h6{font-family:var(--head);letter-spacing:-.02em;line-height:1.1}
   .jr-isi > p{font-size:16px}
 }
 @media (max-width:420px){.jr{--hexw:72px}.jr-row{column-gap:14px}}
-@media (prefers-reduced-motion:reduce){.jr-hex,.jr.siap .jr-row{transition:none!important}.jr.siap .jr-row{opacity:1;transform:none}.jr-row:hover .jr-hex{transform:none}}
+@media (prefers-reduced-motion:reduce){.jr-end .jaring{animation:none!important}.jr-gol,.jr-end{transition:none!important}.jr-hex,.jr.siap .jr-row{transition:none!important}.jr.siap .jr-row{opacity:1;transform:none}.jr-row:hover .jr-hex{transform:none}}
 /* animasi halus */
 .bk-modal{transform:translateX(100%);transition:transform .45s cubic-bezier(.22,1,.36,1)}
 .bk-overlay.open .bk-modal{transform:none}
@@ -790,9 +799,17 @@ h1,h2,h3,h4,h6{font-family:var(--head);letter-spacing:-.02em;line-height:1.1}
 
       <div class="jr" id="journey">
         <div class="jr-path" aria-hidden="true">
-          <span class="jr-ujung jr-start"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m12 8 3.5 2.5-1.3 4.1H9.8l-1.3-4.1Z"/><path d="M12 2v6M3 9.5l5.5 1M21 9.5l-5.5 1M6 19l3.8-4.4M18 19l-3.8-4.4"/></svg></span>
+          <span class="jr-ujung jr-start"></span>
           <svg class="jr-line" viewBox="0 0 100 1000" preserveAspectRatio="none"><polyline points="50,0 50,90 36,300 64,500 38,700 60,880 50,1000" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="1 10" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
-          <span class="jr-ujung jr-end"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span>
+          <span class="jr-ujung jr-end" id="jrGawang">
+            <svg viewBox="0 0 88 66" width="88" height="66" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <g class="jaring" stroke-width="1.4" opacity=".55"><path d="M18 6v56M30 6v56M42 6v56M54 6v56M66 6v56M6 18h76M6 30h76M6 42h76M6 54h76"/></g>
+              <path d="M6 62V6h76v56" stroke-width="4"/>
+              <path d="M0 62h88" stroke-width="2"/>
+            </svg>
+            <span class="jr-gol">GOL!</span>
+          </span>
+          <span class="jr-bola" id="jrBola"><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m12 8 3.5 2.5-1.3 4.1H9.8l-1.3-4.1Z" fill="currentColor"/><path d="M12 2v6M3 9.5l5.5 1M21 9.5l-5.5 1M6 19l3.8-4.4M18 19l-3.8-4.4"/></svg></span>
         </div>
         <div class="jr-row">
           <div class="jr-hexwrap">
@@ -1599,6 +1616,92 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }, { rootMargin: "0px 0px -10% 0px" });
   Array.prototype.forEach.call(rows, function (r) { io.observe(r); });
+})();
+@endverbatim
+</script>
+<script>
+@verbatim
+(function () {
+  // bola bergerak mengikuti jalur saat scroll, lalu masuk gawang
+  var wadah = document.querySelector(".jr-path");
+  var bola = document.getElementById("jrBola");
+  var gawang = document.getElementById("jrGawang");
+  if (!wadah || !bola || !gawang) { return; }
+  var garis = wadah.querySelector(".jr-line");
+  var mulai = wadah.querySelector(".jr-start");
+  var poly = garis.querySelector("polyline").getAttribute("points").trim().split(/\s+/).map(function (p) {
+    var xy = p.split(","); return [parseFloat(xy[0]), parseFloat(xy[1])];
+  });
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var titik = [], panjang = [], total = 0;
+  var target = 0, sekarang = 0, jalan = false, sudahGol = false;
+  var R_BOLA = 23;
+
+  function hitungJalur() {
+    var pr = wadah.getBoundingClientRect();
+    if (!pr.width) { return false; }
+    var sr = mulai.getBoundingClientRect();
+    var lr = garis.getBoundingClientRect();
+    var gr = gawang.getBoundingClientRect();
+    titik = [[sr.left - pr.left + sr.width / 2, sr.top - pr.top + sr.height / 2]];
+    poly.forEach(function (p) {
+      titik.push([lr.left - pr.left + (p[0] / 100) * lr.width, lr.top - pr.top + (p[1] / 1000) * lr.height]);
+    });
+    titik.push([gr.left - pr.left + gr.width / 2, gr.top - pr.top + gr.height * 0.58]);
+    panjang = [0]; total = 0;
+    for (var i = 1; i < titik.length; i++) {
+      total += Math.hypot(titik[i][0] - titik[i - 1][0], titik[i][1] - titik[i - 1][1]);
+      panjang.push(total);
+    }
+    return true;
+  }
+
+  function posisiPada(d) {
+    for (var i = 1; i < panjang.length; i++) {
+      if (d <= panjang[i] || i === panjang.length - 1) {
+        var seg = panjang[i] - panjang[i - 1] || 1;
+        var t = Math.min(1, Math.max(0, (d - panjang[i - 1]) / seg));
+        return [titik[i - 1][0] + (titik[i][0] - titik[i - 1][0]) * t, titik[i - 1][1] + (titik[i][1] - titik[i - 1][1]) * t, i];
+      }
+    }
+    return titik[0].concat([1]);
+  }
+
+  function gambar() {
+    if (!total) { return; }
+    var d = sekarang * total;
+    var p = posisiPada(d);
+    var putar = (d / (2 * Math.PI * R_BOLA)) * 360;
+    // di segmen terakhir (masuk gawang) bola mengecil seolah masuk ke jaring
+    var awalAkhir = panjang[panjang.length - 2];
+    var k = d > awalAkhir ? (d - awalAkhir) / (total - awalAkhir) : 0;
+    var skala = 1 - 0.3 * k;
+    bola.style.transform = "translate(" + p[0].toFixed(1) + "px," + p[1].toFixed(1) + "px) rotate(" + putar.toFixed(1) + "deg) scale(" + skala.toFixed(3) + ")";
+    var gol = sekarang > 0.985;
+    if (gol !== sudahGol) { sudahGol = gol; gawang.classList.toggle("gol", gol); }
+  }
+
+  function bacaScroll() {
+    var r = wadah.getBoundingClientRect();
+    var vh = window.innerHeight;
+    // mulai bergerak saat jalur masuk layar, gol saat ujung bawah melewati 70% layar
+    var mulaiY = vh * 0.75, akhirY = vh * 0.7;
+    target = Math.min(1, Math.max(0, (mulaiY - r.top) / (r.height + mulaiY - akhirY)));
+    if (!jalan) { jalan = true; requestAnimationFrame(langkah); }
+  }
+
+  function langkah() {
+    var selisih = target - sekarang;
+    if (reduce || Math.abs(selisih) < 0.0005) { sekarang = target; } else { sekarang += selisih * 0.12; }
+    gambar();
+    if (sekarang !== target) { requestAnimationFrame(langkah); } else { jalan = false; }
+  }
+
+  function siapkan() { if (hitungJalur()) { bacaScroll(); gambar(); } }
+  window.addEventListener("scroll", bacaScroll, { passive: true });
+  window.addEventListener("resize", siapkan);
+  window.addEventListener("load", siapkan);
+  siapkan();
 })();
 @endverbatim
 </script>
