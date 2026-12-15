@@ -480,53 +480,37 @@ h1,h2,h3,h4,h6{font-family:var(--head);letter-spacing:-.02em;line-height:1.1}
 /* ---------- Cara booking (journey map) ---------- */
 .cara{padding:var(--section) 0 0}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.jr{position:relative;margin:clamp(40px,5vw,64px) auto 0;max-width:1080px;--hexw:250px;--pathw:120px}
-.jr-path{position:absolute;top:0;bottom:0;left:calc(var(--hexw) + 70px);width:var(--pathw);display:flex;flex-direction:column;align-items:center;color:#cfcfcf}
+.jr{position:relative;margin:clamp(40px,5vw,64px) auto 0;max-width:1000px;--hexw:170px;--pathw:120px}
+.jr-path{position:absolute;top:0;bottom:0;left:var(--hexw);width:var(--pathw);display:flex;flex-direction:column;align-items:center;color:#cfcfcf}
 .jr-line{flex:1;width:100%;margin:6px 0}
 .jr-ujung{flex:none;display:grid;place-items:center;width:58px;height:58px;border-radius:50%}
 .jr-start{background:var(--green);color:var(--ink)}
 .jr-end{background:#fff;color:var(--ink)}
-.jr-row{display:grid;grid-template-columns:calc(var(--hexw) + 70px) var(--pathw) 1fr;align-items:center;padding:14px 0}
+.jr-row{display:grid;grid-template-columns:var(--hexw) var(--pathw) 1fr;align-items:center;padding:12px 0}
 .jr-path + .jr-row{padding-top:70px}
 .jr-row:last-child{padding-bottom:70px}
-.jr-hexwrap{position:relative;padding-left:70px}
-.jr-num{position:absolute;left:0;top:50%;transform:translateY(-58%);z-index:2;font-family:var(--head);font-weight:800;font-size:132px;line-height:1;color:#fff;-webkit-text-stroke:8px var(--bg);paint-order:stroke fill}
-.jr-hex{width:var(--hexw);aspect-ratio:1.16/1;background:var(--green);color:var(--ink);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:0 52px;transition:transform .35s cubic-bezier(.34,1.56,.64,1),background-color .3s ease}
-.jr-hex p{margin:0;font-size:15px;font-weight:600;line-height:1.35}
-.jr-row:hover .jr-hex{transform:scale(1.04);background:var(--green-hover)}
+.jr-hex{width:var(--hexw);aspect-ratio:1.16/1;background:var(--green);color:var(--ink);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);display:grid;place-items:center;transition:transform .35s cubic-bezier(.34,1.56,.64,1),background-color .3s ease}
+.jr-hexnum{font-family:var(--head);font-weight:800;font-size:calc(var(--hexw) * .44);line-height:1}
+.jr-row:hover .jr-hex{transform:scale(1.05);background:var(--green-hover)}
 .jr-isi{grid-column:3}
 .jr-isi h3{font-size:clamp(24px,2.4vw,34px);font-weight:800;margin:0 0 10px;letter-spacing:-.01em}
-.jr-isi > p{margin:0 0 20px;color:var(--text-2);font-size:16px;line-height:1.6;max-width:520px}
-.jr-tp{display:grid;grid-template-columns:1fr 1fr;gap:20px 28px;max-width:560px}
-.jr-tp h4{margin:0 0 6px;font-size:16px;font-weight:700;color:var(--green)}
-.jr-tp p{margin:0;font-size:14px;line-height:1.6;color:var(--text-3)}
+.jr-isi > p{margin:0;color:var(--text-2);font-size:18px;line-height:1.6;max-width:540px}
 .jr.siap .jr-row{opacity:0;transform:translateY(24px);transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1)}
 .jr.siap .jr-row.muncul{opacity:1;transform:none}
 .cara-cta{margin-top:clamp(32px,4vw,48px)}
-@media (max-width:1100px){.jr{--hexw:210px;--pathw:90px}.jr-num{font-size:110px}.jr-hex{padding:0 40px}.jr-hex p{font-size:14px}}
+@media (max-width:1100px){.jr{--hexw:150px;--pathw:90px}}
 @media (max-width:860px){
-  .jr{--hexw:150px}
+  .jr{--hexw:96px}
   .jr-path{display:none}
-  .jr-row{grid-template-columns:calc(var(--hexw) + 44px) 1fr;column-gap:20px;align-items:start;padding:18px 0}
+  .jr-row{grid-template-columns:var(--hexw) 1fr;column-gap:20px;padding:16px 0}
   .jr-path + .jr-row{padding-top:0}
   .jr-row:last-child{padding-bottom:0}
   .jr-row + .jr-row{border-top:1px dashed #3a3a40}
   .jr-isi{grid-column:2}
-  .jr-hexwrap{padding-left:44px}
-  .jr-num{font-size:80px;-webkit-text-stroke:6px var(--bg)}
-  .jr-hex{padding:0 24px;gap:6px}
-  .jr-hex svg{width:26px;height:26px}
-  .jr-hex p{font-size:12px}
+  .jr-isi h3{font-size:22px;margin-bottom:6px}
+  .jr-isi > p{font-size:16px}
 }
-@media (max-width:560px){
-  .jr-row{grid-template-columns:1fr;row-gap:14px}
-  .jr-isi{grid-column:1}
-  .jr-hexwrap{padding-left:56px}
-  .jr{--hexw:180px}
-  .jr-num{font-size:90px}
-  .jr-hex p{font-size:13px}
-  .jr-tp{grid-template-columns:1fr;gap:14px}
-}
+@media (max-width:420px){.jr{--hexw:72px}.jr-row{column-gap:14px}}
 @media (prefers-reduced-motion:reduce){.jr-hex,.jr.siap .jr-row{transition:none!important}.jr.siap .jr-row{opacity:1;transform:none}.jr-row:hover .jr-hex{transform:none}}
 /* animasi halus */
 .bk-modal{transform:translateX(100%);transition:transform .45s cubic-bezier(.22,1,.36,1)}
@@ -802,7 +786,7 @@ h1,h2,h3,h4,h6{font-family:var(--head);letter-spacing:-.02em;line-height:1.1}
     <div class="container">
       <div class="section-head">
         <h2>Cara booking</h2>
-        <p>Lima langkah singkat dari memilih lapangan sampai siap main.</p>
+        <p>Hanya 5 langkah mudah. Bisa dari HP, kapan saja.</p>
       </div>
 
       <div class="jr" id="journey">
@@ -813,72 +797,47 @@ h1,h2,h3,h4,h6{font-family:var(--head);letter-spacing:-.02em;line-height:1.1}
         </div>
         <div class="jr-row">
           <div class="jr-hexwrap">
-            <span class="jr-num" aria-hidden="true">1</span>
-            <div class="jr-hex"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M12 4v16"/><circle cx="12" cy="12" r="3"/></svg><p>Futsal, mini soccer, atau badminton</p></div>
+            <div class="jr-hex" aria-hidden="true"><span class="jr-hexnum">1</span></div>
           </div>
           <div class="jr-isi">
             <h3><span class="sr-only">Langkah 1: </span>Pilih lapangan</h3>
-            <p>Klik Booking Sekarang, lalu pilih lapangan yang mau dipakai tim kamu.</p>
-            <div class="jr-tp">
-              <div><h4>Di halaman ini</h4><p>Tombol Booking ada di header, hero, dan di bawah bagian ini.</p></div>
-              <div><h4>Tips</h4><p>Cek tarif tiap lapangan dulu di tabel Jadwal & harga.</p></div>
-            </div>
+            <p>Tekan tombol hijau "Booking Sekarang". Lalu pilih lapangan: futsal, mini soccer, atau badminton.</p>
           </div>
         </div>
         <div class="jr-row">
           <div class="jr-hexwrap">
-            <span class="jr-num" aria-hidden="true">2</span>
-            <div class="jr-hex"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M12 14v3l2 1"/></svg><p>7 hari ke depan, jam yang masih hijau</p></div>
+            <div class="jr-hex" aria-hidden="true"><span class="jr-hexnum">2</span></div>
           </div>
           <div class="jr-isi">
-            <h3><span class="sr-only">Langkah 2: </span>Tentukan tanggal dan jam</h3>
-            <p>Pilih tanggal, lalu ambil satu jam atau beberapa jam berurutan.</p>
-            <div class="jr-tp">
-              <div><h4>Jadwal real-time</h4><p>Jam yang sudah dipesan langsung tertutup, jadi tidak bisa bentrok.</p></div>
-              <div><h4>Tarif otomatis</h4><p>Harga pagi, sore, dan malam dihitung per jam.</p></div>
-            </div>
+            <h3><span class="sr-only">Langkah 2: </span>Pilih hari dan jam</h3>
+            <p>Pilih tanggal main. Lalu pilih jam yang berwarna hijau.</p>
           </div>
         </div>
         <div class="jr-row">
           <div class="jr-hexwrap">
-            <span class="jr-num" aria-hidden="true">3</span>
-            <div class="jr-hex"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg><p>Nama dan nomor WhatsApp</p></div>
+            <div class="jr-hex" aria-hidden="true"><span class="jr-hexnum">3</span></div>
           </div>
           <div class="jr-isi">
-            <h3><span class="sr-only">Langkah 3: </span>Isi data pemesan</h3>
-            <p>Cukup dua isian. Tombol Lanjut Booking aktif setelah semuanya lengkap.</p>
-            <div class="jr-tp">
-              <div><h4>WhatsApp</h4><p>Konfirmasi dan pengingat dikirim ke nomor ini.</p></div>
-              <div><h4>Privasi</h4><p>Data hanya dipakai untuk booking kamu.</p></div>
-            </div>
+            <h3><span class="sr-only">Langkah 3: </span>Tulis nama dan nomor HP</h3>
+            <p>Tulis nama dan nomor WhatsApp yang aktif. Lalu tekan "Lanjut Booking".</p>
           </div>
         </div>
         <div class="jr-row">
           <div class="jr-hexwrap">
-            <span class="jr-num" aria-hidden="true">4</span>
-            <div class="jr-hex"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg><p>QRIS, transfer, atau e-wallet</p></div>
+            <div class="jr-hex" aria-hidden="true"><span class="jr-hexnum">4</span></div>
           </div>
           <div class="jr-isi">
-            <h3><span class="sr-only">Langkah 4: </span>Bayar online</h3>
-            <p>Selesaikan pembayaran, booking langsung terkonfirmasi otomatis.</p>
-            <div class="jr-tp">
-              <div><h4>Bukti booking</h4><p>Kode booking terbit begitu pembayaran diterima.</p></div>
-              <div><h4>Promo</h4><p>Masukkan kode promo sebelum membayar.</p></div>
-            </div>
+            <h3><span class="sr-only">Langkah 4: </span>Bayar</h3>
+            <p>Bayar lewat transfer bank, scan QRIS, atau dompet digital.</p>
           </div>
         </div>
         <div class="jr-row">
           <div class="jr-hexwrap">
-            <span class="jr-num" aria-hidden="true">5</span>
-            <div class="jr-hex"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg><p>Tunjukkan kode booking</p></div>
+            <div class="jr-hex" aria-hidden="true"><span class="jr-hexnum">5</span></div>
           </div>
           <div class="jr-isi">
             <h3><span class="sr-only">Langkah 5: </span>Datang dan main</h3>
-            <p>Datang 10 menit lebih awal, tunjukkan kode di meja depan, lalu langsung main.</p>
-            <div class="jr-tp">
-              <div><h4>Pengingat</h4><p>Pesan WhatsApp dikirim 2 jam sebelum jam main.</p></div>
-              <div><h4>Pembatalan</h4><p>Gratis dibatalkan maksimal H-1.</p></div>
-            </div>
+            <p>Datang 10 menit sebelum jam main. Sebutkan kode booking di meja depan.</p>
           </div>
         </div>
       </div>
