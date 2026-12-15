@@ -477,38 +477,57 @@ h1,h2,h3,h4,h6{font-family:var(--head);letter-spacing:-.02em;line-height:1.1}
 .nav-link.aktif{background:#000;color:#fff}
 @media (prefers-reduced-motion:reduce){.site-header,.site-header::after,.header-inner,.logo-teks,.logo-teks i,.nav-pill,.nav-link,.header-cta{transition:none!important}}
 
-/* ---------- Cara booking ---------- */
+/* ---------- Cara booking (journey map) ---------- */
 .cara{padding:var(--section) 0 0}
-.journey{position:relative;list-style:none;margin:clamp(40px,5vw,64px) auto 0;padding:0;max-width:1000px}
-.journey-line{position:absolute;top:24px;bottom:24px;left:50%;width:2px;margin-left:-1px;background:var(--line);border-radius:2px;overflow:hidden}
-.journey-fill{position:absolute;left:0;top:0;width:100%;height:var(--fill,0%);background:var(--green);transition:height .15s linear}
-.j-step{position:relative;display:grid;grid-template-columns:1fr 96px 1fr;align-items:center}
-.j-step + .j-step{margin-top:28px}
-.j-dot{grid-column:2;grid-row:1;justify-self:center;position:relative;z-index:1;width:48px;height:48px;border-radius:50%;background:var(--bg);border:2px solid var(--line);display:grid;place-items:center;font-family:var(--head);font-weight:800;font-size:18px;color:var(--text-2);transition:background-color .35s ease,border-color .35s ease,color .35s ease,box-shadow .35s ease}
-.j-step.aktif .j-dot{background:var(--green);border-color:var(--green);color:var(--ink);box-shadow:0 0 0 6px rgba(146,235,95,.14)}
-.j-card{grid-column:1;grid-row:1;justify-self:end;width:100%;max-width:420px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px 26px;transition:border-color .35s ease,opacity .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1)}
-.j-step:nth-of-type(odd) .j-card{grid-column:3;justify-self:start}
-.j-step.aktif .j-card{border-color:#34343a}
-.j-top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-.j-ikon{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--pill);color:var(--green)}
-.j-meta{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3)}
-.j-card h3{font-size:var(--fs-h4);font-weight:700;margin:0 0 8px}
-.j-card p{margin:0 0 16px;font-size:var(--fs-small);color:var(--text-2);line-height:1.65}
-.j-tag{display:inline-block;padding:5px 12px;border-radius:999px;background:rgba(146,235,95,.1);color:var(--green);font-size:12.5px;font-weight:600}
-.journey.siap .j-card{opacity:0;transform:translateY(22px)}
-.journey.siap .j-step.muncul .j-card{opacity:1;transform:none}
-.cara-cta{margin-top:clamp(40px,5vw,56px)}
-@media (max-width:900px){
-  .journey-line{left:23px;margin-left:0}
-  .j-step{grid-template-columns:48px 1fr;column-gap:18px;align-items:start}
-  .j-dot{grid-column:1}
-  .j-card,.j-step:nth-of-type(odd) .j-card{grid-column:2;justify-self:stretch;max-width:none;padding:20px}
-  .j-step + .j-step{margin-top:20px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.jr{position:relative;margin:clamp(40px,5vw,64px) auto 0;max-width:1080px;--hexw:250px;--pathw:120px}
+.jr-path{position:absolute;top:0;bottom:0;left:calc(var(--hexw) + 70px);width:var(--pathw);display:flex;flex-direction:column;align-items:center;color:#cfcfcf}
+.jr-line{flex:1;width:100%;margin:6px 0}
+.jr-ujung{flex:none;display:grid;place-items:center;width:58px;height:58px;border-radius:50%}
+.jr-start{background:var(--green);color:var(--ink)}
+.jr-end{background:#fff;color:var(--ink)}
+.jr-row{display:grid;grid-template-columns:calc(var(--hexw) + 70px) var(--pathw) 1fr;align-items:center;padding:14px 0}
+.jr-path + .jr-row{padding-top:70px}
+.jr-row:last-child{padding-bottom:70px}
+.jr-hexwrap{position:relative;padding-left:70px}
+.jr-num{position:absolute;left:0;top:50%;transform:translateY(-58%);z-index:2;font-family:var(--head);font-weight:800;font-size:132px;line-height:1;color:#fff;-webkit-text-stroke:8px var(--bg);paint-order:stroke fill}
+.jr-hex{width:var(--hexw);aspect-ratio:1.16/1;background:var(--green);color:var(--ink);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:0 52px;transition:transform .35s cubic-bezier(.34,1.56,.64,1),background-color .3s ease}
+.jr-hex p{margin:0;font-size:15px;font-weight:600;line-height:1.35}
+.jr-row:hover .jr-hex{transform:scale(1.04);background:var(--green-hover)}
+.jr-isi{grid-column:3}
+.jr-isi h3{font-size:clamp(24px,2.4vw,34px);font-weight:800;margin:0 0 10px;letter-spacing:-.01em}
+.jr-isi > p{margin:0 0 20px;color:var(--text-2);font-size:16px;line-height:1.6;max-width:520px}
+.jr-tp{display:grid;grid-template-columns:1fr 1fr;gap:20px 28px;max-width:560px}
+.jr-tp h4{margin:0 0 6px;font-size:16px;font-weight:700;color:var(--green)}
+.jr-tp p{margin:0;font-size:14px;line-height:1.6;color:var(--text-3)}
+.jr.siap .jr-row{opacity:0;transform:translateY(24px);transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1)}
+.jr.siap .jr-row.muncul{opacity:1;transform:none}
+.cara-cta{margin-top:clamp(32px,4vw,48px)}
+@media (max-width:1100px){.jr{--hexw:210px;--pathw:90px}.jr-num{font-size:110px}.jr-hex{padding:0 40px}.jr-hex p{font-size:14px}}
+@media (max-width:860px){
+  .jr{--hexw:150px}
+  .jr-path{display:none}
+  .jr-row{grid-template-columns:calc(var(--hexw) + 44px) 1fr;column-gap:20px;align-items:start;padding:18px 0}
+  .jr-path + .jr-row{padding-top:0}
+  .jr-row:last-child{padding-bottom:0}
+  .jr-row + .jr-row{border-top:1px dashed #3a3a40}
+  .jr-isi{grid-column:2}
+  .jr-hexwrap{padding-left:44px}
+  .jr-num{font-size:80px;-webkit-text-stroke:6px var(--bg)}
+  .jr-hex{padding:0 24px;gap:6px}
+  .jr-hex svg{width:26px;height:26px}
+  .jr-hex p{font-size:12px}
 }
-@media (prefers-reduced-motion:reduce){
-  .journey-fill,.j-dot,.j-card{transition:none!important}
-  .journey.siap .j-card{opacity:1;transform:none}
+@media (max-width:560px){
+  .jr-row{grid-template-columns:1fr;row-gap:14px}
+  .jr-isi{grid-column:1}
+  .jr-hexwrap{padding-left:56px}
+  .jr{--hexw:180px}
+  .jr-num{font-size:90px}
+  .jr-hex p{font-size:13px}
+  .jr-tp{grid-template-columns:1fr;gap:14px}
 }
+@media (prefers-reduced-motion:reduce){.jr-hex,.jr.siap .jr-row{transition:none!important}.jr.siap .jr-row{opacity:1;transform:none}.jr-row:hover .jr-hex{transform:none}}
 /* animasi halus */
 .bk-modal{transform:translateX(100%);transition:transform .45s cubic-bezier(.22,1,.36,1)}
 .bk-overlay.open .bk-modal{transform:none}
@@ -786,54 +805,83 @@ h1,h2,h3,h4,h6{font-family:var(--head);letter-spacing:-.02em;line-height:1.1}
         <p>Lima langkah singkat dari memilih lapangan sampai siap main.</p>
       </div>
 
-      <ol class="journey" id="journey">
-        <li class="journey-line" aria-hidden="true"><span class="journey-fill"></span></li>
-        <li class="j-step">
-          <div class="j-dot" aria-hidden="true">1</div>
-          <div class="j-card">
-            <div class="j-top"><span class="j-ikon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M12 4v16"/><circle cx="12" cy="12" r="3"/></svg></span><span class="j-meta">Langkah 1</span></div>
-            <h3>Pilih lapangan</h3>
-            <p>Klik tombol Booking, lalu pilih Futsal, Mini Soccer, atau Badminton sesuai kebutuhan tim.</p>
-            <span class="j-tag">Kurang dari 10 detik</span>
+      <div class="jr" id="journey">
+        <div class="jr-path" aria-hidden="true">
+          <span class="jr-ujung jr-start"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m12 8 3.5 2.5-1.3 4.1H9.8l-1.3-4.1Z"/><path d="M12 2v6M3 9.5l5.5 1M21 9.5l-5.5 1M6 19l3.8-4.4M18 19l-3.8-4.4"/></svg></span>
+          <svg class="jr-line" viewBox="0 0 100 1000" preserveAspectRatio="none"><polyline points="50,0 50,90 36,300 64,500 38,700 60,880 50,1000" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="1 10" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
+          <span class="jr-ujung jr-end"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span>
+        </div>
+        <div class="jr-row">
+          <div class="jr-hexwrap">
+            <span class="jr-num" aria-hidden="true">1</span>
+            <div class="jr-hex"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M12 4v16"/><circle cx="12" cy="12" r="3"/></svg><p>Futsal, mini soccer, atau badminton</p></div>
           </div>
-        </li>
-        <li class="j-step">
-          <div class="j-dot" aria-hidden="true">2</div>
-          <div class="j-card">
-            <div class="j-top"><span class="j-ikon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M12 14v3l2 1"/></svg></span><span class="j-meta">Langkah 2</span></div>
-            <h3>Tentukan tanggal dan jam</h3>
-            <p>Pilih tanggal dalam 7 hari ke depan, lalu ambil jam yang masih hijau. Bisa beberapa jam berurutan.</p>
-            <span class="j-tag">Jadwal real-time</span>
+          <div class="jr-isi">
+            <h3><span class="sr-only">Langkah 1: </span>Pilih lapangan</h3>
+            <p>Klik Booking Sekarang, lalu pilih lapangan yang mau dipakai tim kamu.</p>
+            <div class="jr-tp">
+              <div><h4>Di halaman ini</h4><p>Tombol Booking ada di header, hero, dan di bawah bagian ini.</p></div>
+              <div><h4>Tips</h4><p>Cek tarif tiap lapangan dulu di tabel Jadwal & harga.</p></div>
+            </div>
           </div>
-        </li>
-        <li class="j-step">
-          <div class="j-dot" aria-hidden="true">3</div>
-          <div class="j-card">
-            <div class="j-top"><span class="j-ikon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></span><span class="j-meta">Langkah 3</span></div>
-            <h3>Isi data pemesan</h3>
-            <p>Masukkan nama dan nomor WhatsApp. Konfirmasi dan pengingat akan dikirim ke nomor ini.</p>
-            <span class="j-tag">Cukup 2 isian</span>
+        </div>
+        <div class="jr-row">
+          <div class="jr-hexwrap">
+            <span class="jr-num" aria-hidden="true">2</span>
+            <div class="jr-hex"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M12 14v3l2 1"/></svg><p>7 hari ke depan, jam yang masih hijau</p></div>
           </div>
-        </li>
-        <li class="j-step">
-          <div class="j-dot" aria-hidden="true">4</div>
-          <div class="j-card">
-            <div class="j-top"><span class="j-ikon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg></span><span class="j-meta">Langkah 4</span></div>
-            <h3>Bayar online</h3>
-            <p>Bayar lewat QRIS, transfer bank, atau e-wallet. Booking langsung terkonfirmasi begitu pembayaran masuk.</p>
-            <span class="j-tag">Otomatis terkonfirmasi</span>
+          <div class="jr-isi">
+            <h3><span class="sr-only">Langkah 2: </span>Tentukan tanggal dan jam</h3>
+            <p>Pilih tanggal, lalu ambil satu jam atau beberapa jam berurutan.</p>
+            <div class="jr-tp">
+              <div><h4>Jadwal real-time</h4><p>Jam yang sudah dipesan langsung tertutup, jadi tidak bisa bentrok.</p></div>
+              <div><h4>Tarif otomatis</h4><p>Harga pagi, sore, dan malam dihitung per jam.</p></div>
+            </div>
           </div>
-        </li>
-        <li class="j-step">
-          <div class="j-dot" aria-hidden="true">5</div>
-          <div class="j-card">
-            <div class="j-top"><span class="j-ikon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg></span><span class="j-meta">Langkah 5</span></div>
-            <h3>Datang dan main</h3>
-            <p>Tunjukkan kode booking di meja depan, lalu langsung ke lapangan. Pengingat dikirim 2 jam sebelum main.</p>
-            <span class="j-tag">Selesai</span>
+        </div>
+        <div class="jr-row">
+          <div class="jr-hexwrap">
+            <span class="jr-num" aria-hidden="true">3</span>
+            <div class="jr-hex"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg><p>Nama dan nomor WhatsApp</p></div>
           </div>
-        </li>
-      </ol>
+          <div class="jr-isi">
+            <h3><span class="sr-only">Langkah 3: </span>Isi data pemesan</h3>
+            <p>Cukup dua isian. Tombol Lanjut Booking aktif setelah semuanya lengkap.</p>
+            <div class="jr-tp">
+              <div><h4>WhatsApp</h4><p>Konfirmasi dan pengingat dikirim ke nomor ini.</p></div>
+              <div><h4>Privasi</h4><p>Data hanya dipakai untuk booking kamu.</p></div>
+            </div>
+          </div>
+        </div>
+        <div class="jr-row">
+          <div class="jr-hexwrap">
+            <span class="jr-num" aria-hidden="true">4</span>
+            <div class="jr-hex"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg><p>QRIS, transfer, atau e-wallet</p></div>
+          </div>
+          <div class="jr-isi">
+            <h3><span class="sr-only">Langkah 4: </span>Bayar online</h3>
+            <p>Selesaikan pembayaran, booking langsung terkonfirmasi otomatis.</p>
+            <div class="jr-tp">
+              <div><h4>Bukti booking</h4><p>Kode booking terbit begitu pembayaran diterima.</p></div>
+              <div><h4>Promo</h4><p>Masukkan kode promo sebelum membayar.</p></div>
+            </div>
+          </div>
+        </div>
+        <div class="jr-row">
+          <div class="jr-hexwrap">
+            <span class="jr-num" aria-hidden="true">5</span>
+            <div class="jr-hex"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg><p>Tunjukkan kode booking</p></div>
+          </div>
+          <div class="jr-isi">
+            <h3><span class="sr-only">Langkah 5: </span>Datang dan main</h3>
+            <p>Datang 10 menit lebih awal, tunjukkan kode di meja depan, lalu langsung main.</p>
+            <div class="jr-tp">
+              <div><h4>Pengingat</h4><p>Pesan WhatsApp dikirim 2 jam sebelum jam main.</p></div>
+              <div><h4>Pembatalan</h4><p>Gratis dibatalkan maksimal H-1.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <div class="cta-row cara-cta">
         <a class="btn btn-green" href="#jadwal" data-booking>Booking Sekarang</a>
@@ -1589,37 +1637,15 @@ document.addEventListener("DOMContentLoaded", () => {
 (function () {
   var journey = document.getElementById("journey");
   if (!journey) { return; }
-  var steps = Array.prototype.slice.call(journey.querySelectorAll(".j-step"));
-  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  // kartu muncul saat masuk layar
-  if (!reduce && "IntersectionObserver" in window) {
-    journey.classList.add("siap");
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (en.isIntersecting) { en.target.classList.add("muncul"); io.unobserve(en.target); }
-      });
-    }, { rootMargin: "0px 0px -12% 0px" });
-    steps.forEach(function (st) { io.observe(st); });
-  }
-
-  // garis terisi hijau dan titik menyala mengikuti scroll
-  var ticking = false;
-  function update() {
-    ticking = false;
-    var r = journey.getBoundingClientRect();
-    var batas = window.innerHeight * 0.6;
-    var p = Math.min(1, Math.max(0, (batas - r.top) / r.height));
-    journey.style.setProperty("--fill", (p * 100).toFixed(2) + "%");
-    steps.forEach(function (st) {
-      var dot = st.querySelector(".j-dot").getBoundingClientRect();
-      st.classList.toggle("aktif", dot.top + dot.height / 2 <= batas);
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) { return; }
+  var rows = journey.querySelectorAll(".jr-row");
+  journey.classList.add("siap");
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) { en.target.classList.add("muncul"); io.unobserve(en.target); }
     });
-  }
-  function minta() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
-  window.addEventListener("scroll", minta, { passive: true });
-  window.addEventListener("resize", minta);
-  update();
+  }, { rootMargin: "0px 0px -10% 0px" });
+  Array.prototype.forEach.call(rows, function (r) { io.observe(r); });
 })();
 @endverbatim
 </script>
