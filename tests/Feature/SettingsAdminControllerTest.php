@@ -174,4 +174,113 @@ class SettingsAdminControllerTest extends TestCase
         $response->assertRedirect(route('admin.pengaturan'));
         $this->assertSame('Milik Tenant Lain', $cabangLain->fresh()->nama_cabang);
     }
+
+    public function test_admin_bisa_simpan_profil_halaman_booking(): void
+    {
+        $tenant = $this->tenant();
+        $user = $this->staf($tenant);
+        $cabang = Cabang::factory()->create(['tenant_id' => $tenant->id, 'alamat' => 'Alamat lama', 'kota' => 'Kota lama']);
+
+        $this->actingAs($user)->put(route('admin.pengaturan.update'), [
+            'nama_bisnis' => 'Arena',
+            'whatsapp_admin' => '628111222333',
+            'jam_buka' => '07:00',
+            'jam_tutup' => '23:00',
+            'alamat' => 'Jl. Merdeka 12',
+            'kota' => 'Bandung',
+            'deskripsi' => 'Lapangan futsal indoor.',
+            'email_publik' => 'halo@arena.test',
+            'sosial_media' => ['instagram' => 'https://instagram.com/arena', 'facebook' => '', 'tiktok' => null],
+            'fasilitas' => ['wifi', 'parkir', 'wifi'],
+            'syarat_ketentuan' => "Datang 10 menit lebih awal.\nDilarang merokok.",
+            'kebijakan_pembatalan' => 'Batal lebih dari 24 jam, uang kembali penuh.',
+        ])->assertRedirect(route('admin.pengaturan'))->assertSessionHasNoErrors();
+
+        $tenant->refresh();
+        $this->assertSame('Lapangan futsal indoor.', $tenant->deskripsi);
+        $this->assertSame('halo@arena.test', $tenant->email_publik);
+        $this->assertSame(['instagram' => 'https://instagram.com/arena'], $tenant->sosial_media);
+        $this->assertSame(['wifi', 'parkir'], $tenant->fasilitas);
+        $this->assertSame("Datang 10 menit lebih awal.\nDilarang merokok.", $tenant->syarat_ketentuan);
+        $this->assertSame('Batal lebih dari 24 jam, uang kembali penuh.', $tenant->kebijakan_pembatalan);
+
+        $cabang->refresh();
+        $this->assertSame('Jl. Merdeka 12', $cabang->alamat);
+        $this->assertSame('Bandung', $cabang->kota);
+
+        $this->actingAs($user)->get(route('admin.pengaturan'))->assertInertia(fn (Assert $page) => $page
+            ->where('halaman.deskripsi', 'Lapangan futsal indoor.')
+            ->where('halaman.sosial_media.instagram', 'https://instagram.com/arena')
+            ->where('halaman.sosial_media.youtube', '')
+            ->where('halaman.fasilitas', ['parkir', 'wifi'])
+            ->has('pilihanFasilitas', count(Tenant::DAFTAR_FASILITAS))
+            ->has('pilihanSosialMedia', count(Tenant::SOSIAL_MEDIA))
+        );
+    }
+
+    public function test_mengosongkan_profil_halaman_booking_menghapus_isinya(): void
+    {
+        $tenant = $this->tenant();
+        $user = $this->staf($tenant);
+        $cabang = Cabang::factory()->create(['tenant_id' => $tenant->id, 'alamat' => 'Alamat lama', 'kota' => 'Kota lama']);
+        $tenant->update(['deskripsi' => 'Lama', 'fasilitas' => ['wifi'], 'sosial_media' => ['x' => 'https://x.com/arena']]);
+
+        $this->actingAs($user)->put(route('admin.pengaturan.update'), [
+            'nama_bisnis' => 'Arena',
+            'whatsapp_admin' => '628111222333',
+            'jam_buka' => '07:00',
+            'jam_tutup' => '23:00',
+            'alamat' => '',
+            'kota' => '',
+        ])->assertSessionHasNoErrors();
+
+        $tenant->refresh();
+        $this->assertNull($tenant->deskripsi);
+        $this->assertNull($tenant->fasilitas);
+        $this->assertNull($tenant->sosial_media);
+
+        // Alamat dan kota wajib di tabel cabang, isian kosong tidak menimpanya.
+        $cabang->refresh();
+        $this->assertSame('Alamat lama', $cabang->alamat);
+        $this->assertSame('Kota lama', $cabang->kota);
+    }
+
+    public function test_fasilitas_dan_link_sosial_media_divalidasi(): void
+    {
+        $tenant = $this->tenant();
+        $user = $this->staf($tenant);
+        Cabang::factory()->create(['tenant_id' => $tenant->id]);
+
+        $this->actingAs($user)->put(route('admin.pengaturan.update'), [
+            'nama_bisnis' => 'Arena',
+            'whatsapp_admin' => '628111222333',
+            'jam_buka' => '07:00',
+            'jam_tutup' => '23:00',
+            'fasilitas' => ['kolam_renang'],
+            'sosial_media' => ['instagram' => 'javascript:alert(1)'],
+            'email_publik' => 'bukan-email',
+        ])->assertSessionHasErrors(['fasilitas.0', 'sosial_media.instagram', 'email_publik']);
+
+        $this->assertNull($tenant->fresh()->fasilitas);
+    }
+
+    public function test_profil_tidak_tersimpan_kalau_jam_cabang_tidak_valid(): void
+    {
+        $tenant = $this->tenant();
+        $user = $this->staf($tenant);
+        Cabang::factory()->create(['tenant_id' => $tenant->id]);
+        $tenant->update(['deskripsi' => 'Lama']);
+
+        $this->actingAs($user)->put(route('admin.pengaturan.update'), [
+            'nama_bisnis' => 'Nama Baru',
+            'whatsapp_admin' => '628111222333',
+            'deskripsi' => 'Baru',
+            'jam_buka' => '22:00',
+            'jam_tutup' => '07:00',
+        ])->assertSessionHasErrors('jam_tutup');
+
+        $tenant->refresh();
+        $this->assertNotSame('Nama Baru', $tenant->nama_bisnis);
+        $this->assertSame('Lama', $tenant->deskripsi);
+    }
 }

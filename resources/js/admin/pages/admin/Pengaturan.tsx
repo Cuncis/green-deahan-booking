@@ -5,7 +5,7 @@ import UnggahFoto from '../../components/form/UnggahFoto';
 import AdminLayout from '../../components/layout/AdminLayout';
 import { Button } from '../../components/ui/button';
 import { Card, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
-import { Input } from '../../components/ui/input';
+import { Input, Textarea } from '../../components/ui/input';
 
 interface Cabang {
     id: number;
@@ -24,9 +24,24 @@ interface Props {
         warna_utama: string;
         logoUrl: string | null;
     };
+    halaman: {
+        deskripsi: string;
+        email_publik: string;
+        sosial_media: Record<string, string>;
+        fasilitas: string[];
+        syarat_ketentuan: string;
+        kebijakan_pembatalan: string;
+    };
+    pilihanFasilitas: Pilihan[];
+    pilihanSosialMedia: Pilihan[];
     multiCabang: boolean;
     cabang: Cabang[];
     simpanUrl: string;
+}
+
+interface Pilihan {
+    kunci: string;
+    label: string;
 }
 
 type DataCabang = Record<
@@ -44,7 +59,7 @@ type DataCabang = Record<
  * Business profile, branding and opening hours. Multi-branch tenants edit
  * every branch; others edit the opening hours of their single branch.
  */
-export default function Pengaturan({ profil, multiCabang, cabang, simpanUrl }: Props) {
+export default function Pengaturan({ profil, halaman, pilihanFasilitas, pilihanSosialMedia, multiCabang, cabang, simpanUrl }: Props) {
     const cabangAwal: DataCabang = Object.fromEntries(
         cabang.map((item) => [
             String(item.id),
@@ -66,8 +81,19 @@ export default function Pengaturan({ profil, multiCabang, cabang, simpanUrl }: P
         logo: null as File | null,
         jam_buka: cabang[0]?.jam_buka ?? '',
         jam_tutup: cabang[0]?.jam_tutup ?? '',
+        alamat: cabang[0]?.alamat ?? '',
+        kota: cabang[0]?.kota ?? '',
         cabang: cabangAwal,
+        deskripsi: halaman.deskripsi,
+        email_publik: halaman.email_publik,
+        sosial_media: halaman.sosial_media,
+        fasilitas: halaman.fasilitas,
+        syarat_ketentuan: halaman.syarat_ketentuan,
+        kebijakan_pembatalan: halaman.kebijakan_pembatalan,
     });
+
+    const alihkanFasilitas = (kunci: string) =>
+        form.setData('fasilitas', form.data.fasilitas.includes(kunci) ? form.data.fasilitas.filter((item) => item !== kunci) : [...form.data.fasilitas, kunci]);
     const errors = form.errors as Record<string, string | undefined>;
 
     const ubahCabang = (id: string, kolom: keyof DataCabang[string], nilai: string) =>
@@ -80,9 +106,9 @@ export default function Pengaturan({ profil, multiCabang, cabang, simpanUrl }: P
         event.preventDefault();
         // The logo upload needs multipart, so send POST with Laravel's PUT override.
         form.transform((data) => {
-            const { cabang: dataCabang, jam_buka, jam_tutup, ...profilBaru } = data;
+            const { cabang: dataCabang, jam_buka, jam_tutup, alamat, kota, ...profilBaru } = data;
 
-            return multiCabang ? { ...profilBaru, cabang: dataCabang, _method: 'put' } : { ...profilBaru, jam_buka, jam_tutup, _method: 'put' };
+            return multiCabang ? { ...profilBaru, cabang: dataCabang, _method: 'put' } : { ...profilBaru, jam_buka, jam_tutup, alamat, kota, _method: 'put' };
         });
         form.post(simpanUrl, { forceFormData: true, preserveScroll: true });
     };
@@ -147,6 +173,65 @@ export default function Pengaturan({ profil, multiCabang, cabang, simpanUrl }: P
                     </div>
                 </Card>
 
+
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Halaman Booking</CardTitle>
+                        <CardDescription>Isi yang tampil di halaman booking customer. Bagian yang dikosongkan tidak ditampilkan.</CardDescription>
+                    </CardHeader>
+                    <div className="grid gap-4 px-5 pb-5 md:grid-cols-2">
+                        <Field id="deskripsi" label="Deskripsi singkat" error={errors.deskripsi} className="md:col-span-2" hint="Tampil di bagian atas halaman dan di footer. Maksimal 500 karakter.">
+                            <Textarea
+                                id="deskripsi"
+                                rows={3}
+                                maxLength={500}
+                                value={form.data.deskripsi}
+                                onChange={(event) => form.setData('deskripsi', event.target.value)}
+                                placeholder="Contoh: Lapangan futsal dan badminton indoor di tengah kota, buka setiap hari."
+                            />
+                        </Field>
+                        <Field id="email-publik" label="Email untuk customer" error={errors.email_publik} hint="Tampil di bagian kontak. Boleh dikosongkan.">
+                            <Input
+                                id="email-publik"
+                                type="email"
+                                inputMode="email"
+                                value={form.data.email_publik}
+                                onChange={(event) => form.setData('email_publik', event.target.value)}
+                            />
+                        </Field>
+                        {pilihanSosialMedia.map((item) => (
+                            <Field key={item.kunci} id={`sosmed-${item.kunci}`} label={item.label} error={errors[`sosial_media.${item.kunci}`]}>
+                                <Input
+                                    id={`sosmed-${item.kunci}`}
+                                    type="url"
+                                    inputMode="url"
+                                    value={form.data.sosial_media[item.kunci] ?? ''}
+                                    onChange={(event) => form.setData('sosial_media', { ...form.data.sosial_media, [item.kunci]: event.target.value })}
+                                    placeholder="https://"
+                                />
+                            </Field>
+                        ))}
+                        <fieldset className="md:col-span-2">
+                            <legend className="mb-2 text-sm font-medium">Fasilitas</legend>
+                            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                                {pilihanFasilitas.map((item) => (
+                                    <label key={item.kunci} className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg border border-input px-3 text-sm has-[:checked]:border-primary has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring">
+                                        <input type="checkbox" className="size-4 accent-primary" checked={form.data.fasilitas.includes(item.kunci)} onChange={() => alihkanFasilitas(item.kunci)} />
+                                        {item.label}
+                                    </label>
+                                ))}
+                            </div>
+                            {errors.fasilitas && <p className="mt-1.5 text-sm text-destructive">{errors.fasilitas}</p>}
+                        </fieldset>
+                        <Field id="syarat" label="Syarat dan ketentuan" error={errors.syarat_ketentuan} className="md:col-span-2" hint="Ditulis per baris. Tampil di menu Bantuan dan di popup booking.">
+                            <Textarea id="syarat" rows={6} maxLength={5000} value={form.data.syarat_ketentuan} onChange={(event) => form.setData('syarat_ketentuan', event.target.value)} />
+                        </Field>
+                        <Field id="pembatalan" label="Kebijakan pembatalan" error={errors.kebijakan_pembatalan} className="md:col-span-2" hint="Contoh: batal lebih dari 24 jam sebelum main, uang kembali 100%.">
+                            <Textarea id="pembatalan" rows={6} maxLength={5000} value={form.data.kebijakan_pembatalan} onChange={(event) => form.setData('kebijakan_pembatalan', event.target.value)} />
+                        </Field>
+                    </div>
+                </Card>
+
                 {multiCabang ? (
                     cabang.map((item) => {
                         const id = String(item.id);
@@ -194,10 +279,17 @@ export default function Pengaturan({ profil, multiCabang, cabang, simpanUrl }: P
                 ) : (
                     <Card>
                         <CardHeader>
-                            <CardTitle>Jam Operasional</CardTitle>
-                            <CardDescription>Dipakai untuk membuat slot jadwal.</CardDescription>
+                            <CardTitle>Lokasi dan Jam Operasional</CardTitle>
+                            <CardDescription>Alamat tampil di halaman booking beserta peta. Jam buka dipakai untuk membuat slot jadwal.</CardDescription>
                         </CardHeader>
                         <div className="grid grid-cols-2 gap-4 px-5 pb-5">
+                            <Field id="alamat" label="Alamat" error={errors.alamat} className="col-span-2">
+                                <Input id="alamat" value={form.data.alamat} onChange={(event) => form.setData('alamat', event.target.value)} autoComplete="street-address" />
+                            </Field>
+                            <Field id="kota" label="Kota" error={errors.kota} className="col-span-2 sm:col-span-1">
+                                <Input id="kota" value={form.data.kota} onChange={(event) => form.setData('kota', event.target.value)} />
+                            </Field>
+                            <div className="hidden sm:block" />
                             <Field id="jam-buka" label="Jam buka" error={errors.jam_buka} wajib>
                                 <Input id="jam-buka" type="time" value={form.data.jam_buka} onChange={(event) => form.setData('jam_buka', event.target.value)} required />
                             </Field>

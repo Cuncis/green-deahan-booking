@@ -3,6 +3,39 @@ export interface Bisnis {
     logoUrl: string | null;
     warnaUtama: string;
     whatsapp: string | null;
+    deskripsi: string | null;
+    email: string | null;
+    sosialMedia: Partial<Record<KunciSosialMedia, string>>;
+}
+
+export type KunciSosialMedia = 'instagram' | 'facebook' | 'tiktok' | 'x' | 'youtube';
+
+export interface Fasilitas {
+    kunci: string;
+    label: string;
+}
+
+export interface Lokasi {
+    id: number;
+    nama: string;
+    alamat: string | null;
+    kota: string | null;
+    lat: number | null;
+    lng: number | null;
+    jamBuka: string;
+    jamTutup: string;
+}
+
+export interface UlasanPublik {
+    id: number;
+    rating: number;
+    komentar: string;
+    nama: string;
+}
+
+export interface Dokumen {
+    syarat: string | null;
+    pembatalan: string | null;
 }
 
 export interface Fitur {

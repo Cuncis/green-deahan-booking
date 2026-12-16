@@ -8,6 +8,7 @@ use App\Models\Tenant;
 use App\Services\FotoUploadService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -28,6 +29,24 @@ class SettingsAdminController extends Controller
                 'warna_utama' => $tenant->warna_utama ?: '#3A6B4A',
                 'logoUrl' => $tenant->logo_url,
             ],
+            'halaman' => [
+                'deskripsi' => $tenant->deskripsi ?? '',
+                'email_publik' => $tenant->email_publik ?? '',
+                'sosial_media' => collect(Tenant::SOSIAL_MEDIA)
+                    ->map(fn (string $label, string $kunci) => $tenant->sosial_media[$kunci] ?? '')
+                    ->all(),
+                'fasilitas' => array_values(array_intersect(array_keys(Tenant::DAFTAR_FASILITAS), $tenant->fasilitas ?? [])),
+                'syarat_ketentuan' => $tenant->syarat_ketentuan ?? '',
+                'kebijakan_pembatalan' => $tenant->kebijakan_pembatalan ?? '',
+            ],
+            'pilihanFasilitas' => collect(Tenant::DAFTAR_FASILITAS)
+                ->map(fn (string $label, string $kunci) => ['kunci' => $kunci, 'label' => $label])
+                ->values()
+                ->all(),
+            'pilihanSosialMedia' => collect(Tenant::SOSIAL_MEDIA)
+                ->map(fn (string $label, string $kunci) => ['kunci' => $kunci, 'label' => $label])
+                ->values()
+                ->all(),
             'multiCabang' => $tenant->punyaFitur('multi_cabang'),
             'cabang' => Cabang::where('tenant_id', $tenant->id)->orderBy('nama_cabang')->get()
                 ->map(fn (Cabang $cabang) => [
@@ -52,13 +71,36 @@ class SettingsAdminController extends Controller
             'email_admin' => ['nullable', 'email', 'max:255'],
             'warna_utama' => ['nullable', 'string', 'max:9', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'logo' => ['nullable', 'image', 'max:2048'],
+            'deskripsi' => ['nullable', 'string', 'max:500'],
+            'email_publik' => ['nullable', 'email', 'max:255'],
+            'sosial_media' => ['nullable', 'array'],
+            'sosial_media.*' => ['nullable', 'url:https,http', 'max:255'],
+            'fasilitas' => ['nullable', 'array'],
+            'fasilitas.*' => ['string', Rule::in(array_keys(Tenant::DAFTAR_FASILITAS))],
+            'syarat_ketentuan' => ['nullable', 'string', 'max:5000'],
+            'kebijakan_pembatalan' => ['nullable', 'string', 'max:5000'],
         ]);
+
+        // Data cabang divalidasi sebelum apa pun disimpan, supaya tidak ada simpan setengah jalan.
+        $multiCabang = $tenant->punyaFitur('multi_cabang');
+        $dataCabang = $multiCabang ? $this->validasiSemuaCabang($request) : $this->validasiCabangDefault($request);
+
+        $sosialMedia = collect(Tenant::SOSIAL_MEDIA)
+            ->map(fn (string $label, string $kunci) => trim((string) ($data['sosial_media'][$kunci] ?? '')))
+            ->filter()
+            ->all();
 
         $tenant->update([
             'nama_bisnis' => $data['nama_bisnis'],
             'whatsapp_admin' => $data['whatsapp_admin'],
             'email_admin' => $data['email_admin'] ?? null,
             'warna_utama' => $data['warna_utama'] ?? $tenant->warna_utama,
+            'deskripsi' => $data['deskripsi'] ?? null,
+            'email_publik' => $data['email_publik'] ?? null,
+            'sosial_media' => $sosialMedia ?: null,
+            'fasilitas' => array_values(array_unique($data['fasilitas'] ?? [])) ?: null,
+            'syarat_ketentuan' => $data['syarat_ketentuan'] ?? null,
+            'kebijakan_pembatalan' => $data['kebijakan_pembatalan'] ?? null,
         ]);
 
         if ($request->hasFile('logo')) {
@@ -66,29 +108,38 @@ class SettingsAdminController extends Controller
             $tenant->update(['logo_url' => $this->fotoUploadService->simpan($request->file('logo'), 'logo')]);
         }
 
-        if ($tenant->punyaFitur('multi_cabang')) {
-            $this->updateSemuaCabang($request, $tenant);
+        if ($multiCabang) {
+            foreach ($dataCabang['cabang'] as $cabangId => $fields) {
+                Cabang::where('tenant_id', $tenant->id)->where('id', $cabangId)->update($fields);
+            }
         } else {
-            $this->updateCabangDefault($request, $tenant);
+            // alamat dan kota wajib di tabel cabang, jadi isian kosong tidak menimpa nilai lama.
+            Cabang::where('tenant_id', $tenant->id)->first()?->update(array_filter($dataCabang, fn ($nilai) => $nilai !== null && $nilai !== ''));
         }
 
         return redirect()->route('admin.pengaturan')
             ->with('success', 'Pengaturan berhasil disimpan.');
     }
 
-    private function updateCabangDefault(Request $request, Tenant $tenant): void
+    /**
+     * @return array{alamat?: string|null, kota?: string|null, jam_buka: string, jam_tutup: string}
+     */
+    private function validasiCabangDefault(Request $request): array
     {
-        $data = $request->validate([
+        return $request->validate([
+            'alamat' => ['nullable', 'string', 'max:255'],
+            'kota' => ['nullable', 'string', 'max:100'],
             'jam_buka' => ['required', 'date_format:H:i'],
             'jam_tutup' => ['required', 'date_format:H:i', 'after:jam_buka'],
         ]);
-
-        Cabang::where('tenant_id', $tenant->id)->first()?->update($data);
     }
 
-    private function updateSemuaCabang(Request $request, Tenant $tenant): void
+    /**
+     * @return array{cabang: array<int|string, array<string, string>>}
+     */
+    private function validasiSemuaCabang(Request $request): array
     {
-        $data = $request->validate([
+        return $request->validate([
             'cabang' => ['required', 'array'],
             'cabang.*.nama_cabang' => ['required', 'string', 'max:150'],
             'cabang.*.alamat' => ['required', 'string', 'max:255'],
@@ -96,9 +147,5 @@ class SettingsAdminController extends Controller
             'cabang.*.jam_buka' => ['required', 'date_format:H:i'],
             'cabang.*.jam_tutup' => ['required', 'date_format:H:i', 'after:cabang.*.jam_buka'],
         ]);
-
-        foreach ($data['cabang'] as $cabangId => $fields) {
-            Cabang::where('tenant_id', $tenant->id)->where('id', $cabangId)->update($fields);
-        }
     }
 }

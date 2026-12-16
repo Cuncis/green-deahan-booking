@@ -26,6 +26,12 @@ use Illuminate\Support\Str;
     'warna_aksen',
     'whatsapp_admin',
     'email_admin',
+    'deskripsi',
+    'email_publik',
+    'sosial_media',
+    'fasilitas',
+    'syarat_ketentuan',
+    'kebijakan_pembatalan',
 ])]
 class Tenant extends Model
 {
@@ -48,6 +54,41 @@ class Tenant extends Model
     public const HARGA_ADDON_CUSTOM_DOMAIN = 250_000;
 
     /**
+     * Fasilitas yang bisa dicentang tenant di Pengaturan dan ditampilkan di
+     * halaman booking publik. Kunci disimpan di kolom `fasilitas` (JSON),
+     * ikonnya ada di resources/js/booking/components/halaman/Ikon.tsx.
+     *
+     * @var array<string, string>
+     */
+    public const DAFTAR_FASILITAS = [
+        'parkir' => 'Parkir luas',
+        'ruang_ganti' => 'Ruang ganti',
+        'toilet' => 'Toilet',
+        'kamar_mandi' => 'Kamar mandi',
+        'kantin' => 'Kantin',
+        'musala' => 'Musala',
+        'wifi' => 'Wi-Fi',
+        'sewa_bola' => 'Sewa bola',
+        'sewa_raket' => 'Sewa raket',
+        'tribun' => 'Tribun',
+        'loker' => 'Loker',
+        'cctv' => 'CCTV 24 jam',
+    ];
+
+    /**
+     * Akun media sosial yang bisa diisi tenant (kolom `sosial_media`, JSON).
+     *
+     * @var array<string, string>
+     */
+    public const SOSIAL_MEDIA = [
+        'instagram' => 'Instagram',
+        'facebook' => 'Facebook',
+        'tiktok' => 'TikTok',
+        'x' => 'X (Twitter)',
+        'youtube' => 'YouTube',
+    ];
+
+    /**
      * Diskon perpanjangan tahunan dibanding harga tahun pertama, biaya
      * hosting/domain/maintenance yang lebih ringan untuk tahun berikutnya
      * (lihat teks di halaman /sistem-booking). Custom domain TIDAK ditagih ulang
@@ -67,6 +108,8 @@ class Tenant extends Model
             'tanggal_mulai' => 'date',
             'tanggal_berakhir' => 'date',
             'dibayar_at' => 'datetime',
+            'sosial_media' => 'array',
+            'fasilitas' => 'array',
         ];
     }
 

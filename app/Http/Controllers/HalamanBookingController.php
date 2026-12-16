@@ -4,9 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\Cabang;
 use App\Models\Lapangan;
+use App\Models\Tenant;
+use App\Models\Ulasan;
 use App\Services\HargaBookingService;
 use App\Services\SlotBookingService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -42,6 +46,23 @@ class HalamanBookingController extends Controller
                 'logoUrl' => $tenant->logo_url,
                 'warnaUtama' => $tenant->warna_utama ?: '#3A6B4A',
                 'whatsapp' => $tenant->whatsapp_admin ? preg_replace('/\D/', '', $tenant->whatsapp_admin) : null,
+                'deskripsi' => $tenant->deskripsi,
+                'email' => $tenant->email_publik,
+                'sosialMedia' => collect(Tenant::SOSIAL_MEDIA)
+                    ->map(fn (string $label, string $kunci) => $tenant->sosial_media[$kunci] ?? null)
+                    ->filter()
+                    ->all(),
+            ],
+            'fasilitas' => collect(Tenant::DAFTAR_FASILITAS)
+                ->only($tenant->fasilitas ?? [])
+                ->map(fn (string $label, string $kunci) => ['kunci' => $kunci, 'label' => $label])
+                ->values()
+                ->all(),
+            'lokasi' => $this->lokasi($tenant, $lapangan, $multiCabang),
+            'ulasan' => $tenant->punyaFitur('rating_ulasan') ? $this->ulasan($tenant) : null,
+            'dokumen' => [
+                'syarat' => $tenant->syarat_ketentuan,
+                'pembatalan' => $tenant->kebijakan_pembatalan,
             ],
             'fitur' => [
                 'multiCabang' => $multiCabang,
@@ -86,5 +107,75 @@ class HalamanBookingController extends Controller
                 'description' => "Booking lapangan di {$tenant->nama_bisnis} secara online. Pilih jam, bayar, selesai.",
             ],
         ]);
+    }
+
+    /**
+     * Alamat dan jam buka untuk bagian Lokasi & kontak. Tenant multi cabang
+     * menampilkan semua cabang aktif yang punya lapangan, selain itu cukup
+     * cabang utamanya.
+     *
+     * @param  Collection<int, Lapangan>  $lapangan
+     * @return list<array{id: int, nama: string, alamat: string|null, kota: string|null, lat: float|null, lng: float|null, jamBuka: string, jamTutup: string}>
+     */
+    private function lokasi(Tenant $tenant, Collection $lapangan, bool $multiCabang): array
+    {
+        $cabang = Cabang::where('tenant_id', $tenant->id)
+            ->where('status_aktif', true)
+            ->orderBy('nama_cabang')
+            ->get()
+            ->filter(fn (Cabang $item) => $lapangan->contains('cabang_id', $item->id));
+
+        if (! $multiCabang) {
+            $cabang = $cabang->take(1);
+        }
+
+        return $cabang->map(fn (Cabang $item) => [
+            'id' => $item->id,
+            'nama' => $item->nama_cabang,
+            'alamat' => $item->alamat ?: null,
+            'kota' => $item->kota ?: null,
+            'lat' => $item->lat !== null ? (float) $item->lat : null,
+            'lng' => $item->lng !== null ? (float) $item->lng : null,
+            'jamBuka' => substr((string) $item->jam_buka, 0, 5),
+            'jamTutup' => substr((string) $item->jam_tutup, 0, 5),
+        ])->values()->all();
+    }
+
+    /**
+     * Ulasan bagus terbaru yang ada komentarnya. Nama customer disingkat
+     * (Budi S.) supaya nama lengkap dan nomor HP tidak tampil di publik.
+     *
+     * @return list<array{id: int, rating: int, komentar: string, nama: string}>
+     */
+    private function ulasan(Tenant $tenant): array
+    {
+        return Ulasan::with('customer:id,nama')
+            ->where('tenant_id', $tenant->id)
+            ->where('rating', '>=', 4)
+            ->whereNotNull('komentar')
+            ->whereRaw("TRIM(komentar) <> ''")
+            ->latest()
+            ->limit(8)
+            ->get()
+            ->map(fn (Ulasan $item) => [
+                'id' => $item->id,
+                'rating' => $item->rating,
+                'komentar' => Str::limit(trim($item->komentar), 220),
+                'nama' => $this->namaSingkat($item->customer?->nama),
+            ])
+            ->all();
+    }
+
+    private function namaSingkat(?string $nama): string
+    {
+        $bagian = preg_split('/\s+/', trim((string) $nama), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+        if ($bagian === []) {
+            return 'Pemain';
+        }
+
+        $depan = Str::title($bagian[0]);
+
+        return isset($bagian[1]) ? $depan.' '.Str::upper(mb_substr($bagian[1], 0, 1)).'.' : $depan;
     }
 }
