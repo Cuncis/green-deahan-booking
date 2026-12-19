@@ -126,7 +126,7 @@ export default function Index({ artikel, cari }: Props) {
 
             <Card className="overflow-hidden">
                 <CardHeader className="border-b border-border py-4">
-                    <CardTitle className="text-xs uppercase tracking-wide text-green">{artikel.length} Artikel</CardTitle>
+                    <CardTitle>{artikel.length} Artikel</CardTitle>
                 </CardHeader>
 
                 {artikel.length === 0 ? (
@@ -149,7 +149,7 @@ export default function Index({ artikel, cari }: Props) {
                                                 <div className="flex items-center gap-3.5">
                                                     <Foto src={item.fotoUrl} />
                                                     <div className="min-w-0">
-                                                        <Link href={item.editUrl} className="line-clamp-2 font-bold leading-snug hover:text-green hover:underline" title={item.judul}>
+                                                        <Link href={item.editUrl} className="line-clamp-2 font-bold leading-snug hover:text-primary hover:underline" title={item.judul}>
                                                             {item.judul}
                                                         </Link>
                                                         <div className="mt-1 text-xs text-muted-foreground">

@@ -172,7 +172,7 @@ export default function BannerPromoPage({ banner }: { banner: Banner[] }) {
             ) : (
                 <Card className="overflow-hidden">
                     <CardHeader className="border-b border-border py-4">
-                        <CardTitle className="text-xs uppercase tracking-wide text-green">{banner.length} Banner</CardTitle>
+                        <CardTitle>{banner.length} Banner</CardTitle>
                     </CardHeader>
                     <div className="hidden xl:block">
                         <Table>

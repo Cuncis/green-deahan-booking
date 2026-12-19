@@ -60,7 +60,7 @@ function Pemakaian({ item }: { item: Promo }) {
             {item.quota !== null ? ` dari ${item.quota}` : ''} kali
             {persen !== null && (
                 <div className="mt-1 h-1.5 w-full max-w-32 overflow-hidden rounded-full bg-muted" role="presentation">
-                    <div className={cn('h-full rounded-full', persen >= 100 ? 'bg-muted-foreground' : 'bg-green')} style={{ width: `${persen}%` }} />
+                    <div className={cn('h-full rounded-full', persen >= 100 ? 'bg-muted-foreground' : 'bg-primary')} style={{ width: `${persen}%` }} />
                 </div>
             )}
         </div>
@@ -128,7 +128,7 @@ export default function PromoPage({ promo }: { promo: Promo[] }) {
             ) : (
                 <Card className="overflow-hidden">
                     <CardHeader className="border-b border-border py-4">
-                        <CardTitle className="text-xs uppercase tracking-wide text-green">{promo.length} Kode Promo</CardTitle>
+                        <CardTitle>{promo.length} Kode Promo</CardTitle>
                     </CardHeader>
                     <div className="hidden xl:block">
                         <Table>

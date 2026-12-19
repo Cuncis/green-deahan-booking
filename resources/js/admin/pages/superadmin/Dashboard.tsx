@@ -1,10 +1,11 @@
 import { Head, Link } from '@inertiajs/react';
-import { ArrowRight, Building2, CalendarCheck, PackageCheck, PowerOff, type LucideIcon } from 'lucide-react';
+import { ArrowRight, Building2, CalendarCheck, PackageCheck, PowerOff } from 'lucide-react';
 import AdminLayout from '../../components/layout/AdminLayout';
 import StatistikPengunjung, { type Statistik } from '../../components/StatistikPengunjung';
 import PemakaianOngkir, { type DataOngkir } from '../../components/toko/PemakaianOngkir';
 import RingkasanToko, { type DataRingkasanToko } from '../../components/toko/RingkasanToko';
 import { Badge, varianPaket } from '../../components/ui/badge';
+import KartuStatistik from '../../components/superadmin/KartuStatistik';
 import { Card } from '../../components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/ui/table';
 import { angka } from '../../lib/format';
@@ -30,80 +31,6 @@ interface Props {
     toko: DataRingkasanToko;
     ongkir: DataOngkir & { url: string };
     pesananTokoUrl: string;
-}
-
-interface Progres {
-    label: string;
-    nilai: number;
-    dari: number;
-    warna: string;
-}
-
-/** Duralux statistic card: icon, big number, title, and an optional progress line. */
-function KartuStatistik({
-    ikon: Ikon,
-    judul,
-    nilai,
-    href,
-    keterangan,
-    progres,
-}: {
-    ikon: LucideIcon;
-    judul: string;
-    nilai: number;
-    href?: string;
-    keterangan?: string;
-    progres?: Progres;
-}) {
-    const persen = progres && progres.dari > 0 ? Math.round((progres.nilai / progres.dari) * 100) : 0;
-
-    return (
-        <Card className="flex h-full flex-col p-[25px]">
-            <div className="flex items-start justify-between gap-3">
-                <div className="flex min-w-0 items-center gap-4">
-                    <span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-cream-dark text-ink" aria-hidden="true">
-                        <Ikon className="size-[18px]" strokeWidth={1.8} />
-                    </span>
-                    <div className="min-w-0">
-                        <div className="text-2xl font-bold leading-tight text-ink tabular-nums">{angka(nilai)}</div>
-                        <h2 className="truncate text-[13px] font-semibold text-ink-mid">{judul}</h2>
-                    </div>
-                </div>
-                {href && (
-                    <Link href={href} className="-m-2 rounded-md p-2 text-ink-soft hover:bg-accent hover:text-ink" aria-label={`Buka ${judul}`}>
-                        <ArrowRight className="size-4" />
-                    </Link>
-                )}
-            </div>
-            <div className="mt-auto pt-6">
-                {progres ? (
-                    <>
-                        <div className="flex items-center justify-between gap-2 text-xs">
-                            <span className="truncate font-medium text-ink-soft">{progres.label}</span>
-                            <span className="shrink-0 text-ink">
-                                {angka(progres.nilai)} dari {angka(progres.dari)} <span className="text-[11px] text-ink-soft">({persen}%)</span>
-                            </span>
-                        </div>
-                        <div
-                            className="mt-2 h-[3px] overflow-hidden rounded-full bg-cream-dark"
-                            role="progressbar"
-                            aria-valuenow={persen}
-                            aria-valuemin={0}
-                            aria-valuemax={100}
-                            aria-label={progres.label}
-                        >
-                            <div className={`h-full rounded-full ${progres.warna}`} style={{ width: `${persen}%` }} />
-                        </div>
-                    </>
-                ) : (
-                    <>
-                        <div className="text-xs font-medium text-ink-soft">{keterangan}</div>
-                        <div className="mt-2 h-[3px] rounded-full bg-cream-dark" aria-hidden="true" />
-                    </>
-                )}
-            </div>
-        </Card>
-    );
 }
 
 /** Card header in the Duralux style: bold title, optional link on the right. */

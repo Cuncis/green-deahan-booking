@@ -1,8 +1,9 @@
 import { Head, router } from '@inertiajs/react';
-import { Info, Search } from 'lucide-react';
+import { Info, KeyRound, LogIn, Search, ShieldAlert, Siren } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import AdminLayout from '../../components/layout/AdminLayout';
 import Pagination, { type Paginated } from '../../components/Pagination';
+import KartuStatistik from '../../components/superadmin/KartuStatistik';
 import { Badge, type BadgeProps } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card } from '../../components/ui/card';
@@ -46,15 +47,6 @@ interface Props {
 
 const varianRisiko = (risiko: Entri['risiko']): BadgeProps['variant'] => (risiko === 'high' ? 'cancelled' : risiko === 'medium' ? 'pending' : 'confirmed');
 
-function AngkaRingkas({ label, nilai, sorot = false }: { label: string; nilai: number; sorot?: boolean }) {
-    return (
-        <Card className="p-4 md:p-5">
-            <div className="text-xs font-semibold text-muted-foreground">{label}</div>
-            <div className={`mt-1.5 font-display text-2xl font-semibold ${sorot && nilai > 0 ? 'text-danger' : ''}`}>{nilai.toLocaleString('id-ID')}</div>
-        </Card>
-    );
-}
-
 function Status({ entri }: { entri: Entri }) {
     if (entri.diblokir) {
         return <Badge variant="cancelled">Diblokir</Badge>;
@@ -87,11 +79,11 @@ export default function KeamananLogin({ daftar, filter, pilihanJenis, pilihanPer
         <AdminLayout judul="Keamanan Login" deskripsi="Riwayat login semua pengguna platform dengan skor risiko. Hanya dicatat, tidak ada login yang diblokir.">
             <Head title="Keamanan Login" />
 
-            <div className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-3.5">
-                <AngkaRingkas label="Login berhasil (24 jam)" nilai={ringkasan.berhasil24Jam} />
-                <AngkaRingkas label="Login gagal (24 jam)" nilai={ringkasan.gagal24Jam} />
-                <AngkaRingkas label="Mencurigakan (7 hari)" nilai={ringkasan.mencurigakan7Hari} sorot />
-                <AngkaRingkas label="Risiko tinggi (7 hari)" nilai={ringkasan.risikoTinggi7Hari} sorot />
+            <div className="mb-6 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+                <KartuStatistik ikon={LogIn} judul="Login berhasil" nilai={ringkasan.berhasil24Jam} keterangan="24 jam terakhir" />
+                <KartuStatistik ikon={KeyRound} judul="Login gagal" nilai={ringkasan.gagal24Jam} keterangan="24 jam terakhir" />
+                <KartuStatistik ikon={ShieldAlert} judul="Mencurigakan" nilai={ringkasan.mencurigakan7Hari} keterangan="7 hari terakhir" sorot />
+                <KartuStatistik ikon={Siren} judul="Risiko tinggi" nilai={ringkasan.risikoTinggi7Hari} keterangan="7 hari terakhir" sorot />
             </div>
 
             {!lokasiAktif && (
@@ -148,7 +140,7 @@ export default function KeamananLogin({ daftar, filter, pilihanJenis, pilihanPer
             </Card>
 
             <Card className="overflow-hidden">
-                <div className="border-b border-border px-4 py-3 text-xs font-bold uppercase tracking-wide text-green md:px-5">{daftar.total} Percobaan login</div>
+                <div className="flex min-h-[70px] items-center border-b border-border px-4 py-4 text-base font-bold text-ink md:px-[25px]">{daftar.total} Percobaan login</div>
                 {daftar.data.length === 0 ? (
                     <p className="px-5 py-8 text-center text-sm text-muted-foreground">Belum ada percobaan login yang cocok.</p>
                 ) : (

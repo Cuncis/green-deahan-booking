@@ -123,7 +123,7 @@ export default function Index({ produk }: { produk: ProdukBaris[] }) {
             <Head title="Produk Toko" />
             <Card className="overflow-hidden">
                 <CardHeader className="border-b border-border py-4">
-                    <CardTitle className="text-xs uppercase tracking-wide text-green">{produk.length} Produk</CardTitle>
+                    <CardTitle>{produk.length} Produk</CardTitle>
                 </CardHeader>
                 {produk.length === 0 ? (
                     <p className="px-5 py-6 text-center text-sm text-muted-foreground">Belum ada produk.</p>
@@ -150,7 +150,7 @@ export default function Index({ produk }: { produk: ProdukBaris[] }) {
                                                             href={item.publikUrl}
                                                             target="_blank"
                                                             rel="noreferrer"
-                                                            className="line-clamp-2 font-bold leading-snug hover:text-green hover:underline"
+                                                            className="line-clamp-2 font-bold leading-snug hover:text-primary hover:underline"
                                                             title={item.name}
                                                         >
                                                             {item.name}

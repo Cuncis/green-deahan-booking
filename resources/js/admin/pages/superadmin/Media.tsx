@@ -86,13 +86,13 @@ function UnggahMedia() {
                 onDrop={jatuhkan}
                 className={cn(
                     'flex flex-col items-center gap-2 rounded-xl border-2 border-dashed px-4 py-6 text-center transition-colors',
-                    menyeret ? 'border-primary bg-green-pale' : 'border-border',
+                    menyeret ? 'border-primary bg-primary-pale' : 'border-border',
                 )}
             >
                 <Upload className="size-6 text-muted-foreground" aria-hidden="true" />
                 <p className="text-sm">
                     <span className="hidden sm:inline">Seret gambar ke sini, atau </span>
-                    <button type="button" onClick={() => masukan.current?.click()} className="font-semibold text-green underline underline-offset-2">
+                    <button type="button" onClick={() => masukan.current?.click()} className="font-semibold text-primary underline underline-offset-2">
                         pilih dari perangkat
                     </button>
                 </p>

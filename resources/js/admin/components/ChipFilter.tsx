@@ -8,8 +8,8 @@ export interface PilihanChip {
 
 /**
  * Filter chips with an optional count pill, styled like the public Galeri
- * tabs: light green outline, pale green on hover (count pill turns solid),
- * solid green when active. Scrolls sideways on phones, wraps from `sm` up.
+ * tabs: outline in the accent color, pale on hover (count pill turns solid),
+ * solid when active. Green on tenant admin, blue on superadmin. Scrolls sideways on phones, wraps from `sm` up.
  */
 export default function ChipFilter({ pilihan, aktif, onPilih, label }: { pilihan: PilihanChip[]; aktif: string; onPilih: (nilai: string) => void; label: string }) {
     return (
@@ -27,8 +27,10 @@ export default function ChipFilter({ pilihan, aktif, onPilih, label }: { pilihan
                         onClick={() => onPilih(item.nilai)}
                         aria-pressed={dipilih}
                         className={cn(
-                            'group inline-flex min-h-10 shrink-0 snap-start items-center gap-1.5 whitespace-nowrap rounded-full border px-4 text-sm font-bold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2',
-                            dipilih ? 'border-green bg-green text-white' : 'border-green-pale bg-card text-green hover:border-green hover:bg-green-pale/50',
+                            'group inline-flex min-h-10 shrink-0 snap-start items-center gap-1.5 whitespace-nowrap rounded-full border px-4 text-sm font-bold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
+                            dipilih
+                                ? 'border-primary bg-primary text-primary-foreground'
+                                : 'border-primary-pale bg-card text-primary hover:border-primary hover:bg-primary-pale/50',
                         )}
                     >
                         {item.label}
@@ -36,7 +38,7 @@ export default function ChipFilter({ pilihan, aktif, onPilih, label }: { pilihan
                             <span
                                 className={cn(
                                     'min-w-[1.625rem] rounded-full px-2 text-center text-xs font-bold leading-[1.6] tabular-nums transition-colors duration-200',
-                                    dipilih ? 'bg-white text-green' : 'bg-green-pale text-green group-hover:bg-green group-hover:text-white',
+                                    dipilih ? 'bg-card text-primary' : 'bg-primary-pale text-primary group-hover:bg-primary group-hover:text-primary-foreground',
                                 )}
                             >
                                 {item.jumlah}

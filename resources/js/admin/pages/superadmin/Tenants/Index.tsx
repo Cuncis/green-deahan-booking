@@ -166,7 +166,7 @@ export default function Index({ daftarTenant, filter }: Props) {
 
             <Card className="overflow-hidden">
                 <CardHeader className="border-b border-border py-4">
-                    <CardTitle className="text-xs uppercase tracking-wide text-green">{angka(daftarTenant.length)} Tenant</CardTitle>
+                    <CardTitle>{angka(daftarTenant.length)} Tenant</CardTitle>
                 </CardHeader>
 
                 {daftarTenant.length === 0 ? (
@@ -191,7 +191,7 @@ export default function Index({ daftarTenant, filter }: Props) {
                                     {daftarTenant.map((item) => (
                                         <TableRow key={item.id}>
                                             <TableCell>
-                                                <Link href={item.url} className="font-bold hover:text-green hover:underline">
+                                                <Link href={item.url} className="font-bold hover:text-primary hover:underline">
                                                     {item.namaBisnis}
                                                 </Link>
                                                 <div className="text-xs text-muted-foreground">{item.domain}</div>

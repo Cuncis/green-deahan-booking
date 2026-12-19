@@ -106,7 +106,7 @@ export default function LogError({ daftar, filter, pilihanLevel, pilihanPerHalam
             </Card>
 
             <Card className="overflow-hidden">
-                <div className="border-b border-border px-4 py-3 text-xs font-bold uppercase tracking-wide text-green md:px-5">{daftar.total} Entri</div>
+                <div className="flex min-h-[70px] items-center border-b border-border px-4 py-4 text-base font-bold text-ink md:px-[25px]">{daftar.total} Entri</div>
                 {daftar.data.length === 0 ? (
                     <p className="px-5 py-8 text-center text-sm text-muted-foreground">Tidak ada entri log yang cocok.</p>
                 ) : (

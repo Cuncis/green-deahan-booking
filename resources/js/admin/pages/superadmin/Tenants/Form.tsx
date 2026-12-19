@@ -94,7 +94,7 @@ export default function Form({ pilihanPaket, simpanUrl, kembaliUrl }: Props) {
                                             key={paket.nilai}
                                             className={cn(
                                                 'cursor-pointer rounded-xl border-2 p-4 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
-                                                dipilih ? 'border-primary bg-green-pale' : 'border-border bg-card hover:border-sand',
+                                                dipilih ? 'border-primary bg-primary-pale' : 'border-border bg-card hover:border-sand',
                                             )}
                                         >
                                             <input
@@ -106,7 +106,7 @@ export default function Form({ pilihanPaket, simpanUrl, kembaliUrl }: Props) {
                                                 className="sr-only"
                                             />
                                             <div className="font-display font-semibold">{paket.nama}</div>
-                                            <div className="mb-1 text-lg font-bold text-green">
+                                            <div className="mb-1 text-lg font-bold text-primary">
                                                 {paket.harga}
                                                 <span className="text-xs font-normal text-muted-foreground">/bulan</span>
                                             </div>

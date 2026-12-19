@@ -36,7 +36,7 @@ export default function PengaturanOngkir({ rajaongkir, biteship, pengaturan, kur
 
             <Card className="mb-5 overflow-hidden">
                 <CardHeader className="border-b border-border py-4">
-                    <CardTitle className="text-xs uppercase tracking-wide text-green">Pemakaian hari ini</CardTitle>
+                    <CardTitle>Pemakaian hari ini</CardTitle>
                 </CardHeader>
                 <PemakaianOngkir data={{ rajaongkir, biteship }} />
                 <div className="flex flex-wrap gap-2 border-t border-border p-4">

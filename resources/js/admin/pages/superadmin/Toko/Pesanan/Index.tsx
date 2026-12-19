@@ -49,7 +49,7 @@ function TombolEmailUlang({ item }: { item: PesananBaris }) {
             onClick={kirim}
             title={`Kirim ulang email ke ${item.email} (status: ${item.statusLabel})`}
             aria-label={`Kirim ulang email status ${item.statusLabel} ke ${item.email}`}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full xl:h-9 xl:w-9 bg-green text-white shadow-sm transition hover:bg-green-mid focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full xl:h-9 xl:w-9 bg-primary text-primary-foreground shadow-sm transition hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
             <Mail className="h-4 w-4" />
         </button>
@@ -99,7 +99,7 @@ function TombolWhatsApp({ item }: { item: PesananBaris }) {
             onClick={kirim}
             title={`Kabari ${item.pelanggan} lewat WhatsApp (status: ${item.statusLabel})`}
             aria-label={`Kabari ${item.pelanggan} lewat WhatsApp, status ${item.statusLabel}`}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full xl:h-9 xl:w-9 bg-[#25D366] text-white shadow-sm transition hover:bg-[#1da851] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full xl:h-9 xl:w-9 bg-[#25D366] text-white shadow-sm transition hover:bg-[#1da851] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
             <WhatsAppIcon size={18} />
         </button>
@@ -142,7 +142,7 @@ export default function Index({ pesanan, filterStatus, pilihanStatus }: Props) {
 
             <Card className="overflow-hidden">
                 <CardHeader className="border-b border-border py-4">
-                    <CardTitle className="text-xs uppercase tracking-wide text-green">{pesanan.total} Pesanan</CardTitle>
+                    <CardTitle>{pesanan.total} Pesanan</CardTitle>
                 </CardHeader>
                 {pesanan.data.length === 0 ? (
                     <p className="px-5 py-6 text-center text-sm text-muted-foreground">Tidak ada pesanan dengan status ini.</p>
@@ -163,7 +163,7 @@ export default function Index({ pesanan, filterStatus, pilihanStatus }: Props) {
                                     {pesanan.data.map((item) => (
                                         <TableRow key={item.id}>
                                             <TableCell className="whitespace-nowrap py-3.5">
-                                                <Link href={item.url} className="font-bold tracking-tight hover:text-green hover:underline">
+                                                <Link href={item.url} className="font-bold tracking-tight hover:text-primary hover:underline">
                                                     {item.kode}
                                                 </Link>
                                                 <div className="mt-0.5 text-xs text-muted-foreground">{item.tanggal}</div>

@@ -357,7 +357,7 @@ export default function Show({ pesanan, kembaliUrl }: { pesanan: Pesanan; kembal
                                                 href={item.foto}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="size-16 shrink-0 overflow-hidden rounded-xl border border-border bg-muted transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green"
+                                                className="size-16 shrink-0 overflow-hidden rounded-xl border border-border bg-muted transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                                                 title="Buka foto ukuran penuh"
                                             >
                                                 <img src={item.foto} alt={item.nama} className="size-full object-cover" loading="lazy" />
@@ -370,8 +370,8 @@ export default function Show({ pesanan, kembaliUrl }: { pesanan: Pesanan; kembal
                                         <div className="min-w-0">
                                             <div className="font-semibold leading-snug">{item.nama}</div>
                                             <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                                                <span className="rounded-full bg-green px-2 py-0.5 text-xs font-bold text-white">{item.qty} barang</span>
-                                                {item.varian && <span className="rounded-full border border-green-pale bg-green-pale/50 px-2 py-0.5 text-xs font-bold text-green">Varian: {item.varian}</span>}
+                                                <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-primary-foreground">{item.qty} barang</span>
+                                                {item.varian && <span className="rounded-full border border-primary-pale bg-primary-pale/50 px-2 py-0.5 text-xs font-bold text-primary">Varian: {item.varian}</span>}
                                             </div>
                                             <div className="mt-1 text-xs text-muted-foreground">
                                                 Jual {rupiah(item.harga)}, modal {rupiah(item.modal)} per barang

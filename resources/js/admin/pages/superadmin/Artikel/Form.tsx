@@ -123,7 +123,7 @@ export default function Form({ artikel, kategoriDipakai, tanggalHariIni, simpanU
                         </div>
                         {pratinjau ? (
                             <div
-                                className="min-h-[22rem] rounded-lg border border-border bg-card px-4 py-3 text-sm leading-relaxed [&_a]:text-green [&_a]:underline [&_h2]:mb-2 [&_h2]:mt-5 [&_h2]:font-display [&_h2]:text-lg [&_h2]:font-semibold [&_h3]:mb-1.5 [&_h3]:mt-4 [&_h3]:font-semibold [&_li]:ml-5 [&_ol]:mb-3 [&_ol]:list-decimal [&_p]:mb-3 [&_ul]:mb-3 [&_ul]:list-disc"
+                                className="min-h-[22rem] rounded-lg border border-border bg-card px-4 py-3 text-sm leading-relaxed [&_a]:text-primary [&_a]:underline [&_h2]:mb-2 [&_h2]:mt-5 [&_h2]:font-display [&_h2]:text-lg [&_h2]:font-semibold [&_h3]:mb-1.5 [&_h3]:mt-4 [&_h3]:font-semibold [&_li]:ml-5 [&_ol]:mb-3 [&_ol]:list-decimal [&_p]:mb-3 [&_ul]:mb-3 [&_ul]:list-disc"
                                 // Superadmin-authored HTML, the same markup the public blog page renders.
                                 dangerouslySetInnerHTML={{ __html: form.data.konten || '<p class="text-muted-foreground">Belum ada konten.</p>' }}
                             />

@@ -117,7 +117,7 @@ export default function PengaturanDoku({ mode, sumber, lingkungan, notifikasiUrl
                         const data = lingkungan[nama];
                         const aktif = mode === nama;
                         return (
-                            <Card key={nama} className={cn('grid grid-cols-1 gap-4 p-4 md:p-6', aktif && 'ring-2 ring-green/40')}>
+                            <Card key={nama} className={cn('grid grid-cols-1 gap-4 p-4 md:p-6', aktif && 'ring-2 ring-primary/40')}>
                                 <CardHeader className="p-0 pb-1">
                                     <div className="flex flex-wrap items-center justify-between gap-2">
                                         <CardTitle>{data.label}</CardTitle>

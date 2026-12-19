@@ -35,7 +35,7 @@ const KOSONG = { judul: '', kategori: 'google-ads', isi: '', disematkan: '0' };
 const cuplikan = (isi: string) => isi.replace(/\s+/g, ' ').trim();
 
 function LabelKategori({ label }: { label: string }) {
-    return <span className="whitespace-nowrap rounded-full bg-green-pale px-2.5 py-0.5 text-xs font-semibold text-green">{label}</span>;
+    return <span className="whitespace-nowrap rounded-full bg-primary-pale px-2.5 py-0.5 text-xs font-semibold text-primary">{label}</span>;
 }
 
 /** Superadmin notes for promotions and ads: campaign plans, keyword lists, image prompts. Plain text only. */
@@ -110,7 +110,7 @@ export default function CatatanPromosiPage({ catatan, kategori }: { catatan: Cat
             ) : (
                 <Card className="overflow-hidden">
                     <CardHeader className="border-b border-border py-4">
-                        <CardTitle className="text-xs uppercase tracking-wide text-green">
+                        <CardTitle>
                             {tampil.length === catatan.length ? `${catatan.length} Catatan` : `${tampil.length} dari ${catatan.length} Catatan`}
                         </CardTitle>
                     </CardHeader>
@@ -128,7 +128,7 @@ export default function CatatanPromosiPage({ catatan, kategori }: { catatan: Cat
                                 {tampil.map((item) => (
                                     <TableRow key={item.id}>
                                         <TableCell className="max-w-0 py-3.5">
-                                            <button type="button" onClick={() => setDilihat(item)} className="flex max-w-full items-start gap-1.5 text-left font-bold leading-snug hover:text-green hover:underline" title="Pratinjau catatan">
+                                            <button type="button" onClick={() => setDilihat(item)} className="flex max-w-full items-start gap-1.5 text-left font-bold leading-snug hover:text-primary hover:underline" title="Pratinjau catatan">
                                                 {item.disematkan && <Pin className="mt-0.5 size-3.5 shrink-0 text-gold" aria-label="Disematkan" />}
                                                 <span className="line-clamp-2">{item.judul}</span>
                                             </button>

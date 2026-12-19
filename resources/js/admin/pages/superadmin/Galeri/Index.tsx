@@ -96,7 +96,7 @@ export default function Index({ item, filterKategori, pilihanKategori, totalItem
             ) : (
                 <Card className="overflow-hidden">
                     <CardHeader className="border-b border-border py-4">
-                        <CardTitle className="text-xs uppercase tracking-wide text-green">{item.length} Item</CardTitle>
+                        <CardTitle>{item.length} Item</CardTitle>
                     </CardHeader>
                     <div className="hidden xl:block">
                         <Table>
@@ -114,7 +114,7 @@ export default function Index({ item, filterKategori, pilihanKategori, totalItem
                                             <div className="flex items-center gap-4">
                                                 <Foto foto={foto} />
                                                 <div className="min-w-0">
-                                                    <Link href={foto.editUrl} className="line-clamp-2 font-bold leading-snug hover:text-green hover:underline" title={foto.judul}>
+                                                    <Link href={foto.editUrl} className="line-clamp-2 font-bold leading-snug hover:text-primary hover:underline" title={foto.judul}>
                                                         {foto.judul}
                                                     </Link>
                                                     <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">

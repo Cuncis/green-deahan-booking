@@ -42,7 +42,7 @@ export default {
                 foreground: v('foreground'),
                 card: { DEFAULT: v('card'), foreground: v('card-foreground') },
                 popover: { DEFAULT: v('card'), foreground: v('card-foreground') },
-                primary: { DEFAULT: v('primary'), foreground: v('primary-foreground'), hover: v('primary-hover') },
+                primary: { DEFAULT: v('primary'), foreground: v('primary-foreground'), hover: v('primary-hover'), pale: v('primary-pale') },
                 secondary: { DEFAULT: v('secondary'), foreground: v('foreground') },
                 muted: { DEFAULT: v('muted'), foreground: v('muted-foreground') },
                 accent: { DEFAULT: v('accent'), foreground: v('foreground') },

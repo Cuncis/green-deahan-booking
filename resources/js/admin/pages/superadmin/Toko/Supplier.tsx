@@ -133,7 +133,7 @@ export default function SupplierPage({ supplier, pilihanPlatform }: { supplier: 
                     </div>
                     <Card className="overflow-hidden">
                         <CardHeader className="border-b border-border py-4">
-                            <CardTitle className="text-xs uppercase tracking-wide text-green">
+                            <CardTitle>
                                 {tampil.length === supplier.length ? `${supplier.length} Supplier` : `${tampil.length} dari ${supplier.length} Supplier`}
                             </CardTitle>
                         </CardHeader>

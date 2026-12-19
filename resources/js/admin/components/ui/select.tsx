@@ -9,6 +9,7 @@ const SelectValue = SelectPrimitive.Value;
 const SelectTrigger = React.forwardRef<React.ElementRef<typeof SelectPrimitive.Trigger>, React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger>>(
     ({ className, children, ...props }, ref) => (
         <SelectPrimitive.Trigger
+            data-slot="input"
             ref={ref}
             className={cn(
                 'flex h-11 w-full items-center justify-between gap-2 whitespace-nowrap rounded-lg border border-input bg-card px-3 py-2 text-base shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/25 disabled:cursor-not-allowed disabled:opacity-50 data-[placeholder]:text-muted-foreground md:h-10 md:text-sm [&>span]:line-clamp-1',

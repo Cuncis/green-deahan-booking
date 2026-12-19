@@ -23,7 +23,7 @@ const badgeVariants = cva('inline-flex items-center whitespace-nowrap rounded-fu
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement>, VariantProps<typeof badgeVariants> {}
 
 function Badge({ className, variant, ...props }: BadgeProps) {
-    return <span className={cn(badgeVariants({ variant }), className)} {...props} />;
+    return <span data-slot="badge" className={cn(badgeVariants({ variant }), className)} {...props} />;
 }
 
 /** Booking status -> badge color, as on the Blade dashboard. */
