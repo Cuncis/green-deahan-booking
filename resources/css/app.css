@@ -229,10 +229,17 @@
     }
 
     html[data-tema="duralux"] [data-slot="button"][data-variant="default"] {
+        background-color: rgb(var(--c-primary));
+        color: rgb(var(--c-primary-foreground));
         box-shadow: 0 6px 12px -4px rgb(52 84 209 / 0.35);
     }
 
+    html[data-tema="duralux"] [data-slot="button"][data-variant="default"]:hover {
+        background-color: rgb(var(--c-primary-hover));
+    }
+
     html[data-tema="duralux"] [data-slot="input"] {
+        background-color: rgb(var(--c-card));
         border-radius: 5px;
         border-color: rgb(var(--c-border));
         box-shadow: none;
@@ -242,9 +249,12 @@
     html[data-tema="duralux"] [data-slot="input"]:focus,
     html[data-tema="duralux"] [data-slot="input"]:focus-visible {
         border-color: rgb(var(--c-primary));
+        --tw-ring-color: rgb(var(--c-primary) / 0.25);
     }
 
     html[data-tema="duralux"] [data-slot="label"] {
+        letter-spacing: 0;
+        text-transform: none;
         font-size: 12px;
         font-weight: 600;
         color: rgb(var(--c-ink));

@@ -25,7 +25,32 @@ class AuthenticationTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('show = !show', false);
-        $response->assertSee('Show password');
+        $response->assertSee('Tampilkan kata sandi');
+    }
+
+    public function test_login_screen_uses_duralux_theme(): void
+    {
+        $response = $this->get('/login');
+
+        $response->assertOk();
+        $response->assertSee('data-tema="duralux"', false);
+        $response->assertSee('data-slot="input"', false);
+        $response->assertSee('data-slot="button" data-variant="default"', false);
+        $response->assertSeeInOrder(['Masuk ke akun admin', 'Email', 'name="email"', 'Kata sandi', 'name="password"', 'Ingat saya', 'Lupa kata sandi?', 'Masuk']);
+    }
+
+    public function test_pesan_error_login_berbahasa_indonesia(): void
+    {
+        $user = User::factory()->create();
+
+        $this->from('/login')->post('/login', ['email' => $user->email, 'password' => 'salah-sekali'])
+            ->assertSessionHasErrors(['email' => 'Email atau kata sandi salah.']);
+
+        $this->from('/login')->post('/login', ['email' => '', 'password' => ''])
+            ->assertSessionHasErrors([
+                'email' => 'Kolom email wajib diisi.',
+                'password' => 'Kolom kata sandi wajib diisi.',
+            ]);
     }
 
     public function test_users_can_authenticate_using_the_login_screen(): void
