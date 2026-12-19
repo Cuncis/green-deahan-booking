@@ -106,7 +106,7 @@ export default function Seo({ pengaturan, simpanUrl, mediaUrl }: Props) {
                                     type="checkbox"
                                     checked={form.data.indeks_mesin_pencari}
                                     onChange={(event) => form.setData('indeks_mesin_pencari', event.target.checked)}
-                                    className="size-5 rounded border-input accent-[#3A6B4A]"
+                                    className="size-5 rounded border-input accent-primary"
                                 />
                                 Izinkan mesin pencari mengindeks situs
                             </label>

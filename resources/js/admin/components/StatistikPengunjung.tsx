@@ -42,17 +42,35 @@ export interface Statistik {
     };
 }
 
-/** Superadmin design tokens (tailwind.config.js) */
-const WARNA = {
-    green: '#3A6B4A',
-    greenLight: '#6AAF7C',
-    gold: '#C99A3A',
-    plum: '#6B4A6B',
-    sand: '#C9B99A',
-    ink: '#2A2018',
-    inkSoft: '#8A7260',
-    creamDeep: '#E0D5C0',
-};
+/**
+ * Chart colors. SVG attributes do not read the CSS variables in app.css, so
+ * the palette follows the area set on <html data-area> by admin.blade.php:
+ * cream and green for tenant admin, grey and blue (Duralux) for superadmin.
+ * Superadmin and tenant admin live on different domains, so the area never
+ * changes without a full page load.
+ */
+const WARNA =
+    typeof document !== 'undefined' && document.documentElement.dataset.area === 'superadmin'
+        ? {
+              green: '#3454D1',
+              greenLight: '#6F8AE0',
+              gold: '#41B2C4',
+              plum: '#E49E3D',
+              sand: '#C3CAD6',
+              ink: '#283C50',
+              inkSoft: '#64707F',
+              creamDeep: '#E5E7EB',
+          }
+        : {
+              green: '#3A6B4A',
+              greenLight: '#6AAF7C',
+              gold: '#C99A3A',
+              plum: '#6B4A6B',
+              sand: '#C9B99A',
+              ink: '#2A2018',
+              inkSoft: '#8A7260',
+              creamDeep: '#E0D5C0',
+          };
 const WARNA_PERANGKAT = [WARNA.green, WARNA.gold, WARNA.plum, WARNA.sand];
 
 function Kartu({ children, className = '' }: { children: React.ReactNode; className?: string }) {

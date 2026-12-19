@@ -2,6 +2,93 @@
 @tailwind components;
 @tailwind utilities;
 
+
+/*
+ * Admin palette (tailwind.config.js reads these as "R G B" channels).
+ * :root is the original cream and green palette used by tenant admin, the
+ * booking page and Blade views. The superadmin area (html[data-area],
+ * set in admin.blade.php and AdminLayout) uses a cool grey and blue palette
+ * modelled on the Duralux dashboard.
+ */
+@layer base {
+    :root {
+        --c-cream: 245 240 232;
+        --c-cream-dark: 237 229 213;
+        --c-cream-deep: 224 213 192;
+        --c-sand: 201 185 154;
+        --c-green: 58 107 74;
+        --c-green-mid: 78 139 96;
+        --c-green-light: 106 175 124;
+        --c-green-pale: 214 234 217;
+        --c-gold: 201 154 58;
+        --c-gold-pale: 245 233 208;
+        --c-plum: 107 74 107;
+        --c-plum-pale: 233 222 233;
+        --c-ink: 42 32 24;
+        --c-ink-mid: 92 74 48;
+        --c-ink-soft: 138 114 96;
+        --c-danger: 192 57 43;
+        --c-danger-pale: 247 222 220;
+        --c-amber: 184 134 11;
+        --c-amber-pale: 251 241 216;
+
+        --c-background: var(--c-cream);
+        --c-foreground: var(--c-ink);
+        --c-card: 255 255 255;
+        --c-card-foreground: var(--c-ink);
+        --c-primary: var(--c-green);
+        --c-primary-foreground: 255 255 255;
+        --c-primary-hover: var(--c-green-mid);
+        --c-secondary: var(--c-cream-dark);
+        --c-muted: var(--c-cream);
+        --c-muted-foreground: var(--c-ink-soft);
+        --c-accent: var(--c-cream);
+        --c-border: var(--c-cream-deep);
+        --c-input: var(--c-cream-deep);
+        --c-ring: var(--c-green);
+
+        --font-sans: "Plus Jakarta Sans";
+        --font-display: "Lora";
+        --radius-card: 16px;
+        --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    }
+
+    html[data-area="superadmin"] {
+        --c-cream: 240 242 248;
+        --c-cream-dark: 234 235 239;
+        --c-cream-deep: 229 231 235;
+        --c-sand: 220 222 228;
+        --c-green: 23 133 72;
+        --c-green-mid: 37 184 101;
+        --c-green-light: 79 207 134;
+        --c-green-pale: 226 246 235;
+        --c-gold: 197 127 30;
+        --c-gold-pale: 252 240 222;
+        --c-plum: 52 84 209;
+        --c-plum-pale: 230 235 250;
+        --c-ink: 40 60 80;
+        --c-ink-mid: 75 85 99;
+        --c-ink-soft: 100 112 127;
+        --c-danger: 209 59 76;
+        --c-danger-pale: 251 230 232;
+        --c-amber: 178 106 0;
+        --c-amber-pale: 253 243 226;
+
+        --c-primary: 52 84 209;
+        --c-primary-hover: 42 70 184;
+        --c-secondary: var(--c-cream-dark);
+        --c-accent: 234 235 239;
+        --c-border: 229 231 235;
+        --c-input: 220 222 228;
+        --c-ring: 52 84 209;
+
+        --font-sans: "Inter";
+        --font-display: "Inter";
+        --radius-card: 10px;
+        --shadow-card: 0 1px 3px 0 rgb(0 0 0 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.04);
+    }
+}
+
 [x-cloak] {
     display: none !important;
 }

@@ -159,7 +159,7 @@ export default function Form({ item, pilihanKategori, simpanUrl, kembaliUrl }: P
                                 type="checkbox"
                                 checked={form.data.tampilan_besar}
                                 onChange={(event) => form.setData('tampilan_besar', event.target.checked)}
-                                className="mt-0.5 size-5 shrink-0 rounded border-input accent-[#3A6B4A]"
+                                className="mt-0.5 size-5 shrink-0 rounded border-input accent-primary"
                             />
                             <span>
                                 <span className="block font-medium">Tampilkan besar</span>
