@@ -80,38 +80,26 @@ const IKON: Record<string, LucideIcon> = {
 };
 
 /**
- * Tenant admin: light sidebar on the cream palette. Superadmin: the Duralux
- * dashboard look (white 280px sidebar, uppercase captions, grey-blue page),
- * its colors come from html[data-area="superadmin"] in app.css.
+ * Duralux dashboard look for tenant admin and superadmin: white 280px
+ * sidebar, uppercase captions, grey-blue page. Colors come from
+ * html[data-tema="duralux"] in app.css.
  */
 const TEMA = {
-    admin: {
-        sidebar: 'border-r border-border bg-card text-ink-mid',
-        judul: 'text-green',
-        sub: 'text-muted-foreground',
-        grup: 'text-muted-foreground',
-        aktif: 'bg-green-pale font-bold text-green before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-full before:bg-green',
-        biasa: 'hover:bg-accent hover:text-foreground',
-        garis: 'border-border',
-        tutup: 'text-ink-mid hover:bg-accent',
-        gulir: '[--sidebar-thumb:rgba(0,0,0,0.18)]',
-        item: 'rounded-lg px-3 text-sm',
-        ikon: 'size-[18px]',
-    },
-    superadmin: {
-        sidebar: 'border-r border-border bg-card text-ink',
-        judul: 'text-ink',
-        sub: 'text-ink-soft',
-        grup: 'text-ink-soft',
-        aktif: 'bg-accent text-ink before:absolute before:inset-y-2 before:-left-[15px] before:w-[3px] before:rounded-r-full before:bg-primary',
-        biasa: 'hover:bg-accent hover:text-ink',
-        garis: 'border-border',
-        tutup: 'text-ink hover:bg-accent',
-        gulir: '[--sidebar-thumb:rgba(0,0,0,0.18)]',
-        item: 'mx-[15px] rounded-[5px] px-[15px] text-[13px] font-semibold',
-        ikon: 'size-[18px] [stroke-width:1.7]',
-    },
+    sidebar: 'border-r border-border bg-card text-ink',
+    aktif: 'bg-accent text-ink before:absolute before:inset-y-2 before:-left-[15px] before:w-[3px] before:rounded-r-full before:bg-primary',
+    biasa: 'hover:bg-accent hover:text-ink',
+    tutup: 'text-ink hover:bg-accent',
+    gulir: '[--sidebar-thumb:rgba(0,0,0,0.18)]',
+    item: 'mx-[15px] rounded-[5px] px-[15px] text-[13px] font-semibold',
+    ikon: 'size-[18px] [stroke-width:1.7]',
 };
+
+/** Two-letter mark for the sidebar brand, e.g. "Arena Merdeka Sport" -> "AM". */
+function inisial(nama: string): string {
+    const kata = nama.trim().split(/\s+/).filter(Boolean);
+
+    return (kata.length > 1 ? kata[0][0] + kata[1][0] : (kata[0] ?? 'GD').slice(0, 2)).toUpperCase();
+}
 
 function cocok(item: NavItem, url: string): boolean {
     if (!item.inertia || item.href.includes('#')) {
@@ -134,7 +122,7 @@ function hrefAktif(navigasi: NavGrup[], url: string): string | null {
     return kandidat[0]?.href ?? null;
 }
 
-function TautanNav({ item, aktif, tema, onPilih }: { item: NavItem; aktif: boolean; tema: (typeof TEMA)['admin']; onPilih?: () => void }) {
+function TautanNav({ item, aktif, tema, onPilih }: { item: NavItem; aktif: boolean; tema: typeof TEMA; onPilih?: () => void }) {
     const Ikon = IKON[item.ikon] ?? LayoutDashboard;
     const kelas = cn('relative flex min-h-11 items-center gap-3 transition-colors md:min-h-10', tema.item, aktif ? tema.aktif : tema.biasa);
     const isi = (
@@ -198,7 +186,7 @@ function useFadeGulir(ref: RefObject<HTMLElement | null>): void {
 
 function IsiSidebar({ navigasi, url, onPilih }: { navigasi: NavGrup[]; url: string; onPilih?: () => void }) {
     const { area, tenant } = usePage<SharedProps>().props;
-    const tema = TEMA[area];
+    const tema = TEMA;
     const aktifSekarang = hrefAktif(navigasi, url);
     const navRef = useRef<HTMLElement>(null);
 
@@ -220,47 +208,28 @@ function IsiSidebar({ navigasi, url, onPilih }: { navigasi: NavGrup[]; url: stri
         }
     }, [aktifSekarang]);
 
-    if (area === 'superadmin') {
-        return (
-            <div className="flex h-full flex-col">
-                <div className="flex h-20 shrink-0 items-center gap-3 border-b border-border px-[30px] pr-14 md:pr-[30px]">
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-sm font-extrabold text-primary-foreground" aria-hidden="true">
-                        GD
-                    </span>
-                    <div className="min-w-0 leading-tight">
-                        <div className="truncate text-[15px] font-bold text-ink">Green Deahan</div>
-                        <div className="text-[11px] font-medium text-ink-soft">Platform admin</div>
-                    </div>
-                </div>
-                <nav ref={navRef} className={cn('sidebar-scroll flex-1 overflow-y-auto py-2.5', tema.gulir)} aria-label="Menu admin">
-                    {navigasi.map((grup, index) => (
-                        <div key={grup.grup ?? index}>
-                            <div className="px-5 pb-2.5 pt-[15px] text-[10px] font-bold uppercase tracking-[0.07em] text-ink-soft">{grup.grup ?? 'Navigasi'}</div>
-                            <div className="space-y-[3px]">
-                                {grup.item.map((item) => (
-                                    <TautanNav key={item.href} item={item} aktif={item.href === aktifSekarang} tema={tema} onPilih={onPilih} />
-                                ))}
-                            </div>
-                        </div>
-                    ))}
-                </nav>
-            </div>
-        );
-    }
+    const namaBrand = area === 'superadmin' ? 'Green Deahan' : (tenant?.nama_bisnis ?? 'Green Deahan Sport');
 
     return (
         <div className="flex h-full flex-col">
-            <div className={cn('flex min-h-16 items-center justify-between gap-2 border-b px-5 pr-14 md:pr-5', tema.garis)}>
-                <div className="min-w-0">
-                    <div className={cn('line-clamp-2 font-display text-sm font-semibold leading-snug', tema.judul)}>{tenant?.nama_bisnis ?? 'Green Deahan Sport'}</div>
+            <div className="flex h-20 shrink-0 items-center gap-3 border-b border-border px-[30px] pr-14 md:pr-[30px]">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-sm font-extrabold text-primary-foreground" aria-hidden="true">
+                    {area === 'superadmin' ? 'GD' : inisial(namaBrand)}
+                </span>
+                <div className="min-w-0 leading-tight">
+                    <div className="truncate text-[15px] font-bold text-ink" title={namaBrand}>
+                        {namaBrand}
+                    </div>
+                    <div className="text-[11px] font-medium text-ink-soft">{area === 'superadmin' ? 'Platform admin' : 'Admin lapangan'}</div>
                 </div>
-                {tenant && <Badge variant={varianPaket(tenant.paket)}>{tenant.paket}</Badge>}
             </div>
-            <nav ref={navRef} className={cn('sidebar-scroll flex-1 space-y-4 overflow-y-auto px-3 py-4', tema.gulir)} aria-label="Menu admin">
+            <nav ref={navRef} className={cn('sidebar-scroll flex-1 overflow-y-auto py-2.5', tema.gulir)} aria-label="Menu admin">
                 {navigasi.map((grup, index) => (
-                    <div key={grup.grup ?? index} className={cn(index > 0 && 'border-t pt-4', tema.garis)}>
-                        {grup.grup && <div className={cn('px-3 pb-1.5 text-[0.65rem] font-extrabold uppercase tracking-wide', tema.grup)}>{grup.grup}</div>}
-                        <div className="space-y-0.5">
+                    <div key={grup.grup ?? index}>
+                        <div className="px-5 pb-2.5 pt-[15px] text-[10px] font-bold uppercase tracking-[0.07em] text-ink-soft">
+                            {grup.grup ?? (index === 0 ? 'Navigasi' : 'Lainnya')}
+                        </div>
+                        <div className="space-y-[3px]">
                             {grup.item.map((item) => (
                                 <TautanNav key={item.href} item={item} aktif={item.href === aktifSekarang} tema={tema} onPilih={onPilih} />
                             ))}
@@ -269,8 +238,8 @@ function IsiSidebar({ navigasi, url, onPilih }: { navigasi: NavGrup[]; url: stri
                 ))}
             </nav>
             {tenant && area === 'admin' && (
-                <div className={cn('border-t p-3', tema.garis)}>
-                    <div className="flex items-center justify-between gap-2 rounded-xl bg-cream px-3 py-2.5 text-xs text-muted-foreground">
+                <div className="border-t border-border p-[15px]">
+                    <div className="flex items-center justify-between gap-2 rounded-[5px] bg-accent px-[15px] py-2.5 text-xs font-medium text-ink-soft">
                         <span>Paket aktif</span>
                         <Badge variant={varianPaket(tenant.paket)}>{tenant.paket}</Badge>
                     </div>
@@ -305,7 +274,7 @@ function MenuAkun() {
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="h-11 gap-2 px-2 md:h-10" aria-label={`Menu akun ${nama}`}>
-                    <span className="flex size-8 items-center justify-center rounded-full bg-green-pale text-xs font-bold uppercase text-green">{nama.charAt(0)}</span>
+                    <span className="flex size-8 items-center justify-center rounded-full bg-primary-pale text-xs font-bold uppercase text-primary">{nama.charAt(0)}</span>
                     <span className="hidden max-w-[10rem] truncate font-semibold sm:inline">{nama}</span>
                     <ChevronDown className="text-muted-foreground" />
                 </Button>
@@ -447,11 +416,11 @@ function TautanUndangan() {
 }
 
 /**
- * Superadmin shell in the Duralux style: fixed white sidebar, 80px top bar,
- * a white page header with title and breadcrumb, then the page on the
- * grey-blue background.
+ * Admin shell in the Duralux style (tenant admin and superadmin): fixed white
+ * sidebar, 80px top bar, a white page header with title and breadcrumb, then
+ * the page on the grey-blue background.
  */
-function LayoutSuperadmin({
+function LayoutDuralux({
     judul,
     deskripsi,
     aksi,
@@ -466,7 +435,9 @@ function LayoutSuperadmin({
     menuTerbuka: boolean;
     setMenuTerbuka: (buka: boolean) => void;
 }) {
-    const tema = TEMA.superadmin;
+    const { area } = usePage<SharedProps>().props;
+    const tema = TEMA;
+    const beranda = area === 'superadmin' ? '/superadmin' : '/admin';
     const aktif = hrefAktif(navigasi, url);
     const grupAktif = navigasi.find((grup) => grup.item.some((item) => item.href === aktif))?.grup ?? null;
 
@@ -506,7 +477,7 @@ function LayoutSuperadmin({
                                 aria-label="Lokasi halaman"
                             >
                                 <li>
-                                    <Link href="/superadmin" className="font-medium text-ink hover:text-primary">
+                                    <Link href={beranda} className="font-medium text-ink hover:text-primary">
                                         Beranda
                                     </Link>
                                 </li>
@@ -553,10 +524,9 @@ interface AdminLayoutProps {
  * sticky top bar with the account menu, flash messages as toasts.
  */
 export default function AdminLayout({ judul, deskripsi, aksi, children }: AdminLayoutProps) {
-    const { navigasi, flash, area } = usePage<SharedProps>().props;
+    const { navigasi, flash } = usePage<SharedProps>().props;
     const { url } = usePage();
     const [menuTerbuka, setMenuTerbuka] = useState(false);
-    const tema = TEMA[area];
 
     // Keyed on the flash object, which is new on every server response, so the
     // same message twice in a row (e.g. two slots deactivated) still shows.
@@ -569,54 +539,9 @@ export default function AdminLayout({ judul, deskripsi, aksi, children }: AdminL
         }
     }, [flash]);
 
-    if (area === 'superadmin') {
-        return (
-            <LayoutSuperadmin judul={judul} deskripsi={deskripsi} aksi={aksi} navigasi={navigasi} url={url} menuTerbuka={menuTerbuka} setMenuTerbuka={setMenuTerbuka}>
-                {children}
-            </LayoutSuperadmin>
-        );
-    }
-
     return (
-        <div className="min-h-dvh bg-background md:flex">
-            <aside className={cn('sticky top-0 hidden h-dvh w-64 shrink-0 md:block', tema.sidebar)}>
-                <IsiSidebar navigasi={navigasi} url={url} />
-            </aside>
-
-            <Sheet open={menuTerbuka} onOpenChange={setMenuTerbuka}>
-                <SheetContent side="left" className={cn('p-0', tema.sidebar)} tutupClassName={tema.tutup}>
-                    <SheetTitle className="sr-only">Menu</SheetTitle>
-                    <SheetDescription className="sr-only">Navigasi halaman admin</SheetDescription>
-                    <IsiSidebar navigasi={navigasi} url={url} onPilih={() => setMenuTerbuka(false)} />
-                </SheetContent>
-            </Sheet>
-
-            <div className="flex min-w-0 flex-1 flex-col">
-                <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-border bg-background/90 px-3 backdrop-blur md:px-8">
-                    <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setMenuTerbuka(true)} aria-label="Buka menu">
-                        <Menu className="!size-5" />
-                    </Button>
-                    <div className="min-w-0 flex-1 truncate font-display text-base font-semibold md:hidden">{judul}</div>
-                    <div className="hidden flex-1 md:block" />
-                    <JamSekarang />
-                    <Lonceng />
-                    <MenuAkun />
-                </header>
-
-                <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:px-8 md:py-7">
-                    <div className="mb-5 flex flex-wrap items-end justify-between gap-3 md:mb-6">
-                        <div className="min-w-0">
-                            <h1 className="hidden font-display text-2xl font-semibold md:block">{judul}</h1>
-                            {deskripsi && <p className="text-sm text-muted-foreground md:mt-0.5">{deskripsi}</p>}
-                        </div>
-                        {aksi && <div className="flex w-full flex-wrap gap-2 sm:w-auto">{aksi}</div>}
-                    </div>
-                    <TautanUndangan />
-                    {children}
-                </main>
-            </div>
-
-            <Toaster />
-        </div>
+        <LayoutDuralux judul={judul} deskripsi={deskripsi} aksi={aksi} navigasi={navigasi} url={url} menuTerbuka={menuTerbuka} setMenuTerbuka={setMenuTerbuka}>
+            {children}
+        </LayoutDuralux>
     );
 }

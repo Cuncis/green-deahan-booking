@@ -112,9 +112,9 @@ export default function DaftarBooking({ booking, judul = 'Booking Terbaru', tamp
     return (
         <Card className="mb-6 overflow-hidden">
             <CardHeader className="flex-row items-center justify-between gap-3 border-b border-border py-4">
-                <CardTitle className="text-xs uppercase tracking-wide text-green">{judul}</CardTitle>
+                <CardTitle>{judul}</CardTitle>
                 {lihatSemuaUrl && (
-                    <Link href={lihatSemuaUrl} className="inline-flex items-center gap-1 text-xs font-semibold text-green hover:underline">
+                    <Link href={lihatSemuaUrl} className="inline-flex items-center gap-1 text-[13px] font-semibold text-primary hover:underline">
                         Lihat semua
                         <ArrowRight className="size-3.5" aria-hidden="true" />
                     </Link>
@@ -149,7 +149,7 @@ export default function DaftarBooking({ booking, judul = 'Booking Terbaru', tamp
                                         {tampilkanKode && <TableCell className="whitespace-nowrap font-bold">{item.kode}</TableCell>}
                                         <TableCell>
                                             <div className="flex items-center gap-3">
-                                                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-green-pale text-sm font-bold uppercase text-green" aria-hidden="true">
+                                                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-pale text-sm font-bold uppercase text-primary" aria-hidden="true">
                                                     {item.customer.charAt(0)}
                                                 </span>
                                                 <div className="min-w-0">

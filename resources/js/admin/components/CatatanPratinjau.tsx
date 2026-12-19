@@ -127,7 +127,7 @@ const URL_POLA = /(https?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)])/g;
 function Inline({ teks }: { teks: string }): ReactNode {
     return teks.split(URL_POLA).map((bagian, indeks) =>
         indeks % 2 === 1 ? (
-            <a key={indeks} href={bagian} target="_blank" rel="noopener noreferrer" className="break-all text-green underline underline-offset-2">
+            <a key={indeks} href={bagian} target="_blank" rel="noopener noreferrer" className="break-all text-primary underline underline-offset-2">
                 {bagian}
             </a>
         ) : (
@@ -166,7 +166,7 @@ export default function CatatanPratinjau({ isi }: { isi: string }) {
                 switch (item.tipe) {
                     case 'judul':
                         return (
-                            <h3 key={indeks} className="!mt-7 border-b border-border pb-1.5 font-display text-base font-semibold tracking-wide text-green first:!mt-0">
+                            <h3 key={indeks} className="!mt-7 border-b border-border pb-1.5 font-display text-base font-semibold tracking-wide text-primary first:!mt-0">
                                 {item.teks}
                             </h3>
                         );
@@ -183,7 +183,7 @@ export default function CatatanPratinjau({ isi }: { isi: string }) {
                             <Penanda
                                 key={indeks}
                                 start={item.urut ? item.mulai : undefined}
-                                className={item.urut ? 'list-decimal space-y-1 pl-6 marker:font-semibold marker:text-green' : 'list-disc space-y-1 pl-6 marker:text-green'}
+                                className={item.urut ? 'list-decimal space-y-1 pl-6 marker:font-semibold marker:text-primary' : 'list-disc space-y-1 pl-6 marker:text-green'}
                             >
                                 {item.butir.map((butir, nomor) => (
                                     <li key={nomor} className="pl-1 [overflow-wrap:anywhere]">

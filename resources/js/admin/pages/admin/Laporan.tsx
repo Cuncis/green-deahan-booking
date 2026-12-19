@@ -13,8 +13,8 @@ interface Props {
     jamRamai: number[];
 }
 
-const HIJAU = '#3A6B4A';
-const HIJAU_MUDA = '#D6EAD9';
+const HIJAU = '#3454D1';
+const HIJAU_MUDA = '#C9D3F5';
 
 const ribuan = (nilai: number) => (nilai >= 1_000_000 ? `${(nilai / 1_000_000).toLocaleString('id-ID', { maximumFractionDigits: 1 })}jt` : `${Math.round(nilai / 1000)}rb`);
 const jamLabel = (jam: number) => `${String(jam).padStart(2, '0')}.00`;
@@ -74,16 +74,16 @@ export default function Laporan({ filterCabang, pendapatanMingguan, jamRamai }: 
 
             <Card className="mb-5">
                 <CardHeader className="pb-2">
-                    <CardTitle className="text-xs uppercase tracking-wide text-green">Pendapatan 7 Hari Terakhir</CardTitle>
+                    <CardTitle>Pendapatan 7 Hari Terakhir</CardTitle>
                     <div className="font-display text-2xl font-semibold">{rupiah(total)}</div>
                     <CardDescription>Dari booking yang sudah dikonfirmasi atau selesai.</CardDescription>
                 </CardHeader>
                 <div className="h-64 px-2 pb-4">
                     <ResponsiveContainer width="100%" height="100%">
                         <BarChart data={pendapatanMingguan} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
-                            <CartesianGrid vertical={false} stroke="#E0D5C0" strokeDasharray="3 3" />
-                            <XAxis dataKey="hari" tickLine={false} axisLine={false} tick={{ fill: '#8A7260', fontSize: 12 }} />
-                            <YAxis tickLine={false} axisLine={false} width={56} tickFormatter={ribuan} tick={{ fill: '#8A7260', fontSize: 12 }} />
+                            <CartesianGrid vertical={false} stroke="#E5E7EB" strokeDasharray="3 3" />
+                            <XAxis dataKey="hari" tickLine={false} axisLine={false} tick={{ fill: '#64707F', fontSize: 12 }} />
+                            <YAxis tickLine={false} axisLine={false} width={56} tickFormatter={ribuan} tick={{ fill: '#64707F', fontSize: 12 }} />
                             <Tooltip content={<TooltipPendapatan />} cursor={{ fill: 'rgba(58,107,74,0.06)' }} />
                             <Bar dataKey="pendapatan" radius={[6, 6, 0, 0]} maxBarSize={44}>
                                 {pendapatanMingguan.map((hari) => (
@@ -96,7 +96,7 @@ export default function Laporan({ filterCabang, pendapatanMingguan, jamRamai }: 
             </Card>
 
             <Card className="p-5">
-                <div className="mb-1 text-xs font-bold uppercase tracking-wide text-green">Jam Ramai</div>
+                <div className="mb-1 text-base font-bold text-ink">Jam Ramai</div>
                 <p className="mb-4 text-sm text-muted-foreground">Semakin gelap, semakin sering jam itu dibooking.</p>
 
                 {/* Phones: two rows of 12 hours; desktop: one row of 24. */}

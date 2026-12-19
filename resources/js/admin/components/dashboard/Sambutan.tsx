@@ -36,7 +36,7 @@ export default function Sambutan({ nama, namaBisnis, paket, bookingHariIni, menu
               : 'Belum ada booking hari ini, semua beres.';
 
     return (
-        <section className="mb-6 overflow-hidden rounded-card bg-green px-5 py-5 text-white shadow-sm md:px-7 md:py-6" aria-label="Ringkasan hari ini">
+        <section className="mb-6 overflow-hidden rounded-card bg-primary px-5 py-5 text-white shadow-card md:px-[30px] md:py-[25px]" aria-label="Ringkasan hari ini">
             <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2 text-sm text-white/80">
@@ -45,17 +45,17 @@ export default function Sambutan({ nama, namaBisnis, paket, bookingHariIni, menu
                             {paket}
                         </Badge>
                     </div>
-                    <h2 className="mt-1 font-display text-xl font-semibold md:text-2xl">
+                    <h2 className="mt-1 text-xl font-bold md:text-2xl">
                         {sapaan()}, {nama}
                     </h2>
                     <p className="mt-1 text-sm text-white/90">{ringkasan}</p>
                 </div>
                 <div className="flex w-full flex-wrap gap-2 sm:w-auto">
-                    <Link href="/admin/booking" className="inline-flex h-11 items-center gap-2 rounded-lg bg-white px-4 text-sm font-semibold text-green transition-colors hover:bg-green-pale md:h-10">
+                    <Link href="/admin/booking" className="inline-flex h-11 items-center gap-2 rounded-[5px] bg-white px-4 text-sm font-semibold text-primary transition-colors hover:bg-primary-pale md:h-10">
                         <ClipboardList className="size-4" aria-hidden="true" />
                         Semua Booking
                     </Link>
-                    <Link href="/admin/jadwal" className="inline-flex h-11 items-center gap-2 rounded-lg border border-white/40 px-4 text-sm font-semibold text-white transition-colors hover:bg-white/10 md:h-10">
+                    <Link href="/admin/jadwal" className="inline-flex h-11 items-center gap-2 rounded-[5px] border border-white/40 px-4 text-sm font-semibold text-white transition-colors hover:bg-white/10 md:h-10">
                         <CalendarDays className="size-4" aria-hidden="true" />
                         Atur Jadwal
                     </Link>

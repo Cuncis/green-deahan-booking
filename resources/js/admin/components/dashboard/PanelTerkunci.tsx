@@ -62,7 +62,7 @@ export default function PanelTerkunci({ panel }: { panel: PanelTerkunciRingkas[]
 
     return (
         <section aria-labelledby="judul-fitur-terkunci" className="mb-6">
-            <h2 id="judul-fitur-terkunci" className="mb-1 text-xs font-bold uppercase tracking-wide text-green">
+            <h2 id="judul-fitur-terkunci" className="mb-1 text-base font-bold text-ink">
                 Fitur di paket lebih tinggi
             </h2>
             <p className="mb-3 text-sm text-muted-foreground">Buka fitur berikut dengan upgrade paket. Permintaanmu langsung kami terima.</p>

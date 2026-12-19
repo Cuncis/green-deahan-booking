@@ -44,13 +44,12 @@ export interface Statistik {
 
 /**
  * Chart colors. SVG attributes do not read the CSS variables in app.css, so
- * the palette follows the area set on <html data-area> by admin.blade.php:
- * cream and green for tenant admin, grey and blue (Duralux) for superadmin.
- * Superadmin and tenant admin live on different domains, so the area never
- * changes without a full page load.
+ * the palette follows <html data-tema> set by admin.blade.php: grey and
+ * blue (Duralux) in the React admin, cream and green anywhere else.
+ * The attribute never changes without a full page load.
  */
 const WARNA =
-    typeof document !== 'undefined' && document.documentElement.dataset.area === 'superadmin'
+    typeof document !== 'undefined' && document.documentElement.dataset.tema === 'duralux'
         ? {
               green: '#3454D1',
               greenLight: '#6F8AE0',
@@ -183,7 +182,7 @@ function DaftarBatang({ baris, kosong }: { baris: { nama: string; nilai: number;
         <ul className="space-y-2.5 px-5 pb-5 pt-4">
             {baris.map((item) => (
                 <li key={item.nama} className="relative">
-                    <div className="absolute inset-y-0 left-0 rounded-md bg-green-pale" style={{ width: `${(item.nilai / maks) * 100}%` }} aria-hidden="true" />
+                    <div className="absolute inset-y-0 left-0 rounded-md bg-primary-pale" style={{ width: `${(item.nilai / maks) * 100}%` }} aria-hidden="true" />
                     <div className="relative flex items-center justify-between gap-3 px-2.5 py-1.5 text-sm">
                         <span className="min-w-0 truncate font-medium text-ink" title={item.sub ?? item.nama}>
                             {item.nama}
@@ -220,7 +219,7 @@ export default function StatistikPengunjung({ data }: { data: Statistik }) {
                             preserveScroll
                             preserveState
                             aria-current={hari === data.rentang ? 'page' : undefined}
-                            className={`flex min-h-10 items-center rounded-md px-3 text-xs font-bold transition-colors md:min-h-8 ${hari === data.rentang ? 'bg-green text-white' : 'text-ink-mid hover:bg-cream'}`}
+                            className={`flex min-h-10 items-center rounded-md px-3 text-xs font-bold transition-colors md:min-h-8 ${hari === data.rentang ? 'bg-primary text-primary-foreground' : 'text-ink-mid hover:bg-accent'}`}
                         >
                             {hari} hari
                         </Link>

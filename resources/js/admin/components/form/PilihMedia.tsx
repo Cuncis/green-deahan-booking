@@ -98,14 +98,14 @@ export default function PilihMedia({ terbuka, onTutup, onPilih, terpilih = null 
                                 onClick={() => onPilih(media)}
                                 className={cn(
                                     'group relative block w-full overflow-hidden rounded-xl border bg-muted text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                                    terpilih === media.path ? 'border-green ring-2 ring-green' : 'border-border hover:border-green',
+                                    terpilih === media.path ? 'border-primary ring-2 ring-primary' : 'border-border hover:border-primary',
                                 )}
                                 aria-label={`Pilih ${media.nama}`}
                                 aria-pressed={terpilih === media.path}
                             >
                                 <img src={media.url} alt="" loading="lazy" className="aspect-square w-full object-cover" />
                                 {terpilih === media.path && (
-                                    <span className="absolute right-2 top-2 flex size-6 items-center justify-center rounded-full bg-green text-white">
+                                    <span className="absolute right-2 top-2 flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground">
                                         <Check className="size-4" aria-hidden="true" />
                                     </span>
                                 )}

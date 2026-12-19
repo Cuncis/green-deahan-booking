@@ -73,7 +73,7 @@ export default function Index({ lapangan, batasLapangan, jumlahLapangan, paketUp
                         aria-valuemax={batasLapangan}
                         aria-label="Kuota lapangan terpakai"
                     >
-                        <div className={`h-full rounded-full ${penuh ? 'bg-amber' : 'bg-green'}`} style={{ width: `${Math.min(100, (jumlahLapangan / Math.max(1, batasLapangan)) * 100)}%` }} />
+                        <div className={`h-full rounded-full ${penuh ? 'bg-amber' : 'bg-primary'}`} style={{ width: `${Math.min(100, (jumlahLapangan / Math.max(1, batasLapangan)) * 100)}%` }} />
                     </div>
                 </Card>
             )}

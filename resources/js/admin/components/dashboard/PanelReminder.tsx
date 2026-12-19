@@ -39,7 +39,7 @@ export default function PanelReminder({ reminder }: { reminder: ReminderRingkas[
     return (
         <Card id="reminder" className="mb-6 scroll-mt-24 overflow-hidden">
             <CardHeader className="border-b border-border py-4">
-                <CardTitle className="text-xs uppercase tracking-wide text-green">Reminder Otomatis</CardTitle>
+                <CardTitle>Reminder Otomatis</CardTitle>
             </CardHeader>
             {reminder.length === 0 ? (
                 <p className="px-5 py-6 text-center text-sm text-muted-foreground">Belum ada reminder.</p>

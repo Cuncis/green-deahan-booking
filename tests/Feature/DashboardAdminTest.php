@@ -43,6 +43,18 @@ class DashboardAdminTest extends TestCase
         return $this->actingAs($user)->get('/admin'.($query ? '?'.http_build_query($query) : ''))->assertOk();
     }
 
+    public function test_dashboard_tenant_memakai_tema_duralux_di_semua_paket(): void
+    {
+        foreach (['basic', 'pro', 'premium'] as $paket) {
+            $this->tenant()->update(['paket' => $paket]);
+
+            $this->dashboard()
+                ->assertSee('data-area="admin"', false)
+                ->assertSee('data-tema="duralux"', false)
+                ->assertSee('<meta name="theme-color" content="#F0F2F8">', false);
+        }
+    }
+
     private function buatBooking(Tenant $tenant, array $slotOverride = [], array $bookingOverride = []): Booking
     {
         $cabang = Cabang::factory()->create(['tenant_id' => $tenant->id]);

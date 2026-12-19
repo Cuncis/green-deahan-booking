@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 @php($area = $page['props']['area'] ?? 'admin')
-<html lang="id" data-area="{{ $area }}">
+<html lang="id" data-area="{{ $area }}" data-tema="duralux">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <meta name="robots" content="noindex, nofollow">
-        <meta name="theme-color" content="{{ $area === 'superadmin' ? '#F0F2F8' : '#F5F0E8' }}">
+        <meta name="theme-color" content="#F0F2F8">
 
         <title inertia>Admin Green Deahan Sport</title>
 

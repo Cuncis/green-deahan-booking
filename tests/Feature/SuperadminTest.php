@@ -33,6 +33,15 @@ class SuperadminTest extends TestCase
         $response->assertSee('Semua Tenant');
     }
 
+    public function test_dashboard_superadmin_memakai_tema_duralux(): void
+    {
+        $this->actingAs($this->superadmin())
+            ->get('http://platform-owner.test/superadmin')
+            ->assertOk()
+            ->assertSee('data-area="superadmin"', false)
+            ->assertSee('data-tema="duralux"', false);
+    }
+
     public function test_superadmin_melihat_semua_tenant_lintas_paket(): void
     {
         $superadmin = $this->superadmin();

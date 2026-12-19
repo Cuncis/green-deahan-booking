@@ -44,7 +44,7 @@ function PerbandinganCabang({ data }: { data: NonNullable<Props['perbandinganCab
     return (
         <Card id="analitik" className="mb-6 scroll-mt-24 overflow-hidden">
             <CardHeader className="border-b border-border py-4">
-                <CardTitle className="flex items-center gap-2 text-xs uppercase tracking-wide text-green">
+                <CardTitle className="flex items-center gap-2">
                     <Trophy className="size-4" aria-hidden="true" />
                     Perbandingan Performa Cabang
                 </CardTitle>
@@ -84,7 +84,7 @@ function PerbandinganCabang({ data }: { data: NonNullable<Props['perbandinganCab
                     <ol className="divide-y divide-cream md:hidden">
                         {data.map((item, index) => (
                             <li key={item.nama} className="flex items-center gap-3 px-4 py-3.5">
-                                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-green-pale text-sm font-bold text-green">#{index + 1}</span>
+                                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-pale text-sm font-bold text-primary">#{index + 1}</span>
                                 <div className="min-w-0 flex-1">
                                     <div className="truncate font-bold">{item.nama}</div>
                                     <div className="text-xs text-muted-foreground">
@@ -107,7 +107,7 @@ const WARNA_TIER: Record<string, string> = { bronze: 'text-brown', silver: 'text
 function PanelMembership({ data }: { data: NonNullable<Props['membership']> }) {
     return (
         <Card id="membership" className="mb-6 scroll-mt-24 p-5">
-            <div className="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-green">
+            <div className="mb-4 flex items-center gap-2 text-base font-bold text-ink">
                 <Crown className="size-4" aria-hidden="true" />
                 Membership Tiers
             </div>

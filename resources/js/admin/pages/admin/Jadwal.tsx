@@ -225,7 +225,7 @@ export default function Jadwal(props: Props) {
                                 aria-pressed={dipilih}
                                 className={cn(
                                     'min-w-[4.5rem] shrink-0 snap-start rounded-xl border px-2 py-2.5 text-center transition-colors md:min-w-0',
-                                    dipilih ? 'border-primary bg-green-pale' : 'border-border hover:border-sand',
+                                    dipilih ? 'border-primary bg-primary-pale' : 'border-border hover:border-sand',
                                 )}
                             >
                                 <div className="text-xs uppercase tracking-wide text-muted-foreground">{hari.hari}</div>
@@ -241,7 +241,7 @@ export default function Jadwal(props: Props) {
 
             <Card className="overflow-hidden">
                 <CardHeader className="border-b border-border py-4">
-                    <CardTitle className="text-xs uppercase tracking-wide text-green">Slot {props.labelTanggal}</CardTitle>
+                    <CardTitle>Slot {props.labelTanggal}</CardTitle>
                 </CardHeader>
                 {props.slot.length === 0 ? (
                     <p className="px-5 py-6 text-center text-sm text-muted-foreground">Belum ada slot di tanggal ini. Pakai tombol Generate Slot untuk membuatnya.</p>

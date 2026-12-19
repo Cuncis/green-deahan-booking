@@ -77,7 +77,7 @@ export default function Promo({ promo, bawaan }: Props) {
 
             <Card className="overflow-hidden">
                 <CardHeader className="border-b border-border py-4">
-                    <CardTitle className="text-xs uppercase tracking-wide text-green">Kode Promo</CardTitle>
+                    <CardTitle>Kode Promo</CardTitle>
                 </CardHeader>
                 {promo.length === 0 ? (
                     <p className="px-5 py-6 text-center text-sm text-muted-foreground">Belum ada kode promo.</p>

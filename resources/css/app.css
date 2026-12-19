@@ -5,10 +5,10 @@
 
 /*
  * Admin palette (tailwind.config.js reads these as "R G B" channels).
- * :root is the original cream and green palette used by tenant admin, the
- * booking page and Blade views. The superadmin area (html[data-area],
- * set in admin.blade.php and AdminLayout) uses a cool grey and blue palette
- * modelled on the Duralux dashboard.
+ * :root is the original cream and green palette used by the booking page
+ * and Blade views. The React admin (tenant admin and superadmin, both
+ * rendered by admin.blade.php with html[data-tema="duralux"]) uses a cool
+ * grey and blue palette modelled on the Duralux dashboard.
  */
 @layer base {
     :root {
@@ -54,7 +54,7 @@
         --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.05);
     }
 
-    html[data-area="superadmin"] {
+    html[data-tema="duralux"] {
         --c-cream: 240 242 248;
         --c-cream-dark: 234 235 239;
         --c-cream-deep: 229 231 235;
@@ -150,13 +150,13 @@
 }
 
 /*
- * Superadmin (Duralux style) for the shared shadcn parts. They carry
+ * Admin (Duralux style) for the shared shadcn parts. They carry
  * data-slot attributes (components/ui/*), so these rules only restyle
- * them inside html[data-area="superadmin"]; tenant admin is untouched.
+ * them inside html[data-tema="duralux"] (the React admin only).
  * The selectors outrank single Tailwind utilities passed in by pages.
  */
 @layer components {
-    html[data-area="superadmin"] [data-slot="card-title"] {
+    html[data-tema="duralux"] [data-slot="card-title"] {
         font-size: 1rem;
         font-weight: 700;
         line-height: 1.35;
@@ -165,21 +165,21 @@
         color: rgb(var(--c-ink));
     }
 
-    html[data-area="superadmin"] [data-slot="card-header"].border-b {
+    html[data-tema="duralux"] [data-slot="card-header"].border-b {
         min-height: 70px;
         justify-content: center;
         padding: 1rem 25px;
     }
 
-    html[data-area="superadmin"] [data-slot="card-header"].border-b.flex-row {
+    html[data-tema="duralux"] [data-slot="card-header"].border-b.flex-row {
         justify-content: space-between;
     }
 
-    html[data-area="superadmin"] [data-slot="table-header"] {
+    html[data-tema="duralux"] [data-slot="table-header"] {
         background: transparent;
     }
 
-    html[data-area="superadmin"] [data-slot="table-head"] {
+    html[data-tema="duralux"] [data-slot="table-head"] {
         height: 42px;
         padding: 8px 15px;
         font-size: 10px;
@@ -189,30 +189,30 @@
         color: rgb(var(--c-ink));
     }
 
-    html[data-area="superadmin"] [data-slot="table-cell"] {
+    html[data-tema="duralux"] [data-slot="table-cell"] {
         padding: 15px;
         color: rgb(var(--c-ink));
     }
 
-    html[data-area="superadmin"] [data-slot="table-head"]:first-child,
-    html[data-area="superadmin"] [data-slot="table-cell"]:first-child {
+    html[data-tema="duralux"] [data-slot="table-head"]:first-child,
+    html[data-tema="duralux"] [data-slot="table-cell"]:first-child {
         padding-left: 25px;
     }
 
-    html[data-area="superadmin"] [data-slot="table-head"]:last-child,
-    html[data-area="superadmin"] [data-slot="table-cell"]:last-child {
+    html[data-tema="duralux"] [data-slot="table-head"]:last-child,
+    html[data-tema="duralux"] [data-slot="table-cell"]:last-child {
         padding-right: 25px;
     }
 
-    html[data-area="superadmin"] [data-slot="table-row"] {
+    html[data-tema="duralux"] [data-slot="table-row"] {
         border-color: rgb(var(--c-border));
     }
 
-    html[data-area="superadmin"] [data-slot="table-row"]:hover {
+    html[data-tema="duralux"] [data-slot="table-row"]:hover {
         background-color: rgb(244 244 249);
     }
 
-    html[data-area="superadmin"] [data-slot="badge"] {
+    html[data-tema="duralux"] [data-slot="badge"] {
         border-radius: 4px;
         padding: 3px 7px;
         font-size: 11px;
@@ -220,7 +220,7 @@
         line-height: 1.35;
     }
 
-    html[data-area="superadmin"] [data-slot="button"]:not([data-variant="ghost"]):not([data-variant="link"]) {
+    html[data-tema="duralux"] [data-slot="button"]:not([data-variant="ghost"]):not([data-variant="link"]) {
         border-radius: 5px;
         font-size: 11px;
         font-weight: 700;
@@ -228,30 +228,30 @@
         text-transform: uppercase;
     }
 
-    html[data-area="superadmin"] [data-slot="button"][data-variant="default"] {
+    html[data-tema="duralux"] [data-slot="button"][data-variant="default"] {
         box-shadow: 0 6px 12px -4px rgb(52 84 209 / 0.35);
     }
 
-    html[data-area="superadmin"] [data-slot="input"] {
+    html[data-tema="duralux"] [data-slot="input"] {
         border-radius: 5px;
         border-color: rgb(var(--c-border));
         box-shadow: none;
         color: rgb(var(--c-ink));
     }
 
-    html[data-area="superadmin"] [data-slot="input"]:focus,
-    html[data-area="superadmin"] [data-slot="input"]:focus-visible {
+    html[data-tema="duralux"] [data-slot="input"]:focus,
+    html[data-tema="duralux"] [data-slot="input"]:focus-visible {
         border-color: rgb(var(--c-primary));
     }
 
-    html[data-area="superadmin"] [data-slot="label"] {
+    html[data-tema="duralux"] [data-slot="label"] {
         font-size: 12px;
         font-weight: 600;
         color: rgb(var(--c-ink));
     }
 
     @media (min-width: 768px) {
-        html[data-area="superadmin"] [data-slot="input"] {
+        html[data-tema="duralux"] [data-slot="input"] {
             font-size: 13px;
         }
     }

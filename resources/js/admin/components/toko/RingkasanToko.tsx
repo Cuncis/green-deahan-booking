@@ -16,11 +16,11 @@ export default function RingkasanToko({ data, pesananUrl }: { data: DataRingkasa
     return (
         <Card className="mb-6 overflow-hidden">
             <CardHeader className="flex-row items-center justify-between gap-3 border-b border-border py-4">
-                <CardTitle className="flex items-center gap-2 text-xs uppercase tracking-wide text-green">
+                <CardTitle className="flex items-center gap-2">
                     <ShoppingBag className="size-4" aria-hidden="true" />
                     Toko Online
                 </CardTitle>
-                <Link href={pesananUrl} className="inline-flex min-h-10 items-center gap-1 text-xs font-semibold text-plum hover:underline">
+                <Link href={pesananUrl} className="inline-flex min-h-10 items-center gap-1 text-[13px] font-semibold text-primary hover:underline">
                     Pesanan toko
                     <ArrowRight className="size-3.5" />
                 </Link>

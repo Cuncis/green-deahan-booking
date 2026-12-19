@@ -58,7 +58,7 @@ export default function PanelStaf({ staf }: { staf: StafRingkas[] }) {
     return (
         <Card id="staf" className="mb-6 scroll-mt-24 overflow-hidden">
             <CardHeader className="flex-row items-center justify-between gap-3 border-b border-border py-3">
-                <CardTitle className="text-xs uppercase tracking-wide text-green">Staf & Operator</CardTitle>
+                <CardTitle>Staf & Operator</CardTitle>
                 <Button
                     size="sm"
                     variant="outline"
