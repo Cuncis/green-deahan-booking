@@ -84,6 +84,30 @@ class SettingsAdminControllerTest extends TestCase
         $this->assertSame('23:00', $cabang->jam_tutup);
     }
 
+    public function test_jam_operasional_setengah_jam_dari_pilihan_dropdown_tersimpan(): void
+    {
+        $tenant = $this->tenant();
+        $user = $this->staf($tenant);
+        $cabang = Cabang::factory()->create(['tenant_id' => $tenant->id, 'jam_buka' => '08:00', 'jam_tutup' => '22:00']);
+
+        $this->actingAs($user)->put(route('admin.pengaturan.update'), [
+            'nama_bisnis' => $tenant->nama_bisnis,
+            'whatsapp_admin' => '628111222333',
+            'warna_utama' => '#123456',
+            'jam_buka' => '06:30',
+            'jam_tutup' => '23:30',
+        ])->assertSessionHasNoErrors();
+
+        $cabang->refresh();
+        $this->assertSame('06:30', substr($cabang->jam_buka, 0, 5));
+        $this->assertSame('23:30', substr($cabang->jam_tutup, 0, 5));
+
+        $this->actingAs($user)->get(route('admin.pengaturan'))->assertInertia(fn ($page) => $page
+            ->where('cabang.0.jam_buka', '06:30')
+            ->where('cabang.0.jam_tutup', '23:30')
+        );
+    }
+
     public function test_admin_bisa_upload_logo(): void
     {
         Storage::fake('public');

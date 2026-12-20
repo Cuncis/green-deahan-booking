@@ -2,6 +2,7 @@ import { Head, useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 import Field from '../../components/form/Field';
 import UnggahFoto from '../../components/form/UnggahFoto';
+import JamOperasional from '../../components/form/JamOperasional';
 import AdminLayout from '../../components/layout/AdminLayout';
 import { Button } from '../../components/ui/button';
 import { Card, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
@@ -96,11 +97,12 @@ export default function Pengaturan({ profil, halaman, pilihanFasilitas, pilihanS
         form.setData('fasilitas', form.data.fasilitas.includes(kunci) ? form.data.fasilitas.filter((item) => item !== kunci) : [...form.data.fasilitas, kunci]);
     const errors = form.errors as Record<string, string | undefined>;
 
+    // Functional update: JamOperasional can change two fields in a row (presets).
     const ubahCabang = (id: string, kolom: keyof DataCabang[string], nilai: string) =>
-        form.setData('cabang', {
-            ...form.data.cabang,
-            [id]: { ...form.data.cabang[id], [kolom]: nilai },
-        });
+        form.setData((data) => ({
+            ...data,
+            cabang: { ...data.cabang, [id]: { ...data.cabang[id], [kolom]: nilai } },
+        }));
 
     const simpan = (event: FormEvent) => {
         event.preventDefault();
@@ -254,24 +256,16 @@ export default function Pengaturan({ profil, halaman, pilihanFasilitas, pilihanS
                                     <Field id={`cabang-${id}-alamat`} label="Alamat" error={galat('alamat')} wajib className="md:col-span-2">
                                         <Input id={`cabang-${id}-alamat`} value={data.alamat} onChange={(event) => ubahCabang(id, 'alamat', event.target.value)} required />
                                     </Field>
-                                    <Field id={`cabang-${id}-buka`} label="Jam buka" error={galat('jam_buka')} wajib>
-                                        <Input
-                                            id={`cabang-${id}-buka`}
-                                            type="time"
-                                            value={data.jam_buka}
-                                            onChange={(event) => ubahCabang(id, 'jam_buka', event.target.value)}
-                                            required
+                                    <div className="md:col-span-2">
+                                        <JamOperasional
+                                            id={`cabang-${id}`}
+                                            buka={data.jam_buka}
+                                            tutup={data.jam_tutup}
+                                            onUbah={(kolom, nilai) => ubahCabang(id, kolom, nilai)}
+                                            errorBuka={galat('jam_buka')}
+                                            errorTutup={galat('jam_tutup')}
                                         />
-                                    </Field>
-                                    <Field id={`cabang-${id}-tutup`} label="Jam tutup" error={galat('jam_tutup')} wajib>
-                                        <Input
-                                            id={`cabang-${id}-tutup`}
-                                            type="time"
-                                            value={data.jam_tutup}
-                                            onChange={(event) => ubahCabang(id, 'jam_tutup', event.target.value)}
-                                            required
-                                        />
-                                    </Field>
+                                    </div>
                                 </div>
                             </Card>
                         );
@@ -290,12 +284,16 @@ export default function Pengaturan({ profil, halaman, pilihanFasilitas, pilihanS
                                 <Input id="kota" value={form.data.kota} onChange={(event) => form.setData('kota', event.target.value)} />
                             </Field>
                             <div className="hidden sm:block" />
-                            <Field id="jam-buka" label="Jam buka" error={errors.jam_buka} wajib>
-                                <Input id="jam-buka" type="time" value={form.data.jam_buka} onChange={(event) => form.setData('jam_buka', event.target.value)} required />
-                            </Field>
-                            <Field id="jam-tutup" label="Jam tutup" error={errors.jam_tutup} wajib>
-                                <Input id="jam-tutup" type="time" value={form.data.jam_tutup} onChange={(event) => form.setData('jam_tutup', event.target.value)} required />
-                            </Field>
+                            <div className="col-span-2">
+                                <JamOperasional
+                                    id="jam"
+                                    buka={form.data.jam_buka}
+                                    tutup={form.data.jam_tutup}
+                                    onUbah={(kolom, nilai) => form.setData(kolom, nilai)}
+                                    errorBuka={errors.jam_buka}
+                                    errorTutup={errors.jam_tutup}
+                                />
+                            </div>
                         </div>
                     </Card>
                 )}
