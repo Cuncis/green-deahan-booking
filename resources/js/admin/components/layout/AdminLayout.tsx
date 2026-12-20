@@ -213,9 +213,13 @@ function IsiSidebar({ navigasi, url, onPilih }: { navigasi: NavGrup[]; url: stri
     return (
         <div className="flex h-full flex-col">
             <div className="flex h-20 shrink-0 items-center gap-3 border-b border-border px-[30px] pr-14 md:pr-[30px]">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-sm font-extrabold text-primary-foreground" aria-hidden="true">
-                    {area === 'superadmin' ? 'GD' : inisial(namaBrand)}
-                </span>
+                {area === 'superadmin' ? (
+                    <img src="/favicon-192.png" alt="" width={36} height={36} className="size-9 shrink-0 object-contain" />
+                ) : (
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-sm font-extrabold text-primary-foreground" aria-hidden="true">
+                        {inisial(namaBrand)}
+                    </span>
+                )}
                 <div className="min-w-0 leading-tight">
                     <div className="truncate text-[15px] font-bold text-ink" title={namaBrand}>
                         {namaBrand}
