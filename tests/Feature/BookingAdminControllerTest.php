@@ -257,6 +257,24 @@ class BookingAdminControllerTest extends TestCase
         );
     }
 
+    public function test_daftar_booking_bisa_difilter_tanggal_dari_kalender(): void
+    {
+        $tenant = $this->tenant();
+        $user = $this->staf($tenant);
+        $besok = now()->addDay()->toDateString();
+        $bookingBesok = $this->buatBooking($tenant, ['tanggal' => $besok]);
+        $this->buatBooking($tenant, ['tanggal' => now()->addDays(3)->toDateString()]);
+
+        // Kalender PilihTanggal mengirim tanggal dalam format YYYY-MM-DD.
+        $response = $this->actingAs($user)->get(route('admin.booking', ['tanggal' => $besok]));
+
+        $response->assertInertia(fn (Assert $page) => $page
+            ->where('booking.total', 1)
+            ->where('booking.data.0.id', $bookingBesok->id)
+            ->where('filter.tanggal', $besok)
+        );
+    }
+
     public function test_daftar_booking_bisa_dicari_lewat_kode_booking(): void
     {
         $tenant = $this->tenant();

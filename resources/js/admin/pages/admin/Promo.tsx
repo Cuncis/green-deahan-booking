@@ -2,6 +2,7 @@ import { Head, useForm } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import Field from '../../components/form/Field';
+import PilihTanggal from '../../components/form/PilihTanggal';
 import AdminLayout from '../../components/layout/AdminLayout';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
@@ -185,23 +186,18 @@ export default function Promo({ promo, bawaan }: Props) {
                                 />
                             </Field>
                         </div>
-                        <div className="grid grid-cols-2 gap-3">
+                        <div className="grid gap-3 sm:grid-cols-2 sm:items-start">
                             <Field id="promo-mulai" label="Mulai" error={form.errors.tanggal_mulai}>
-                                <Input
-                                    id="promo-mulai"
-                                    type="date"
-                                    value={form.data.tanggal_mulai}
-                                    onChange={(event) => form.setData('tanggal_mulai', event.target.value)}
-                                    required
-                                />
+                                <PilihTanggal id="promo-mulai" wajib menyatu value={form.data.tanggal_mulai} onChange={(tanggal) => form.setData('tanggal_mulai', tanggal ?? '')} />
                             </Field>
                             <Field id="promo-berakhir" label="Berakhir" error={form.errors.tanggal_berakhir}>
-                                <Input
+                                <PilihTanggal
                                     id="promo-berakhir"
-                                    type="date"
+                                    wajib
+                                    menyatu
+                                    min={form.data.tanggal_mulai || null}
                                     value={form.data.tanggal_berakhir}
-                                    onChange={(event) => form.setData('tanggal_berakhir', event.target.value)}
-                                    required
+                                    onChange={(tanggal) => form.setData('tanggal_berakhir', tanggal ?? '')}
                                 />
                             </Field>
                         </div>

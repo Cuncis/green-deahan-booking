@@ -24,11 +24,19 @@ DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 
 /** On phones the dialog sits at the bottom like a sheet (easy to reach with a thumb); centered from sm up. */
 const DialogContent = React.forwardRef<React.ElementRef<typeof DialogPrimitive.Content>, React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>>(
-    ({ className, children, ...props }, ref) => (
+    ({ className, children, onEscapeKeyDown, ...props }, ref) => (
         <DialogPortal>
             <DialogOverlay />
             <DialogPrimitive.Content
                 ref={ref}
+                onEscapeKeyDown={(event) => {
+                    // Escape inside an open date calendar (PilihTanggal) closes only the calendar, not the dialog.
+                    if (event.target instanceof Element && event.target.closest('[data-kalender-terbuka]')) {
+                        event.preventDefault();
+                        return;
+                    }
+                    onEscapeKeyDown?.(event);
+                }}
                 className={cn(
                     'fixed inset-x-0 bottom-0 z-50 flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-2xl border border-border bg-card shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom sm:inset-auto sm:left-1/2 sm:top-1/2 sm:max-w-lg sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:data-[state=closed]:slide-out-to-bottom-0 sm:data-[state=open]:slide-in-from-bottom-0 sm:data-[state=closed]:zoom-out-95 sm:data-[state=open]:zoom-in-95',
                     className,

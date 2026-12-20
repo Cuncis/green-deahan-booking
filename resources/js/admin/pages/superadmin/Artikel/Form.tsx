@@ -3,6 +3,7 @@ import { ExternalLink } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import Field from '../../../components/form/Field';
 import UnggahFoto from '../../../components/form/UnggahFoto';
+import PilihTanggal from '../../../components/form/PilihTanggal';
 import AdminLayout from '../../../components/layout/AdminLayout';
 import { Button } from '../../../components/ui/button';
 import { Card, CardDescription, CardHeader, CardTitle } from '../../../components/ui/card';
@@ -171,13 +172,7 @@ export default function Form({ artikel, kategoriDipakai, tanggalHariIni, simpanU
                                 </datalist>
                             </Field>
                             <Field id="tanggal" label="Tanggal terbit" error={form.errors.tanggal_terbit} wajib>
-                                <Input
-                                    id="tanggal"
-                                    type="date"
-                                    value={form.data.tanggal_terbit}
-                                    onChange={(event) => form.setData('tanggal_terbit', event.target.value)}
-                                    required
-                                />
+                                <PilihTanggal id="tanggal" wajib value={form.data.tanggal_terbit} onChange={(tanggal) => form.setData('tanggal_terbit', tanggal ?? '')} />
                             </Field>
                             {edit && (
                                 <Field id="status" label="Status" error={form.errors.status_aktif}>

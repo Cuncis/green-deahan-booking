@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react';
 import AksiKartu from '../../../components/AksiKartu';
 import Field from '../../../components/form/Field';
 import KonfirmasiDialog from '../../../components/KonfirmasiDialog';
+import PilihTanggal from '../../../components/form/PilihTanggal';
 import AdminLayout from '../../../components/layout/AdminLayout';
 import { Button } from '../../../components/ui/button';
 import { Card, CardHeader, CardTitle } from '../../../components/ui/card';
@@ -267,12 +268,19 @@ export default function PromoPage({ promo }: { promo: Promo[] }) {
                                 <Input id="promo-kuota" placeholder="100" {...angka('quota')} />
                             </Field>
                         </div>
-                        <div className="grid grid-cols-2 gap-3">
+                        <div className="grid gap-3 sm:grid-cols-2 sm:items-start">
                             <Field id="promo-mulai" label="Mulai" error={form.errors.starts_on}>
-                                <Input id="promo-mulai" type="date" value={String(form.data.starts_on)} onChange={(event) => form.setData('starts_on', event.target.value)} />
+                                <PilihTanggal id="promo-mulai" menyatu placeholder="Langsung berlaku" value={String(form.data.starts_on) || null} onChange={(tanggal) => form.setData('starts_on', tanggal ?? '')} />
                             </Field>
                             <Field id="promo-akhir" label="Berakhir" error={form.errors.ends_on}>
-                                <Input id="promo-akhir" type="date" value={String(form.data.ends_on)} onChange={(event) => form.setData('ends_on', event.target.value)} />
+                                <PilihTanggal
+                                    id="promo-akhir"
+                                    menyatu
+                                    placeholder="Tanpa batas"
+                                    min={String(form.data.starts_on) || null}
+                                    value={String(form.data.ends_on) || null}
+                                    onChange={(tanggal) => form.setData('ends_on', tanggal ?? '')}
+                                />
                             </Field>
                         </div>
                         {persen && form.data.value !== '' && form.data.max_discount === '' && Number(form.data.value) >= 50 && (

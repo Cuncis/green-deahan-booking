@@ -2,6 +2,7 @@ import { Head, router } from '@inertiajs/react';
 import { Download, RotateCcw, Search } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import DaftarBooking, { type BookingRingkas } from '../../components/booking/DaftarBooking';
+import PilihTanggal from '../../components/form/PilihTanggal';
 import AdminLayout from '../../components/layout/AdminLayout';
 import Pagination, { type Paginated } from '../../components/Pagination';
 import { Button } from '../../components/ui/button';
@@ -111,16 +112,7 @@ export default function Booking({ booking, daftarLapangan, filter, exportUrl }: 
                     </div>
                     <div className="space-y-1.5">
                         <Label htmlFor="filter-tanggal">Tanggal</Label>
-                        <Input
-                            id="filter-tanggal"
-                            type="date"
-                            value={filter.tanggal ?? ''}
-                            onChange={(event) =>
-                                terapkan({
-                                    tanggal: event.target.value || null,
-                                })
-                            }
-                        />
+                        <PilihTanggal id="filter-tanggal" value={filter.tanggal} onChange={(tanggal) => terapkan({ tanggal })} />
                     </div>
                     <div className="col-span-2 space-y-1.5 md:col-span-1">
                         <Label htmlFor="filter-lapangan">Lapangan</Label>

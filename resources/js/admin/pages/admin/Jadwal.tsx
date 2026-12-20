@@ -2,6 +2,7 @@ import { Head, router, useForm } from '@inertiajs/react';
 import { ChevronLeft, ChevronRight, Pencil, Plus, Power } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import Field from '../../components/form/Field';
+import PilihTanggal from '../../components/form/PilihTanggal';
 import AdminLayout from '../../components/layout/AdminLayout';
 import { Badge, type BadgeProps } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
@@ -329,23 +330,18 @@ export default function Jadwal(props: Props) {
                                 </SelectContent>
                             </Select>
                         </Field>
-                        <div className="grid grid-cols-2 gap-3">
+                        <div className="grid gap-3 sm:grid-cols-2 sm:items-start">
                             <Field id="gen-mulai" label="Dari tanggal" error={formGenerate.errors.tanggal_mulai}>
-                                <Input
-                                    id="gen-mulai"
-                                    type="date"
-                                    value={formGenerate.data.tanggal_mulai}
-                                    onChange={(event) => formGenerate.setData('tanggal_mulai', event.target.value)}
-                                    required
-                                />
+                                <PilihTanggal id="gen-mulai" wajib menyatu value={formGenerate.data.tanggal_mulai} onChange={(tanggal) => formGenerate.setData('tanggal_mulai', tanggal ?? '')} />
                             </Field>
                             <Field id="gen-selesai" label="Sampai tanggal" error={formGenerate.errors.tanggal_selesai}>
-                                <Input
+                                <PilihTanggal
                                     id="gen-selesai"
-                                    type="date"
+                                    wajib
+                                    menyatu
+                                    min={formGenerate.data.tanggal_mulai || null}
                                     value={formGenerate.data.tanggal_selesai}
-                                    onChange={(event) => formGenerate.setData('tanggal_selesai', event.target.value)}
-                                    required
+                                    onChange={(tanggal) => formGenerate.setData('tanggal_selesai', tanggal ?? '')}
                                 />
                             </Field>
                         </div>
