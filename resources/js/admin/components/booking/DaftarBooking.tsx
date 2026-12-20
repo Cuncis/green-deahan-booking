@@ -1,5 +1,6 @@
 import { Link, router } from '@inertiajs/react';
-import { ArrowRight, CalendarCheck, Check, MessageCircle, X } from 'lucide-react';
+import { ArrowRight, CalendarCheck, Check, X } from 'lucide-react';
+import WhatsAppIcon from '../../../components/fuzio/elements/WhatsAppIcon';
 import { useState } from 'react';
 import { rupiah } from '../../lib/format';
 import { bukaChatWhatsApp } from '../../lib/whatsapp';
@@ -34,10 +35,16 @@ function AksiBooking({ booking, onBatalkan }: { booking: BookingRingkas; onBatal
 
     return (
         <div className="flex flex-wrap items-center gap-1.5">
-            <Button size="sm" onClick={() => bukaChatWhatsApp(booking.waUrl)} aria-label={`Chat WhatsApp ${booking.customer}`}>
-                <MessageCircle />
+            {/* WhatsApp-style green with white text. #25D366 itself is only 1.98:1 with white, so the fill is a deeper WhatsApp green (4.8:1). */}
+            <button
+                type="button"
+                onClick={() => bukaChatWhatsApp(booking.waUrl)}
+                aria-label={`Chat WhatsApp ${booking.customer}`}
+                className="inline-flex h-11 items-center gap-1.5 rounded-full bg-[#198347] px-3.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#107038] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2 md:h-8"
+            >
+                <WhatsAppIcon size={16} />
                 Chat
-            </Button>
+            </button>
             {booking.bisaDikonfirmasi && (
                 <Button
                     size="sm"
