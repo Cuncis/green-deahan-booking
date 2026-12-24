@@ -2,6 +2,7 @@ import '../../../css/booking-halaman.css';
 import { Head } from '@inertiajs/react';
 import { ArrowUp, BellRing, CalendarCheck, ChevronDown, Clock, CreditCard, Mail, MapPin, MessageCircle, ShieldCheck, Tags, Wallet } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from 'react';
+import IsiLogo from '../components/halaman/IsiLogo';
 import { GambarLapangan, IkonFasilitas, ikonSosmed, LABEL_SOSMED, WARNA_SOSMED } from '../components/halaman/Ikon';
 import JalurBooking from '../components/halaman/JalurBooking';
 import KarouselUlasan from '../components/halaman/KarouselUlasan';
@@ -61,7 +62,7 @@ function Logo({ bisnis, className }: { bisnis: Bisnis; className: string }) {
     return (
         <>
             <span className="logo-ikon" aria-hidden="true">
-                {bisnis.logoUrl ? <img src={bisnis.logoUrl} alt="" /> : bisnis.nama.charAt(0).toUpperCase()}
+                <IsiLogo url={bisnis.logoUrl} simbol={bisnis.logoSimbol} nama={bisnis.nama} />
             </span>
             <span className={className}>{bisnis.nama}</span>
         </>

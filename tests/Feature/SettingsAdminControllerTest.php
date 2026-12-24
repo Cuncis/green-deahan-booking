@@ -130,6 +130,66 @@ class SettingsAdminControllerTest extends TestCase
         $this->assertNotNull($tenant->fresh()->logo_url);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
+    private function isianMinimal(Tenant $tenant): array
+    {
+        return [
+            'nama_bisnis' => $tenant->nama_bisnis,
+            'whatsapp_admin' => '628111222333',
+            'jam_buka' => '08:00',
+            'jam_tutup' => '22:00',
+        ];
+    }
+
+    public function test_admin_bisa_pilih_logo_siap_pakai_dan_kembali_ke_huruf_awal(): void
+    {
+        Storage::fake('public');
+        $tenant = $this->tenant();
+        $user = $this->staf($tenant);
+        Cabang::factory()->create(['tenant_id' => $tenant->id]);
+        Storage::disk('public')->put('logo/lama.jpg', 'x');
+        $tenant->update(['logo_url' => 'http://localhost/storage/logo/lama.jpg']);
+
+        $this->actingAs($user)->put(route('admin.pengaturan.update'), [...$this->isianMinimal($tenant), 'logo_siap_pakai' => 'kok'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('/logo-siap-pakai/kok.svg', $tenant->fresh()->logo_url);
+        Storage::disk('public')->assertMissing('logo/lama.jpg');
+        $this->get(route('admin.pengaturan'))->assertInertia(fn ($page) => $page
+            ->where('profil.logoSiapPakai', 'kok')
+            ->has('pilihanLogo', count(Tenant::LOGO_SIAP_PAKAI)));
+        $this->get('/')->assertInertia(fn ($page) => $page
+            ->where('bisnis.logoUrl', '/logo-siap-pakai/kok.svg')
+            ->where('bisnis.logoSimbol', true));
+
+        // Simpan tanpa menyentuh logo tidak mengubah pilihan.
+        $this->put(route('admin.pengaturan.update'), $this->isianMinimal($tenant))->assertSessionHasNoErrors();
+        $this->assertSame('kok', $tenant->fresh()->logoSiapPakai());
+
+        $this->put(route('admin.pengaturan.update'), [...$this->isianMinimal($tenant), 'logo_siap_pakai' => 'huruf'])->assertSessionHasNoErrors();
+        $this->assertNull($tenant->fresh()->logo_url);
+    }
+
+    public function test_logo_siap_pakai_di_luar_daftar_ditolak(): void
+    {
+        $tenant = $this->tenant();
+        $user = $this->staf($tenant);
+        Cabang::factory()->create(['tenant_id' => $tenant->id]);
+
+        $this->actingAs($user)->put(route('admin.pengaturan.update'), [...$this->isianMinimal($tenant), 'logo_siap_pakai' => '../../rahasia'])
+            ->assertSessionHasErrors('logo_siap_pakai');
+        $this->assertNull($tenant->fresh()->logo_url);
+    }
+
+    public function test_setiap_logo_siap_pakai_punya_berkas(): void
+    {
+        foreach (array_keys(Tenant::LOGO_SIAP_PAKAI) as $kunci) {
+            $this->assertFileExists(public_path(Tenant::alamatLogoSiapPakai($kunci)));
+        }
+    }
+
     public function test_update_gagal_kalau_format_warna_tidak_valid(): void
     {
         $tenant = $this->tenant();

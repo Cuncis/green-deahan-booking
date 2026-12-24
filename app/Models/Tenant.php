@@ -76,6 +76,28 @@ class Tenant extends Model
     ];
 
     /**
+     * Logo siap pakai untuk tenant yang belum punya logo. Berkasnya di
+     * public/logo-siap-pakai/{kunci}.svg: simbol satu warna yang diwarnai
+     * di browser mengikuti warna utama tenant.
+     *
+     * @var array<string, string>
+     */
+    public const LOGO_SIAP_PAKAI = [
+        'bola' => 'Bola',
+        'kok' => 'Kok',
+        'raket' => 'Raket',
+        'padel' => 'Padel',
+        'basket' => 'Basket',
+        'voli' => 'Voli',
+        'lapangan' => 'Lapangan',
+        'perisai' => 'Perisai',
+        'piala' => 'Piala',
+        'petir' => 'Petir',
+        'api' => 'Api',
+        'mahkota' => 'Mahkota',
+    ];
+
+    /**
      * Akun media sosial yang bisa diisi tenant (kolom `sosial_media`, JSON).
      *
      * @var array<string, string>
@@ -141,6 +163,28 @@ class Tenant extends Model
     public function tagihanPerpanjangan(): HasMany
     {
         return $this->hasMany(TenantTagihanPerpanjangan::class);
+    }
+
+    /**
+     * Alamat relatif, supaya tetap benar di domain tenant mana pun.
+     */
+    public static function alamatLogoSiapPakai(string $kunci): string
+    {
+        return "/logo-siap-pakai/{$kunci}.svg";
+    }
+
+    /**
+     * Kunci logo siap pakai yang sedang dipakai, atau null kalau tenant memakai logo sendiri atau belum punya logo.
+     */
+    public function logoSiapPakai(): ?string
+    {
+        foreach (array_keys(self::LOGO_SIAP_PAKAI) as $kunci) {
+            if ($this->logo_url === self::alamatLogoSiapPakai($kunci)) {
+                return $kunci;
+            }
+        }
+
+        return null;
     }
 
     public function punyaFitur(string $namaFitur): bool

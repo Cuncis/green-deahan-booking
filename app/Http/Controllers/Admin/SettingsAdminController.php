@@ -28,6 +28,7 @@ class SettingsAdminController extends Controller
                 'email_admin' => $tenant->email_admin,
                 'warna_utama' => $tenant->warna_utama ?: '#3A6B4A',
                 'logoUrl' => $tenant->logo_url,
+                'logoSiapPakai' => $tenant->logoSiapPakai(),
             ],
             'halaman' => [
                 'deskripsi' => $tenant->deskripsi ?? '',
@@ -39,6 +40,10 @@ class SettingsAdminController extends Controller
                 'syarat_ketentuan' => $tenant->syarat_ketentuan ?? '',
                 'kebijakan_pembatalan' => $tenant->kebijakan_pembatalan ?? '',
             ],
+            'pilihanLogo' => collect(Tenant::LOGO_SIAP_PAKAI)
+                ->map(fn (string $label, string $kunci) => ['kunci' => $kunci, 'label' => $label, 'url' => Tenant::alamatLogoSiapPakai($kunci)])
+                ->values()
+                ->all(),
             'pilihanFasilitas' => collect(Tenant::DAFTAR_FASILITAS)
                 ->map(fn (string $label, string $kunci) => ['kunci' => $kunci, 'label' => $label])
                 ->values()
@@ -71,6 +76,8 @@ class SettingsAdminController extends Controller
             'email_admin' => ['nullable', 'email', 'max:255'],
             'warna_utama' => ['nullable', 'string', 'max:9', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'logo' => ['nullable', 'image', 'max:2048'],
+            // 'huruf' = tanpa logo, halaman booking menampilkan huruf awal nama bisnis.
+            'logo_siap_pakai' => ['nullable', 'string', Rule::in(['huruf', ...array_keys(Tenant::LOGO_SIAP_PAKAI)])],
             'deskripsi' => ['nullable', 'string', 'max:500'],
             'email_publik' => ['nullable', 'email', 'max:255'],
             'sosial_media' => ['nullable', 'array'],
@@ -106,6 +113,9 @@ class SettingsAdminController extends Controller
         if ($request->hasFile('logo')) {
             $this->fotoUploadService->hapus($tenant->logo_url);
             $tenant->update(['logo_url' => $this->fotoUploadService->simpan($request->file('logo'), 'logo')]);
+        } elseif ($pilihanLogo = $data['logo_siap_pakai'] ?? null) {
+            $this->fotoUploadService->hapus($tenant->logo_url);
+            $tenant->update(['logo_url' => $pilihanLogo === 'huruf' ? null : Tenant::alamatLogoSiapPakai($pilihanLogo)]);
         }
 
         if ($multiCabang) {

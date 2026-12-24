@@ -11,12 +11,10 @@ interface UnggahFotoProps {
     labelTombol?: string;
     /** Always stack preview above the button, for narrow columns. */
     bertumpuk?: boolean;
-    /** Size limit shown in the hint; keep it equal to the server rule. */
-    maksMb?: number;
 }
 
 /** Photo picker with a preview of the current or newly chosen image. */
-export default function UnggahFoto({ id, fotoSekarang, file, onPilih, labelTombol = 'Pilih foto', bertumpuk = false, maksMb = 4 }: UnggahFotoProps) {
+export default function UnggahFoto({ id, fotoSekarang, file, onPilih, labelTombol = 'Pilih foto', bertumpuk = false }: UnggahFotoProps) {
     const [pratinjau, setPratinjau] = useState<string | null>(fotoSekarang);
 
     useEffect(() => {
@@ -52,7 +50,7 @@ export default function UnggahFoto({ id, fotoSekarang, file, onPilih, labelTombo
                     </label>
                 </Button>
                 <input id={id} type="file" accept="image/*" className="sr-only" onChange={(event) => onPilih(event.target.files?.[0] ?? null)} />
-                <p className="max-w-xs truncate text-xs text-muted-foreground">{file ? file.name : `JPG atau PNG, maksimal ${maksMb} MB.`}</p>
+                <p className="max-w-xs truncate text-xs text-muted-foreground">{file ? file.name : 'JPG atau PNG, maksimal 4 MB.'}</p>
             </div>
         </div>
     );

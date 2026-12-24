@@ -1,6 +1,8 @@
 export interface Bisnis {
     nama: string;
     logoUrl: string | null;
+    /** True for a ready-made logo: a one-color symbol, tinted with the tenant's accent text color. */
+    logoSimbol: boolean;
     warnaUtama: string;
     whatsapp: string | null;
     deskripsi: string | null;

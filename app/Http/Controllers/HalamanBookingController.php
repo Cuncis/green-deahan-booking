@@ -44,6 +44,7 @@ class HalamanBookingController extends Controller
             'bisnis' => [
                 'nama' => $tenant->nama_bisnis,
                 'logoUrl' => $tenant->logo_url,
+                'logoSimbol' => $tenant->logoSiapPakai() !== null,
                 'warnaUtama' => $tenant->warna_utama ?: '#3A6B4A',
                 'whatsapp' => $tenant->whatsapp_admin ? preg_replace('/\D/', '', $tenant->whatsapp_admin) : null,
                 'deskripsi' => $tenant->deskripsi,

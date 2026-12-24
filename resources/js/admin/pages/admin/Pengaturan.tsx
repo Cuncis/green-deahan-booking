@@ -8,7 +8,7 @@ import BagianPengaturan from '../../components/form/BagianPengaturan';
 import Field from '../../components/form/Field';
 import InputIkon from '../../components/form/InputIkon';
 import JamOperasional from '../../components/form/JamOperasional';
-import UnggahFoto from '../../components/form/UnggahFoto';
+import PilihLogo, { type PilihanLogo } from '../../components/form/PilihLogo';
 import AdminLayout from '../../components/layout/AdminLayout';
 import { Button } from '../../components/ui/button';
 import { Input, Textarea } from '../../components/ui/input';
@@ -38,6 +38,7 @@ interface Props {
         email_admin: string | null;
         warna_utama: string;
         logoUrl: string | null;
+        logoSiapPakai: string | null;
     };
     halaman: {
         deskripsi: string;
@@ -47,6 +48,7 @@ interface Props {
         syarat_ketentuan: string;
         kebijakan_pembatalan: string;
     };
+    pilihanLogo: PilihanLogo[];
     pilihanFasilitas: Pilihan[];
     pilihanSosialMedia: Pilihan[];
     multiCabang: boolean;
@@ -74,7 +76,7 @@ type DataCabang = Record<
  * Business profile, branding and opening hours. Multi-branch tenants edit
  * every branch; others edit the opening hours of their single branch.
  */
-export default function Pengaturan({ profil, halaman, pilihanFasilitas, pilihanSosialMedia, multiCabang, cabang, simpanUrl }: Props) {
+export default function Pengaturan({ profil, halaman, pilihanLogo, pilihanFasilitas, pilihanSosialMedia, multiCabang, cabang, simpanUrl }: Props) {
     const cabangAwal: DataCabang = Object.fromEntries(
         cabang.map((item) => [
             String(item.id),
@@ -94,6 +96,7 @@ export default function Pengaturan({ profil, halaman, pilihanFasilitas, pilihanS
         email_admin: profil.email_admin ?? '',
         warna_utama: profil.warna_utama,
         logo: null as File | null,
+        logo_siap_pakai: null as string | null,
         jam_buka: cabang[0]?.jam_buka ?? '',
         jam_tutup: cabang[0]?.jam_tutup ?? '',
         alamat: cabang[0]?.alamat ?? '',
@@ -126,7 +129,11 @@ export default function Pengaturan({ profil, halaman, pilihanFasilitas, pilihanS
 
             return multiCabang ? { ...profilBaru, cabang: dataCabang, _method: 'put' } : { ...profilBaru, jam_buka, jam_tutup, alamat, kota, _method: 'put' };
         });
-        form.post(simpanUrl, { forceFormData: true, preserveScroll: true });
+        form.post(simpanUrl, { forceFormData: true,
+            preserveScroll: true,
+            // Saved: the page now shows the logo from the server, so do not send it again next time.
+            onSuccess: () => form.setData((data) => ({ ...data, logo: null, logo_siap_pakai: null })),
+        });
     };
 
     return (
@@ -163,11 +170,8 @@ export default function Pengaturan({ profil, halaman, pilihanFasilitas, pilihanS
                     </Field>
                 </BagianPengaturan>
 
-                <BagianPengaturan ikon={Palette} judul="Tampilan" deskripsi="Logo dan warna utama yang dipakai di halaman booking." className="sm:flex sm:flex-wrap sm:gap-x-12">
-                    <Field id="logo" label="Logo" error={errors.logo}>
-                        <UnggahFoto id="logo" fotoSekarang={profil.logoUrl} file={form.data.logo} onPilih={(file) => form.setData('logo', file)} labelTombol="Pilih logo" maksMb={2} />
-                    </Field>
-                    <Field id="warna" label="Warna utama" error={errors.warna_utama} hint="Dipakai untuk tombol dan aksen di halaman booking.">
+                <BagianPengaturan ikon={Palette} judul="Tampilan" deskripsi="Logo dan warna utama yang dipakai di halaman booking.">
+                    <Field id="warna" label="Warna utama" className="col-span-full" error={errors.warna_utama} hint="Dipakai untuk tombol, aksen, dan logo siap pakai di halaman booking.">
                         <div className="flex items-center gap-3">
                             <input
                                 id="warna"
@@ -178,6 +182,20 @@ export default function Pengaturan({ profil, halaman, pilihanFasilitas, pilihanS
                             />
                             <span className="font-mono text-sm uppercase text-ink-mid">{form.data.warna_utama}</span>
                         </div>
+                    </Field>
+                    <Field id="logo" label="Logo" error={errors.logo ?? errors.logo_siap_pakai} className="col-span-full">
+                        <PilihLogo
+                            id="logo"
+                            nama={form.data.nama_bisnis}
+                            warna={form.data.warna_utama}
+                            logoUrl={profil.logoUrl}
+                            logoSiapPakai={profil.logoSiapPakai}
+                            pilihan={pilihanLogo}
+                            file={form.data.logo}
+                            siapPakai={form.data.logo_siap_pakai}
+                            onUbah={(perubahan) => form.setData((data) => ({ ...data, ...perubahan }))}
+                            maksMb={2}
+                        />
                     </Field>
                 </BagianPengaturan>
 
