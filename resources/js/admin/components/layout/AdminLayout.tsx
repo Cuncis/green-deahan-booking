@@ -41,6 +41,7 @@ import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'rea
 import { toast } from 'sonner';
 import { cn } from '../../lib/utils';
 import type { NavGrup, NavItem, SharedProps } from '../../types';
+import UbinLogo from '../UbinLogo';
 import { Badge, varianPaket } from '../ui/badge';
 import { Button } from '../ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '../ui/dropdown-menu';
@@ -93,13 +94,6 @@ const TEMA = {
     item: 'mx-[15px] rounded-[5px] px-[15px] text-[13px] font-semibold',
     ikon: 'size-[18px] [stroke-width:1.7]',
 };
-
-/** Two-letter mark for the sidebar brand, e.g. "Arena Merdeka Sport" -> "AM". */
-function inisial(nama: string): string {
-    const kata = nama.trim().split(/\s+/).filter(Boolean);
-
-    return (kata.length > 1 ? kata[0][0] + kata[1][0] : (kata[0] ?? 'GD').slice(0, 2)).toUpperCase();
-}
 
 function cocok(item: NavItem, url: string): boolean {
     if (!item.inertia || item.href.includes('#')) {
@@ -216,9 +210,13 @@ function IsiSidebar({ navigasi, url, onPilih }: { navigasi: NavGrup[]; url: stri
                 {area === 'superadmin' ? (
                     <img src="/favicon-192.png" alt="" width={36} height={36} className="size-9 shrink-0 object-contain" />
                 ) : (
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-sm font-extrabold text-primary-foreground" aria-hidden="true">
-                        {inisial(namaBrand)}
-                    </span>
+                    <UbinLogo
+                        url={tenant?.logoUrl ?? null}
+                        simbol={tenant?.logoSimbol ?? false}
+                        nama={namaBrand}
+                        warna={tenant?.warnaUtama ?? ''}
+                        className="size-10 rounded-[10px] text-lg"
+                    />
                 )}
                 <div className="min-w-0 leading-tight">
                     <div className="truncate text-[15px] font-bold text-ink" title={namaBrand}>

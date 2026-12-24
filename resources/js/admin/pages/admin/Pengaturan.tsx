@@ -170,7 +170,7 @@ export default function Pengaturan({ profil, halaman, pilihanLogo, pilihanFasili
                     </Field>
                 </BagianPengaturan>
 
-                <BagianPengaturan ikon={Palette} judul="Tampilan" deskripsi="Logo dan warna utama yang dipakai di halaman booking.">
+                <BagianPengaturan ikon={Palette} judul="Tampilan" deskripsi="Logo dan warna utama bisnis kamu. Logo tampil di halaman booking dan di menu dashboard ini.">
                     <Field id="warna" label="Warna utama" className="col-span-full" error={errors.warna_utama} hint="Dipakai untuk tombol, aksen, dan logo siap pakai di halaman booking.">
                         <div className="flex items-center gap-3">
                             <input

@@ -110,6 +110,9 @@ class HandleInertiaRequests extends Middleware
             'tenant' => $tenant ? [
                 'nama_bisnis' => $tenant->nama_bisnis,
                 'paket' => $tenant->paket,
+                'logoUrl' => $tenant->logo_url,
+                'logoSimbol' => $tenant->logoSiapPakai() !== null,
+                'warnaUtama' => $tenant->warna_utama ?: '#3A6B4A',
             ] : null,
             'navigasi' => fn () => $diSuperadmin
                 ? app(NavigasiAdminService::class)->untukSuperadmin()

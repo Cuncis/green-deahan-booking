@@ -1,8 +1,6 @@
 import { ImagePlus } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import IsiLogo from '../../../booking/components/halaman/IsiLogo';
-import { variabelAksenGelap } from '../../../booking/lib/aksen';
-import { cn } from '../../lib/utils';
+import UbinLogo from '../UbinLogo';
 import { Button } from '../ui/button';
 
 export interface PilihanLogo {
@@ -27,7 +25,6 @@ interface PilihLogoProps {
 }
 
 const HURUF = 'huruf';
-const kelasUbin = 'grid shrink-0 place-items-center overflow-hidden rounded-xl bg-[--aksen] font-extrabold text-[--aksen-teks] [&_img]:size-full [&_img]:object-cover';
 
 /**
  * Logo field: upload your own, or pick a ready-made symbol. Symbols and the
@@ -53,12 +50,10 @@ export default function PilihLogo({ id, nama, warna, logoUrl, logoSiapPakai, pil
     const urlTampil = file ? urlFile : kunciAktif === HURUF ? null : (simbol?.url ?? logoUrl);
 
     return (
-        <div className="space-y-4" style={variabelAksenGelap(warna)}>
+        <div className="space-y-4">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                 <div className="flex min-w-0 items-center gap-3 rounded-lg bg-[#121212] px-4 py-4 text-white sm:max-w-[60%]" role="img" aria-label="Pratinjau logo di halaman booking">
-                    <span className={cn(kelasUbin, 'size-12 text-xl')}>
-                        <IsiLogo url={urlTampil} simbol={Boolean(simbol)} nama={nama || 'G'} />
-                    </span>
+                    <UbinLogo url={urlTampil} simbol={Boolean(simbol)} nama={nama || 'G'} warna={warna} className="size-12 text-xl" />
                     <span className="truncate text-lg font-extrabold">{nama || 'Nama bisnis'}</span>
                 </div>
                 <div className="min-w-0 space-y-1.5">
@@ -102,9 +97,7 @@ export default function PilihLogo({ id, nama, warna, logoUrl, logoSiapPakai, pil
                                 checked={kunciAktif === item.kunci}
                                 onChange={() => onUbah({ logo: null, logo_siap_pakai: item.kunci })}
                             />
-                            <span className={cn(kelasUbin, 'size-12 text-xl')} aria-hidden="true">
-                                <IsiLogo url={item.url} simbol nama={nama || 'G'} />
-                            </span>
+                            <UbinLogo url={item.url} simbol nama={nama || 'G'} warna={warna} className="size-12 text-xl" />
                             {item.label}
                         </label>
                     ))}

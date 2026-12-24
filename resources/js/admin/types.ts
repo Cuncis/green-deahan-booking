@@ -17,7 +17,7 @@ export interface SharedProps {
     [key: string]: unknown;
     auth: { user: { name: string; email: string } | null };
     area: 'admin' | 'superadmin';
-    tenant: { nama_bisnis: string; paket: string } | null;
+    tenant: { nama_bisnis: string; paket: string; logoUrl: string | null; logoSimbol: boolean; warnaUtama: string } | null;
     navigasi: NavGrup[];
     /** Bell notifications, only in the superadmin area (null for tenant admins). */
     notifikasi: {

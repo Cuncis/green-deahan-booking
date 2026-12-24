@@ -159,6 +159,8 @@ class SettingsAdminControllerTest extends TestCase
         Storage::disk('public')->assertMissing('logo/lama.jpg');
         $this->get(route('admin.pengaturan'))->assertInertia(fn ($page) => $page
             ->where('profil.logoSiapPakai', 'kok')
+            ->where('tenant.logoUrl', '/logo-siap-pakai/kok.svg')
+            ->where('tenant.logoSimbol', true)
             ->has('pilihanLogo', count(Tenant::LOGO_SIAP_PAKAI)));
         $this->get('/')->assertInertia(fn ($page) => $page
             ->where('bisnis.logoUrl', '/logo-siap-pakai/kok.svg')
