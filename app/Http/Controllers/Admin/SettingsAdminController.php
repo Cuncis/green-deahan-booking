@@ -62,6 +62,7 @@ class SettingsAdminController extends Controller
                     'jam_buka' => $jam($cabang->jam_buka),
                     'jam_tutup' => $jam($cabang->jam_tutup),
                 ])->all(),
+            'contohUrl' => route('admin.pengaturan.contoh', absolute: false),
             'simpanUrl' => route('admin.pengaturan.update'),
         ]);
     }

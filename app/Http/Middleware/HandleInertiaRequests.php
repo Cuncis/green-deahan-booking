@@ -24,11 +24,19 @@ class HandleInertiaRequests extends Middleware
 
     public function rootView(Request $request): string
     {
-        if ($this->halamanAdmin($request)) {
-            return 'admin';
+        if ($this->halamanBooking($request)) {
+            return 'booking';
         }
 
-        return $request->routeIs('booking.index') ? 'booking' : 'app';
+        return $this->halamanAdmin($request) ? 'admin' : 'app';
+    }
+
+    /**
+     * Halaman booking customer, termasuk contohnya di Pengaturan tenant.
+     */
+    private function halamanBooking(Request $request): bool
+    {
+        return $request->routeIs('booking.index', 'admin.pengaturan.contoh');
     }
 
     /**
@@ -71,11 +79,11 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
-        if (! $this->halamanAdmin($request)) {
-            if ($request->routeIs('booking.index')) {
-                return parent::share($request);
-            }
+        if ($this->halamanBooking($request)) {
+            return parent::share($request);
+        }
 
+        if (! $this->halamanAdmin($request)) {
             // Situs korporat: jumlah isi keranjang toko untuk ikon di header, dan pesan flash toko.
             return [
                 ...parent::share($request),

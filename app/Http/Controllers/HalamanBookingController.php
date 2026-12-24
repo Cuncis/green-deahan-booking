@@ -27,6 +27,24 @@ class HalamanBookingController extends Controller
 
     public function index(Request $request): Response
     {
+        return Inertia::render('Booking', $this->dataHalaman($request));
+    }
+
+    /**
+     * Contoh halaman booking untuk admin tenant (tombol Lihat contoh di Pengaturan).
+     * Datanya milik tenant sendiri, bagian yang kosong diisi contoh di
+     * browser, lihat resources/js/booking/lib/contoh.ts.
+     */
+    public function contoh(Request $request): Response
+    {
+        return Inertia::render('Contoh', [...$this->dataHalaman($request), 'kodeBookingKembali' => null]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function dataHalaman(Request $request): array
+    {
         $tenant = app('tenant');
 
         $lapangan = Lapangan::with('cabang')
@@ -40,7 +58,7 @@ class HalamanBookingController extends Controller
         $multiCabang = $tenant->punyaFitur('multi_cabang');
         $hariIni = SlotBookingService::hariIni();
 
-        return Inertia::render('Booking', [
+        return [
             'bisnis' => [
                 'nama' => $tenant->nama_bisnis,
                 'logoUrl' => $tenant->logo_url,
@@ -107,7 +125,7 @@ class HalamanBookingController extends Controller
                 'title' => "Booking Lapangan, {$tenant->nama_bisnis}",
                 'description' => "Booking lapangan di {$tenant->nama_bisnis} secara online. Pilih jam, bayar, selesai.",
             ],
-        ]);
+        ];
     }
 
     /**

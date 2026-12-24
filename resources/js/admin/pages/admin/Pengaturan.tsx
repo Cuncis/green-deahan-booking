@@ -2,12 +2,14 @@ import { Head, useForm } from '@inertiajs/react';
 import { Mail, MapPin, Palette, PanelsTopLeft, ScrollText, Share2, Store } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { IkonFasilitas, ikonSosmed } from '../../../booking/components/halaman/Ikon';
+import type { IsianContoh, KunciLangkah } from '../../../booking/lib/contoh';
 import type { KunciSosialMedia } from '../../../booking/lib/types';
 import WhatsAppIcon from '../../../components/fuzio/elements/WhatsAppIcon';
 import BagianPengaturan from '../../components/form/BagianPengaturan';
 import Field from '../../components/form/Field';
 import InputIkon from '../../components/form/InputIkon';
 import JamOperasional from '../../components/form/JamOperasional';
+import PanelContoh from '../../components/form/PanelContoh';
 import PilihLogo, { type PilihanLogo } from '../../components/form/PilihLogo';
 import AdminLayout from '../../components/layout/AdminLayout';
 import { Button } from '../../components/ui/button';
@@ -53,6 +55,7 @@ interface Props {
     pilihanSosialMedia: Pilihan[];
     multiCabang: boolean;
     cabang: Cabang[];
+    contohUrl: string;
     simpanUrl: string;
 }
 
@@ -76,7 +79,7 @@ type DataCabang = Record<
  * Business profile, branding and opening hours. Multi-branch tenants edit
  * every branch; others edit the opening hours of their single branch.
  */
-export default function Pengaturan({ profil, halaman, pilihanLogo, pilihanFasilitas, pilihanSosialMedia, multiCabang, cabang, simpanUrl }: Props) {
+export default function Pengaturan({ profil, halaman, pilihanLogo, pilihanFasilitas, pilihanSosialMedia, multiCabang, cabang, contohUrl, simpanUrl }: Props) {
     const cabangAwal: DataCabang = Object.fromEntries(
         cabang.map((item) => [
             String(item.id),
@@ -121,6 +124,32 @@ export default function Pengaturan({ profil, halaman, pilihanLogo, pilihanFasili
             cabang: { ...data.cabang, [id]: { ...data.cabang[id], [kolom]: nilai } },
         }));
 
+    // Same order as PilihLogo: new file, then new pick, then the saved logo.
+    const simbolLogo = pilihanLogo.find((item) => item.kunci === (form.data.logo_siap_pakai ?? profil.logoSiapPakai));
+    const isianContoh: IsianContoh = {
+        nama: form.data.nama_bisnis,
+        warnaUtama: form.data.warna_utama,
+        logoUrl: form.data.logo_siap_pakai === 'huruf' ? null : (simbolLogo?.url ?? profil.logoUrl),
+        logoSimbol: Boolean(simbolLogo),
+        logoFile: form.data.logo,
+        whatsapp: form.data.whatsapp_admin,
+        email: form.data.email_publik,
+        deskripsi: form.data.deskripsi,
+        sosialMedia: form.data.sosial_media,
+        fasilitas: pilihanFasilitas.filter((item) => form.data.fasilitas.includes(item.kunci)),
+        syarat: form.data.syarat_ketentuan,
+        pembatalan: form.data.kebijakan_pembatalan,
+        lokasi: cabang.map((item, index) => {
+            const isi = multiCabang ? form.data.cabang[String(item.id)] : index === 0 ? { ...form.data, nama_cabang: item.nama_cabang } : cabangAwal[String(item.id)];
+
+            return { id: item.id, nama: isi.nama_cabang, alamat: isi.alamat, kota: isi.kota, jamBuka: isi.jam_buka, jamTutup: isi.jam_tutup };
+        }),
+    };
+
+    const contoh = (judul: string, langkah: KunciLangkah[], lokasiId: number | null = null) => (
+        <PanelContoh url={contohUrl} judul={judul} langkah={langkah} lokasiId={lokasiId} isian={isianContoh} />
+    );
+
     const simpan = (event: FormEvent) => {
         event.preventDefault();
         // The logo upload needs multipart, so send POST with Laravel's PUT override.
@@ -129,7 +158,8 @@ export default function Pengaturan({ profil, halaman, pilihanLogo, pilihanFasili
 
             return multiCabang ? { ...profilBaru, cabang: dataCabang, _method: 'put' } : { ...profilBaru, jam_buka, jam_tutup, alamat, kota, _method: 'put' };
         });
-        form.post(simpanUrl, { forceFormData: true,
+        form.post(simpanUrl, {
+            forceFormData: true,
             preserveScroll: true,
             // Saved: the page now shows the logo from the server, so do not send it again next time.
             onSuccess: () => form.setData((data) => ({ ...data, logo: null, logo_siap_pakai: null })),
@@ -141,7 +171,12 @@ export default function Pengaturan({ profil, halaman, pilihanLogo, pilihanFasili
             <Head title="Pengaturan" />
 
             <form onSubmit={simpan} className="space-y-5 pb-24 md:pb-0">
-                <BagianPengaturan ikon={Store} judul="Profil Bisnis" deskripsi="Nama dan kontak utama bisnis kamu. Nomor WhatsApp dipakai customer untuk menghubungi kamu.">
+                <BagianPengaturan
+                    ikon={Store}
+                    judul="Profil Bisnis"
+                    aksi={contoh('Profil Bisnis', ['nama', 'whatsapp'])}
+                    deskripsi="Nama dan kontak utama bisnis kamu. Nomor WhatsApp dipakai customer untuk menghubungi kamu."
+                >
                     <Field id="nama-bisnis" label="Nama bisnis" error={errors.nama_bisnis} wajib className="col-span-full">
                         <Input id="nama-bisnis" value={form.data.nama_bisnis} onChange={(event) => form.setData('nama_bisnis', event.target.value)} required />
                     </Field>
@@ -170,8 +205,19 @@ export default function Pengaturan({ profil, halaman, pilihanLogo, pilihanFasili
                     </Field>
                 </BagianPengaturan>
 
-                <BagianPengaturan ikon={Palette} judul="Tampilan" deskripsi="Logo dan warna utama bisnis kamu. Logo tampil di halaman booking dan di menu dashboard ini.">
-                    <Field id="warna" label="Warna utama" className="col-span-full" error={errors.warna_utama} hint="Dipakai untuk tombol, aksen, dan logo siap pakai di halaman booking.">
+                <BagianPengaturan
+                    ikon={Palette}
+                    judul="Tampilan"
+                    aksi={contoh('Tampilan', ['logo', 'warna'])}
+                    deskripsi="Logo dan warna utama bisnis kamu. Logo tampil di halaman booking dan di menu dashboard ini."
+                >
+                    <Field
+                        id="warna"
+                        label="Warna utama"
+                        className="col-span-full"
+                        error={errors.warna_utama}
+                        hint="Dipakai untuk tombol, aksen, dan logo siap pakai di halaman booking."
+                    >
                         <div className="flex items-center gap-3">
                             <input
                                 id="warna"
@@ -199,7 +245,12 @@ export default function Pengaturan({ profil, halaman, pilihanLogo, pilihanFasili
                     </Field>
                 </BagianPengaturan>
 
-                <BagianPengaturan ikon={Share2} judul="Kontak dan Sosial Media" deskripsi="Tampil di halaman booking. Isi dengan link lengkap ke akun kamu. Yang dikosongkan tidak ditampilkan.">
+                <BagianPengaturan
+                    ikon={Share2}
+                    judul="Kontak dan Sosial Media"
+                    aksi={contoh('Kontak dan Sosial Media', ['email', 'sosmed'])}
+                    deskripsi="Tampil di halaman booking. Isi dengan link lengkap ke akun kamu. Yang dikosongkan tidak ditampilkan."
+                >
                     <Field id="email-publik" label="Email untuk customer" error={errors.email_publik}>
                         <InputIkon
                             id="email-publik"
@@ -231,8 +282,19 @@ export default function Pengaturan({ profil, halaman, pilihanLogo, pilihanFasili
                     })}
                 </BagianPengaturan>
 
-                <BagianPengaturan ikon={PanelsTopLeft} judul="Isi Halaman Booking" deskripsi="Perkenalan singkat dan fasilitas yang dilihat customer sebelum booking.">
-                    <Field id="deskripsi" label="Deskripsi singkat" error={errors.deskripsi} className="col-span-full" hint={`Tampil di bagian atas halaman dan di footer. ${form.data.deskripsi.length}/500 karakter.`}>
+                <BagianPengaturan
+                    ikon={PanelsTopLeft}
+                    judul="Isi Halaman Booking"
+                    aksi={contoh('Isi Halaman Booking', ['deskripsi', 'fasilitas'])}
+                    deskripsi="Perkenalan singkat dan fasilitas yang dilihat customer sebelum booking."
+                >
+                    <Field
+                        id="deskripsi"
+                        label="Deskripsi singkat"
+                        error={errors.deskripsi}
+                        className="col-span-full"
+                        hint={`Tampil di bagian atas halaman dan di footer. ${form.data.deskripsi.length}/500 karakter.`}
+                    >
                         <Textarea
                             id="deskripsi"
                             rows={3}
@@ -267,7 +329,12 @@ export default function Pengaturan({ profil, halaman, pilihanLogo, pilihanFasili
                     </fieldset>
                 </BagianPengaturan>
 
-                <BagianPengaturan ikon={ScrollText} judul="Aturan Booking" deskripsi="Tulis satu aturan per baris. Tampil di menu Bantuan dan di popup booking.">
+                <BagianPengaturan
+                    ikon={ScrollText}
+                    judul="Aturan Booking"
+                    aksi={contoh('Aturan Booking', ['syarat', 'pembatalan'])}
+                    deskripsi="Tulis satu aturan per baris. Tampil di menu Bantuan dan di popup booking."
+                >
                     <Field id="syarat" label="Syarat dan ketentuan" error={errors.syarat_ketentuan}>
                         <Textarea
                             id="syarat"
@@ -297,7 +364,13 @@ export default function Pengaturan({ profil, halaman, pilihanLogo, pilihanFasili
                         const galat = (kolom: string) => errors[`cabang.${id}.${kolom}`];
 
                         return (
-                            <BagianPengaturan key={item.id} ikon={MapPin} judul={item.nama_cabang} deskripsi="Alamat dan jam operasional cabang ini.">
+                            <BagianPengaturan
+                                key={item.id}
+                                ikon={MapPin}
+                                judul={item.nama_cabang}
+                                aksi={contoh(item.nama_cabang, ['alamat', 'jam'], item.id)}
+                                deskripsi="Alamat dan jam operasional cabang ini."
+                            >
                                 <Field id={`cabang-${id}-nama`} label="Nama cabang" error={galat('nama_cabang')} wajib>
                                     <Input id={`cabang-${id}-nama`} value={data.nama_cabang} onChange={(event) => ubahCabang(id, 'nama_cabang', event.target.value)} required />
                                 </Field>
@@ -321,7 +394,12 @@ export default function Pengaturan({ profil, halaman, pilihanLogo, pilihanFasili
                         );
                     })
                 ) : (
-                    <BagianPengaturan ikon={MapPin} judul="Lokasi dan Jam Operasional" deskripsi="Alamat tampil di halaman booking beserta peta. Jam buka dipakai untuk membuat slot jadwal.">
+                    <BagianPengaturan
+                        ikon={MapPin}
+                        judul="Lokasi dan Jam Operasional"
+                        aksi={contoh('Lokasi dan Jam Operasional', ['alamat', 'jam'])}
+                        deskripsi="Alamat tampil di halaman booking beserta peta. Jam buka dipakai untuk membuat slot jadwal."
+                    >
                         <Field id="alamat" label="Alamat" error={errors.alamat}>
                             <Input id="alamat" value={form.data.alamat} onChange={(event) => form.setData('alamat', event.target.value)} autoComplete="street-address" />
                         </Field>

@@ -11,23 +11,11 @@ import PanelInfo, { type JenisDokumen } from '../components/halaman/PanelInfo';
 import TabelJadwal from '../components/halaman/TabelJadwal';
 import StatusPembayaran from '../components/StatusPembayaran';
 import { rupiah, variabelAksenGelap } from '../lib/aksen';
-import type { Bisnis, Cabang, Dokumen, Fasilitas, Fitur, KunciSosialMedia, Lapangan, Lokasi, PilihanTanggal, UlasanPublik } from '../lib/types';
+import type { Bisnis, BookingProps, KunciSosialMedia, Lokasi } from '../lib/types';
 
-interface Props {
-    bisnis: Bisnis;
-    fitur: Fitur;
-    cabang: Cabang[];
-    lapangan: Lapangan[];
-    lapanganAwal: number | null;
-    tanggalPilihan: PilihanTanggal[];
-    kodeBookingKembali: string | null;
-    menitHold: number;
-    persenDp: number;
-    fasilitas: Fasilitas[];
-    lokasi: Lokasi[];
-    /** null when the plan has no reviews feature. */
-    ulasan: UlasanPublik[] | null;
-    dokumen: Dokumen;
+interface Props extends BookingProps {
+    /** Sample page only (Contoh.tsx): which document is open and which branch is selected. */
+    contoh?: { dokumen: JenisDokumen | null; lokasiId: number | null };
 }
 
 interface StatusDialog {
@@ -88,6 +76,7 @@ export default function Booking({
     lokasi,
     ulasan,
     dokumen,
+    contoh,
 }: Props) {
     const [lapanganHero, setLapanganHero] = useState<number | null>(lapanganAwal);
     const [bookingBuka, setBookingBuka] = useState(false);
@@ -127,6 +116,13 @@ export default function Booking({
         url.searchParams.delete('kode_booking');
         window.history.replaceState(window.history.state, '', url.pathname + url.search);
     }, [kodeBookingKembali]);
+
+    useEffect(() => {
+        if (contoh) {
+            setInfo(contoh.dokumen);
+            setLokasiAktif(Math.max(0, lokasi.findIndex((item) => item.id === contoh.lokasiId)));
+        }
+    }, [contoh, lokasi]);
 
     const tutupMenu = () => {
         setMenuBuka(false);
@@ -600,7 +596,7 @@ export default function Booking({
                                 <div className="kontak-list">
                                     {lokasi.length > 1
                                         ? lokasi.map((item, i) => (
-                                              <button key={item.id} type="button" className="kontak-kartu" aria-pressed={i === lokasiAktif} onClick={() => setLokasiAktif(i)}>
+                                              <button key={item.id} type="button" className="kontak-kartu" data-kontak="cabang" aria-pressed={i === lokasiAktif} onClick={() => setLokasiAktif(i)}>
                                                   <span className="kontak-ikon" aria-hidden="true">
                                                       <MapPin size={20} />
                                                   </span>
@@ -615,7 +611,7 @@ export default function Booking({
                                           ))
                                         : lokasiTampil &&
                                           alamatLengkap(lokasiTampil) && (
-                                              <div className="kontak-kartu">
+                                              <div className="kontak-kartu" data-kontak="alamat">
                                                   <span className="kontak-ikon" aria-hidden="true">
                                                       <MapPin size={20} />
                                                   </span>
@@ -626,7 +622,7 @@ export default function Booking({
                                               </div>
                                           )}
                                     {linkWa && (
-                                        <div className="kontak-kartu">
+                                        <div className="kontak-kartu" data-kontak="whatsapp">
                                             <span className="kontak-ikon" aria-hidden="true">
                                                 <MessageCircle size={20} />
                                             </span>
@@ -641,7 +637,7 @@ export default function Booking({
                                         </div>
                                     )}
                                     {bisnis.email && (
-                                        <div className="kontak-kartu">
+                                        <div className="kontak-kartu" data-kontak="email">
                                             <span className="kontak-ikon" aria-hidden="true">
                                                 <Mail size={20} />
                                             </span>
@@ -654,7 +650,7 @@ export default function Booking({
                                         </div>
                                     )}
                                     {lokasi.length === 1 && lokasiTampil && (
-                                        <div className="kontak-kartu">
+                                        <div className="kontak-kartu" data-kontak="jam">
                                             <span className="kontak-ikon" aria-hidden="true">
                                                 <Clock size={20} />
                                             </span>

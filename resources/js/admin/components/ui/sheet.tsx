@@ -53,7 +53,7 @@ const SheetContent = React.forwardRef<React.ElementRef<typeof SheetPrimitive.Con
                     )}
                 >
                     <X className="size-5" />
-                    <span className="sr-only">Tutup menu</span>
+                    <span className="sr-only">Tutup</span>
                 </SheetPrimitive.Close>
             </SheetPrimitive.Content>
         </SheetPortal>

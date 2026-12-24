@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Cabang;
+use App\Models\Lapangan;
 use App\Models\Staf;
 use App\Models\Tenant;
 use App\Models\TenantFitur;
@@ -172,6 +173,37 @@ class SettingsAdminControllerTest extends TestCase
 
         $this->put(route('admin.pengaturan.update'), [...$this->isianMinimal($tenant), 'logo_siap_pakai' => 'huruf'])->assertSessionHasNoErrors();
         $this->assertNull($tenant->fresh()->logo_url);
+    }
+
+    public function test_contoh_halaman_booking_memakai_data_tenant_sendiri(): void
+    {
+        $tenant = $this->tenant();
+        $user = $this->staf($tenant);
+        $cabang = Cabang::factory()->create(['tenant_id' => $tenant->id]);
+        $lapangan = Lapangan::factory()->create(['tenant_id' => $tenant->id, 'cabang_id' => $cabang->id, 'status_aktif' => true]);
+        $tenantLain = Tenant::factory()->create();
+        Lapangan::factory()->create([
+            'tenant_id' => $tenantLain->id,
+            'cabang_id' => Cabang::factory()->create(['tenant_id' => $tenantLain->id])->id,
+            'status_aktif' => true,
+        ]);
+
+        $this->actingAs($user)->get(route('admin.pengaturan.contoh', ['kode_booking' => 'GD-123']))
+            ->assertOk()
+            ->assertViewIs('booking')
+            ->assertInertia(fn ($page) => $page
+                ->component('Contoh', false)
+                ->where('bisnis.nama', $tenant->nama_bisnis)
+                ->has('lapangan', 1)
+                ->where('lapangan.0.id', $lapangan->id)
+                ->where('kodeBookingKembali', null));
+    }
+
+    public function test_contoh_halaman_booking_tidak_bisa_dibuka_tanpa_login(): void
+    {
+        $this->tenant();
+
+        $this->get(route('admin.pengaturan.contoh'))->assertRedirect(route('login'));
     }
 
     public function test_logo_siap_pakai_di_luar_daftar_ditolak(): void

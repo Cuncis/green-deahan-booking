@@ -123,3 +123,21 @@ export interface HasilBooking {
 }
 
 export type StatusBooking = 'menunggu' | 'dikonfirmasi' | 'selesai' | 'dibatalkan';
+
+/** Props of the public booking page, from HalamanBookingController. */
+export interface BookingProps {
+    bisnis: Bisnis;
+    fitur: Fitur;
+    cabang: Cabang[];
+    lapangan: Lapangan[];
+    lapanganAwal: number | null;
+    tanggalPilihan: PilihanTanggal[];
+    kodeBookingKembali: string | null;
+    menitHold: number;
+    persenDp: number;
+    fasilitas: Fasilitas[];
+    lokasi: Lokasi[];
+    /** null when the plan has no reviews feature. */
+    ulasan: UlasanPublik[] | null;
+    dokumen: Dokumen;
+}

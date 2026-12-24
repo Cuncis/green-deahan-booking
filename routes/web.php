@@ -340,6 +340,7 @@ Route::middleware(['auth', 'verified', 'check.tenant.staf'])->prefix('admin')->n
 
     Route::get('/pengaturan', [SettingsAdminController::class, 'show'])->name('pengaturan');
     Route::put('/pengaturan', [SettingsAdminController::class, 'update'])->name('pengaturan.update');
+    Route::get('/pengaturan/contoh', [HalamanBookingController::class, 'contoh'])->name('pengaturan.contoh');
 });
 
 Route::middleware('auth')->group(function () {
