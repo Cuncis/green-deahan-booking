@@ -1,12 +1,26 @@
 import { Head, useForm } from '@inertiajs/react';
+import { Mail, MapPin, Palette, PanelsTopLeft, ScrollText, Share2, Store } from 'lucide-react';
 import type { FormEvent } from 'react';
+import { IkonFasilitas, ikonSosmed } from '../../../booking/components/halaman/Ikon';
+import type { KunciSosialMedia } from '../../../booking/lib/types';
+import WhatsAppIcon from '../../../components/fuzio/elements/WhatsAppIcon';
+import BagianPengaturan from '../../components/form/BagianPengaturan';
 import Field from '../../components/form/Field';
-import UnggahFoto from '../../components/form/UnggahFoto';
+import InputIkon from '../../components/form/InputIkon';
 import JamOperasional from '../../components/form/JamOperasional';
+import UnggahFoto from '../../components/form/UnggahFoto';
 import AdminLayout from '../../components/layout/AdminLayout';
 import { Button } from '../../components/ui/button';
-import { Card, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Input, Textarea } from '../../components/ui/input';
+
+/** Icon color on the light tile (TikTok and X keep the text color) and an example link per platform. */
+const SOSMED: Record<KunciSosialMedia, { warna?: string; contoh: string }> = {
+    instagram: { warna: '#E4405F', contoh: 'https://instagram.com/namabisnis' },
+    facebook: { warna: '#1877F2', contoh: 'https://facebook.com/namabisnis' },
+    tiktok: { contoh: 'https://tiktok.com/@namabisnis' },
+    x: { contoh: 'https://x.com/namabisnis' },
+    youtube: { warna: '#FF0000', contoh: 'https://youtube.com/@namabisnis' },
+};
 
 interface Cabang {
     id: number;
@@ -120,119 +134,143 @@ export default function Pengaturan({ profil, halaman, pilihanFasilitas, pilihanS
             <Head title="Pengaturan" />
 
             <form onSubmit={simpan} className="space-y-5 pb-24 md:pb-0">
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Profil Bisnis</CardTitle>
-                        <CardDescription>Ditampilkan ke customer di halaman booking.</CardDescription>
-                    </CardHeader>
-                    <div className="grid gap-4 px-5 pb-5 md:grid-cols-2">
-                        <Field id="nama-bisnis" label="Nama bisnis" error={errors.nama_bisnis} wajib className="md:col-span-2">
-                            <Input id="nama-bisnis" value={form.data.nama_bisnis} onChange={(event) => form.setData('nama_bisnis', event.target.value)} required />
-                        </Field>
-                        <Field id="wa-admin" label="WhatsApp admin" error={errors.whatsapp_admin} wajib hint="Nomor yang dihubungi customer.">
-                            <Input
-                                id="wa-admin"
-                                type="tel"
-                                inputMode="tel"
-                                value={form.data.whatsapp_admin}
-                                onChange={(event) => form.setData('whatsapp_admin', event.target.value)}
-                                required
-                            />
-                        </Field>
-                        <Field id="email-admin" label="Email admin" error={errors.email_admin}>
-                            <Input
-                                id="email-admin"
-                                type="email"
-                                inputMode="email"
-                                value={form.data.email_admin}
-                                onChange={(event) => form.setData('email_admin', event.target.value)}
-                            />
-                        </Field>
-                    </div>
-                </Card>
+                <BagianPengaturan ikon={Store} judul="Profil Bisnis" deskripsi="Nama dan kontak utama bisnis kamu. Nomor WhatsApp dipakai customer untuk menghubungi kamu.">
+                    <Field id="nama-bisnis" label="Nama bisnis" error={errors.nama_bisnis} wajib className="col-span-full">
+                        <Input id="nama-bisnis" value={form.data.nama_bisnis} onChange={(event) => form.setData('nama_bisnis', event.target.value)} required />
+                    </Field>
+                    <Field id="wa-admin" label="WhatsApp admin" error={errors.whatsapp_admin} wajib>
+                        <InputIkon
+                            id="wa-admin"
+                            ikon={<WhatsAppIcon size={18} />}
+                            type="tel"
+                            inputMode="tel"
+                            value={form.data.whatsapp_admin}
+                            onChange={(event) => form.setData('whatsapp_admin', event.target.value)}
+                            placeholder="6281234567890"
+                            required
+                        />
+                    </Field>
+                    <Field id="email-admin" label="Email admin" error={errors.email_admin}>
+                        <InputIkon
+                            id="email-admin"
+                            ikon={<Mail />}
+                            type="email"
+                            inputMode="email"
+                            value={form.data.email_admin}
+                            onChange={(event) => form.setData('email_admin', event.target.value)}
+                            placeholder="nama@email.com"
+                        />
+                    </Field>
+                </BagianPengaturan>
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Tampilan</CardTitle>
-                        <CardDescription>Logo dan warna utama halaman booking.</CardDescription>
-                    </CardHeader>
-                    <div className="grid grid-cols-1 gap-4 px-5 pb-5">
-                        <Field id="logo" label="Logo" error={errors.logo}>
-                            <UnggahFoto id="logo" fotoSekarang={profil.logoUrl} file={form.data.logo} onPilih={(file) => form.setData('logo', file)} labelTombol="Pilih logo" />
-                        </Field>
-                        <Field id="warna" label="Warna utama" error={errors.warna_utama}>
-                            <div className="flex items-center gap-3">
-                                <input
-                                    id="warna"
-                                    type="color"
-                                    value={form.data.warna_utama}
-                                    onChange={(event) => form.setData('warna_utama', event.target.value)}
-                                    className="h-11 w-16 cursor-pointer rounded-lg border border-input bg-card p-1"
-                                />
-                                <span className="font-mono text-sm uppercase text-ink-mid">{form.data.warna_utama}</span>
-                            </div>
-                        </Field>
-                    </div>
-                </Card>
-
-
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Halaman Booking</CardTitle>
-                        <CardDescription>Isi yang tampil di halaman booking customer. Bagian yang dikosongkan tidak ditampilkan.</CardDescription>
-                    </CardHeader>
-                    <div className="grid gap-4 px-5 pb-5 md:grid-cols-2">
-                        <Field id="deskripsi" label="Deskripsi singkat" error={errors.deskripsi} className="md:col-span-2" hint="Tampil di bagian atas halaman dan di footer. Maksimal 500 karakter.">
-                            <Textarea
-                                id="deskripsi"
-                                rows={3}
-                                maxLength={500}
-                                value={form.data.deskripsi}
-                                onChange={(event) => form.setData('deskripsi', event.target.value)}
-                                placeholder="Contoh: Lapangan futsal dan badminton indoor di tengah kota, buka setiap hari."
+                <BagianPengaturan ikon={Palette} judul="Tampilan" deskripsi="Logo dan warna utama yang dipakai di halaman booking." className="sm:flex sm:flex-wrap sm:gap-x-12">
+                    <Field id="logo" label="Logo" error={errors.logo}>
+                        <UnggahFoto id="logo" fotoSekarang={profil.logoUrl} file={form.data.logo} onPilih={(file) => form.setData('logo', file)} labelTombol="Pilih logo" maksMb={2} />
+                    </Field>
+                    <Field id="warna" label="Warna utama" error={errors.warna_utama} hint="Dipakai untuk tombol dan aksen di halaman booking.">
+                        <div className="flex items-center gap-3">
+                            <input
+                                id="warna"
+                                type="color"
+                                value={form.data.warna_utama}
+                                onChange={(event) => form.setData('warna_utama', event.target.value)}
+                                className="h-11 w-16 cursor-pointer rounded-[5px] border border-border bg-card p-1"
                             />
-                        </Field>
-                        <Field id="email-publik" label="Email untuk customer" error={errors.email_publik} hint="Tampil di bagian kontak. Boleh dikosongkan.">
-                            <Input
-                                id="email-publik"
-                                type="email"
-                                inputMode="email"
-                                value={form.data.email_publik}
-                                onChange={(event) => form.setData('email_publik', event.target.value)}
-                            />
-                        </Field>
-                        {pilihanSosialMedia.map((item) => (
+                            <span className="font-mono text-sm uppercase text-ink-mid">{form.data.warna_utama}</span>
+                        </div>
+                    </Field>
+                </BagianPengaturan>
+
+                <BagianPengaturan ikon={Share2} judul="Kontak dan Sosial Media" deskripsi="Tampil di halaman booking. Isi dengan link lengkap ke akun kamu. Yang dikosongkan tidak ditampilkan.">
+                    <Field id="email-publik" label="Email untuk customer" error={errors.email_publik}>
+                        <InputIkon
+                            id="email-publik"
+                            ikon={<Mail />}
+                            type="email"
+                            inputMode="email"
+                            value={form.data.email_publik}
+                            onChange={(event) => form.setData('email_publik', event.target.value)}
+                            placeholder="halo@bisniskamu.com"
+                        />
+                    </Field>
+                    {pilihanSosialMedia.map((item) => {
+                        const { warna, contoh } = SOSMED[item.kunci as KunciSosialMedia] ?? {};
+
+                        return (
                             <Field key={item.kunci} id={`sosmed-${item.kunci}`} label={item.label} error={errors[`sosial_media.${item.kunci}`]}>
-                                <Input
+                                <InputIkon
                                     id={`sosmed-${item.kunci}`}
+                                    ikon={ikonSosmed(item.kunci as KunciSosialMedia)}
+                                    warnaIkon={warna}
                                     type="url"
                                     inputMode="url"
                                     value={form.data.sosial_media[item.kunci] ?? ''}
                                     onChange={(event) => form.setData('sosial_media', { ...form.data.sosial_media, [item.kunci]: event.target.value })}
-                                    placeholder="https://"
+                                    placeholder={contoh ?? 'https://'}
                                 />
                             </Field>
-                        ))}
-                        <fieldset className="md:col-span-2">
-                            <legend className="mb-2 text-sm font-medium">Fasilitas</legend>
-                            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                                {pilihanFasilitas.map((item) => (
-                                    <label key={item.kunci} className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg border border-input px-3 text-sm has-[:checked]:border-primary has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring">
-                                        <input type="checkbox" className="size-4 accent-primary" checked={form.data.fasilitas.includes(item.kunci)} onChange={() => alihkanFasilitas(item.kunci)} />
-                                        {item.label}
-                                    </label>
-                                ))}
-                            </div>
-                            {errors.fasilitas && <p className="mt-1.5 text-sm text-destructive">{errors.fasilitas}</p>}
-                        </fieldset>
-                        <Field id="syarat" label="Syarat dan ketentuan" error={errors.syarat_ketentuan} className="md:col-span-2" hint="Ditulis per baris. Tampil di menu Bantuan dan di popup booking.">
-                            <Textarea id="syarat" rows={6} maxLength={5000} value={form.data.syarat_ketentuan} onChange={(event) => form.setData('syarat_ketentuan', event.target.value)} />
-                        </Field>
-                        <Field id="pembatalan" label="Kebijakan pembatalan" error={errors.kebijakan_pembatalan} className="md:col-span-2" hint="Contoh: batal lebih dari 24 jam sebelum main, uang kembali 100%.">
-                            <Textarea id="pembatalan" rows={6} maxLength={5000} value={form.data.kebijakan_pembatalan} onChange={(event) => form.setData('kebijakan_pembatalan', event.target.value)} />
-                        </Field>
-                    </div>
-                </Card>
+                        );
+                    })}
+                </BagianPengaturan>
+
+                <BagianPengaturan ikon={PanelsTopLeft} judul="Isi Halaman Booking" deskripsi="Perkenalan singkat dan fasilitas yang dilihat customer sebelum booking.">
+                    <Field id="deskripsi" label="Deskripsi singkat" error={errors.deskripsi} className="col-span-full" hint={`Tampil di bagian atas halaman dan di footer. ${form.data.deskripsi.length}/500 karakter.`}>
+                        <Textarea
+                            id="deskripsi"
+                            rows={3}
+                            maxLength={500}
+                            value={form.data.deskripsi}
+                            onChange={(event) => form.setData('deskripsi', event.target.value)}
+                            placeholder="Contoh: Lapangan futsal dan badminton indoor di tengah kota, buka setiap hari."
+                        />
+                    </Field>
+                    <fieldset className="min-w-0 col-span-full">
+                        <legend className="mb-2 text-xs font-semibold text-ink">Fasilitas</legend>
+                        <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 lg:grid-cols-3">
+                            {pilihanFasilitas.map((item) => (
+                                <label
+                                    key={item.kunci}
+                                    className="group flex min-h-12 cursor-pointer items-center gap-2.5 rounded-[5px] border border-border px-3 py-2 text-[13px] font-medium text-ink transition-colors hover:border-primary has-[:checked]:border-primary has-[:checked]:bg-primary-pale has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
+                                >
+                                    <span className="shrink-0 text-ink-soft group-has-[:checked]:text-primary [&_svg]:size-[18px]">
+                                        <IkonFasilitas kunci={item.kunci} />
+                                    </span>
+                                    <span className="min-w-0 flex-1 leading-tight">{item.label}</span>
+                                    <input
+                                        type="checkbox"
+                                        className="size-4 shrink-0 rounded-[3px] border-input text-primary focus:ring-0 focus:ring-offset-0"
+                                        checked={form.data.fasilitas.includes(item.kunci)}
+                                        onChange={() => alihkanFasilitas(item.kunci)}
+                                    />
+                                </label>
+                            ))}
+                        </div>
+                        {errors.fasilitas && <p className="mt-1.5 text-sm text-destructive">{errors.fasilitas}</p>}
+                    </fieldset>
+                </BagianPengaturan>
+
+                <BagianPengaturan ikon={ScrollText} judul="Aturan Booking" deskripsi="Tulis satu aturan per baris. Tampil di menu Bantuan dan di popup booking.">
+                    <Field id="syarat" label="Syarat dan ketentuan" error={errors.syarat_ketentuan}>
+                        <Textarea
+                            id="syarat"
+                            rows={8}
+                            maxLength={5000}
+                            value={form.data.syarat_ketentuan}
+                            onChange={(event) => form.setData('syarat_ketentuan', event.target.value)}
+                            placeholder="Contoh: Datang 15 menit sebelum jam main."
+                        />
+                    </Field>
+                    <Field id="pembatalan" label="Kebijakan pembatalan" error={errors.kebijakan_pembatalan}>
+                        <Textarea
+                            id="pembatalan"
+                            rows={8}
+                            maxLength={5000}
+                            value={form.data.kebijakan_pembatalan}
+                            onChange={(event) => form.setData('kebijakan_pembatalan', event.target.value)}
+                            placeholder="Contoh: Batal lebih dari 24 jam sebelum main, uang kembali 100%."
+                        />
+                    </Field>
+                </BagianPengaturan>
 
                 {multiCabang ? (
                     cabang.map((item) => {
@@ -241,66 +279,54 @@ export default function Pengaturan({ profil, halaman, pilihanFasilitas, pilihanS
                         const galat = (kolom: string) => errors[`cabang.${id}.${kolom}`];
 
                         return (
-                            <Card key={item.id}>
-                                <CardHeader>
-                                    <CardTitle>{item.nama_cabang}</CardTitle>
-                                    <CardDescription>Data dan jam operasional cabang.</CardDescription>
-                                </CardHeader>
-                                <div className="grid gap-4 px-5 pb-5 md:grid-cols-2">
-                                    <Field id={`cabang-${id}-nama`} label="Nama cabang" error={galat('nama_cabang')} wajib>
-                                        <Input id={`cabang-${id}-nama`} value={data.nama_cabang} onChange={(event) => ubahCabang(id, 'nama_cabang', event.target.value)} required />
-                                    </Field>
-                                    <Field id={`cabang-${id}-kota`} label="Kota" error={galat('kota')} wajib>
-                                        <Input id={`cabang-${id}-kota`} value={data.kota} onChange={(event) => ubahCabang(id, 'kota', event.target.value)} required />
-                                    </Field>
-                                    <Field id={`cabang-${id}-alamat`} label="Alamat" error={galat('alamat')} wajib className="md:col-span-2">
-                                        <Input id={`cabang-${id}-alamat`} value={data.alamat} onChange={(event) => ubahCabang(id, 'alamat', event.target.value)} required />
-                                    </Field>
-                                    <div className="md:col-span-2">
-                                        <JamOperasional
-                                            id={`cabang-${id}`}
-                                            buka={data.jam_buka}
-                                            tutup={data.jam_tutup}
-                                            onUbah={(kolom, nilai) => ubahCabang(id, kolom, nilai)}
-                                            errorBuka={galat('jam_buka')}
-                                            errorTutup={galat('jam_tutup')}
-                                        />
-                                    </div>
+                            <BagianPengaturan key={item.id} ikon={MapPin} judul={item.nama_cabang} deskripsi="Alamat dan jam operasional cabang ini.">
+                                <Field id={`cabang-${id}-nama`} label="Nama cabang" error={galat('nama_cabang')} wajib>
+                                    <Input id={`cabang-${id}-nama`} value={data.nama_cabang} onChange={(event) => ubahCabang(id, 'nama_cabang', event.target.value)} required />
+                                </Field>
+                                <Field id={`cabang-${id}-kota`} label="Kota" error={galat('kota')} wajib>
+                                    <Input id={`cabang-${id}-kota`} value={data.kota} onChange={(event) => ubahCabang(id, 'kota', event.target.value)} required />
+                                </Field>
+                                <Field id={`cabang-${id}-alamat`} label="Alamat" error={galat('alamat')} wajib className="col-span-full">
+                                    <Input id={`cabang-${id}-alamat`} value={data.alamat} onChange={(event) => ubahCabang(id, 'alamat', event.target.value)} required />
+                                </Field>
+                                <div className="min-w-0 col-span-full">
+                                    <JamOperasional
+                                        id={`cabang-${id}`}
+                                        buka={data.jam_buka}
+                                        tutup={data.jam_tutup}
+                                        onUbah={(kolom, nilai) => ubahCabang(id, kolom, nilai)}
+                                        errorBuka={galat('jam_buka')}
+                                        errorTutup={galat('jam_tutup')}
+                                    />
                                 </div>
-                            </Card>
+                            </BagianPengaturan>
                         );
                     })
                 ) : (
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Lokasi dan Jam Operasional</CardTitle>
-                            <CardDescription>Alamat tampil di halaman booking beserta peta. Jam buka dipakai untuk membuat slot jadwal.</CardDescription>
-                        </CardHeader>
-                        <div className="grid grid-cols-2 gap-4 px-5 pb-5">
-                            <Field id="alamat" label="Alamat" error={errors.alamat} className="col-span-2">
-                                <Input id="alamat" value={form.data.alamat} onChange={(event) => form.setData('alamat', event.target.value)} autoComplete="street-address" />
-                            </Field>
-                            <Field id="kota" label="Kota" error={errors.kota} className="col-span-2 sm:col-span-1">
-                                <Input id="kota" value={form.data.kota} onChange={(event) => form.setData('kota', event.target.value)} />
-                            </Field>
-                            <div className="hidden sm:block" />
-                            <div className="col-span-2">
-                                <JamOperasional
-                                    id="jam"
-                                    buka={form.data.jam_buka}
-                                    tutup={form.data.jam_tutup}
-                                    onUbah={(kolom, nilai) => form.setData(kolom, nilai)}
-                                    errorBuka={errors.jam_buka}
-                                    errorTutup={errors.jam_tutup}
-                                />
-                            </div>
+                    <BagianPengaturan ikon={MapPin} judul="Lokasi dan Jam Operasional" deskripsi="Alamat tampil di halaman booking beserta peta. Jam buka dipakai untuk membuat slot jadwal.">
+                        <Field id="alamat" label="Alamat" error={errors.alamat}>
+                            <Input id="alamat" value={form.data.alamat} onChange={(event) => form.setData('alamat', event.target.value)} autoComplete="street-address" />
+                        </Field>
+                        <Field id="kota" label="Kota" error={errors.kota}>
+                            <Input id="kota" value={form.data.kota} onChange={(event) => form.setData('kota', event.target.value)} />
+                        </Field>
+                        <div className="min-w-0 col-span-full">
+                            <JamOperasional
+                                id="jam"
+                                buka={form.data.jam_buka}
+                                tutup={form.data.jam_tutup}
+                                onUbah={(kolom, nilai) => form.setData(kolom, nilai)}
+                                errorBuka={errors.jam_buka}
+                                errorTutup={errors.jam_tutup}
+                            />
                         </div>
-                    </Card>
+                    </BagianPengaturan>
                 )}
 
-                <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:static md:border-0 md:bg-transparent md:p-0">
+                {/* Always in reach: pinned to the screen edge on phones, sticky card from md up. */}
+                <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-card/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:sticky md:bottom-4 md:flex md:justify-end md:rounded-card md:border md:p-3 md:shadow-card">
                     <Button type="submit" className="w-full md:w-auto" disabled={form.processing}>
-                        Simpan Pengaturan
+                        {form.processing ? 'Menyimpan...' : 'Simpan Pengaturan'}
                     </Button>
                 </div>
             </form>

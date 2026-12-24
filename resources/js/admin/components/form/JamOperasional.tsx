@@ -106,7 +106,7 @@ export default function JamOperasional({ id, buka, tutup, onUbah, errorBuka, err
         <div className="rounded-card border border-border bg-cream/50 p-4 md:p-5">
             <div className="flex items-end gap-3">
                 {kolom('buka')}
-                <ArrowRight className="mb-3 size-4 shrink-0 text-ink-soft md:mb-2.5" aria-hidden="true" />
+                <ArrowRight className="mb-3 max-[359px]:hidden size-4 shrink-0 text-ink-soft md:mb-2.5" aria-hidden="true" />
                 {kolom('tutup')}
             </div>
 
