@@ -1,180 +1,225 @@
-# Green Deahan Sport, Booking System
+# Green Deahan Sport
 
-Aplikasi Laravel multi-tenant untuk bisnis booking lapangan olahraga (futsal, padel, badminton, tennis, mini soccer). Satu codebase melayani banyak klien (tenant), masing-masing dengan subdomain atau custom domain sendiri, dan tiga tingkat paket berlangganan: **Basic**, **Pro**, **Premium**.
+The web platform behind Green Deahan Sport, a sports court contractor in Indonesia. One Laravel application serves three products:
 
-Repo ini privat dan hanya untuk internal tim Green Deahan.
+- **Booking system:** a multi-tenant SaaS for sports venues (futsal, padel, badminton, tennis, mini soccer). Each venue gets its own subdomain or custom domain, a customer booking page, and an admin dashboard.
+- **Corporate site:** company pages, gallery, blog, and tenant registration.
+- **Online store:** a dropship catalog with cart, checkout, shipping rates, and order management.
 
-## Stack
+## Tech Stack
 
-- **Backend:** Laravel 13, PHP 8.4, MySQL
-- **Frontend:** Blade + Livewire 4 (komponen interaktif seperti kalender dan slot booking) + Alpine.js (interaksi ringan tanpa round-trip server)
-- **Styling:** Tailwind CSS murni, tanpa DaisyUI/Bootstrap/UI kit lain. Semua komponen dibangun custom dari design token brand.
-- **Pembayaran:** Mayar (`App\Services\PaymentService`, integrasi lewat Http client, lihat `config/services.php`)
-- **Notifikasi:** WhatsApp lewat link `wa.me` (lihat `app/Jobs/KirimNotifikasiWhatsApp.php`)
-- **Storage foto:** Disk lokal secara default, Cloudflare R2 untuk production multi-server (`App\Services\FotoUploadService`, lihat bagian Deployment)
+| Area | Technology |
+|---|---|
+| Backend | PHP 8.4, Laravel 13 |
+| Database | MySQL in production, SQLite by default for local development and tests |
+| Frontend | React 19 and TypeScript through Inertia.js, with some Blade and Alpine.js pages |
+| Styling | Tailwind CSS 3, Radix UI primitives |
+| Build | Vite 8 |
+| Payments | DOKU Checkout |
+| Shipping rates | RajaOngkir, with Biteship as fallback |
+| Email | Resend |
+| File storage | Local disk or Cloudflare R2 (S3 compatible) |
+| Monitoring | Laravel Pulse and a built-in error log viewer |
 
-Konvensi lengkap penamaan, arsitektur multi-tenant, anti double-booking, fitur per paket, dan design token ada di `.claude/skills/green-deahan-booking/`. Ini sumber kebenaran untuk konvensi project, wajib dibaca sebelum menyentuh area terkait.
+## Getting Started
 
-## Arsitektur Multi-Tenant
+### Requirements
 
-Setiap request masuk lewat middleware `App\Http\Middleware\IdentifikasiTenant`, yang mencocokkan hostname request ke kolom `domain` atau `custom_domain` di tabel `tenants`. Tenant yang cocok (dan aktif) di-bind ke `app('tenant')` untuk dipakai di seluruh controller/view request itu.
+- PHP 8.4 and Composer
+- Node.js and npm
+- SQLite or MySQL
 
-Rute yang **bukan** milik tenant manapun (situs korporat di `greendeahan.com`, halaman pendaftaran `/daftar`, dan `/superadmin`) sengaja dikecualikan dari middleware ini lewat `withoutMiddleware(IdentifikasiTenant::class)`, lihat `routes/web.php`.
-
-Setiap query yang menyentuh data milik tenant **wajib** difilter `tenant_id`. Detail dan contoh ada di `.claude/skills/green-deahan-booking/references/multi-tenant.md`.
-
-## Fitur per Paket
-
-Fitur yang aktif untuk satu tenant disimpan di tabel `tenant_fitur`, bukan di-hardcode. Cek fitur lewat `$tenant->punyaFitur('nama_fitur')` sebelum merender apapun yang bukan fitur dasar (booking online, notifikasi WA). Preset fitur per paket ada di `App\Models\TenantFitur::presetUntukPaket()`.
-
-Daftar fitur lengkap dan paket pemiliknya ada di `.claude/skills/green-deahan-booking/references/fitur-per-paket.md`.
-
-## Anti Double-Booking
-
-Operasi yang mengubah status `jadwal_slot` wajib pakai `DB::transaction()` + `lockForUpdate()` supaya dua customer tidak bisa mengambil slot yang sama secara bersamaan. Slot yang di-hold tapi tidak diselesaikan pembayarannya otomatis dilepas lewat scheduled command `booking:lepas-slot-kadaluarsa` (jalan tiap menit).
-
-Detail mekanisme ada di `.claude/skills/green-deahan-booking/references/anti-double-booking.md`.
-
-## Setup Lokal
+### Installation
 
 ```bash
+git clone https://github.com/Cuncis/green-deahan-booking.git
+cd green-deahan-booking
+
 composer install
 npm install
 
 cp .env.example .env
 php artisan key:generate
-
-php artisan migrate --seed
 ```
 
-Atau pakai script bawaan:
+The example environment uses SQLite. To use MySQL, set the `DB_*` values in `.env` before continuing.
 
 ```bash
-composer run setup
+php artisan migrate --seed
+php artisan db:seed --class=TenantSeeder   # demo venues
+php artisan wilayah:impor                  # Indonesian regions for checkout addresses
+php artisan storage:link
+php artisan superadmin:create              # platform administrator
 ```
 
-Jalankan server dev (Laravel, queue listener, log viewer Pail, dan Vite sekaligus):
+Start the web server, queue listener, log viewer, and Vite together:
 
 ```bash
 composer run dev
 ```
 
-Domain tenant lokal pakai `*.localhost` (auto-resolve ke `127.0.0.1` di browser modern, tidak perlu edit `/etc/hosts`). Situs korporat lokal ada di `greendeahan.localhost`.
+### Local Domains
 
-## Perintah Artisan Kustom
+The application selects a site by hostname. Modern browsers resolve `*.localhost` automatically, so no hosts file changes are needed.
 
-| Perintah | Fungsi |
+| URL | Site |
 |---|---|
-| `tenant:list` | Tampilkan tabel semua tenant terdaftar |
-| `tenant:activate {tenant}` | Aktifkan tenant (perpanjang masa aktif), opsional ganti paket |
-| `tenant:deactivate {tenant}` | Nonaktifkan tenant |
-| `tenant:invite {tenant}` | Buat link undangan untuk staf tenant |
-| `booking:lepas-slot-kadaluarsa` | Lepas slot hold yang sudah lewat batas waktu, jalan tiap menit lewat scheduler |
+| `http://greendeahan.localhost:8000` | Corporate site and store |
+| `http://basic.localhost:8000` | Demo venue, Basic plan |
+| `http://pro.localhost:8000` | Demo venue, Pro plan |
+| `http://premium.localhost:8000` | Demo venue, Premium plan |
 
-## Testing
+## Architecture
 
-```bash
-php artisan test --compact
+### Multi-Tenancy
+
+The `IdentifikasiTenant` middleware matches the request hostname against `domain` or `custom_domain` in the `tenants` table and binds the active tenant to `app('tenant')`. Corporate, registration, and superadmin routes are excluded from it.
+
+All tenants share one database. **Every query that touches tenant data must be filtered by `tenant_id`.**
+
+### Plans and Features
+
+Enabled features are stored per tenant in `tenant_fitur`. Check them on the server with `$tenant->punyaFitur('feature_name')` before returning data for a plan-specific feature. Presets are defined in `TenantFitur::presetUntukPaket()`.
+
+| Feature | Basic | Pro | Premium |
+|---|:---:|:---:|:---:|
+| Online booking | Yes | Yes | Yes |
+| WhatsApp notifications | Yes | Yes | Yes |
+| Online payments | Yes | Yes | Yes |
+| Down payments | | Yes | Yes |
+| Promo codes | | Yes | Yes |
+| Recurring bookings | | Yes | Yes |
+| Ratings and reviews | | Yes | Yes |
+| Revenue reports | | Yes | Yes |
+| Multiple branches | | | Yes |
+| Membership | | | Yes |
+| Reminders | | | Yes |
+| Staff management | | | Yes |
+| Advanced analytics | | | Yes |
+| Court limit | 1 | 3 | Unlimited |
+
+### Double-Booking Prevention
+
+Any operation that changes the status of a `jadwal_slot` row must run inside `DB::transaction()` with `lockForUpdate()`. Customer holds go through `SlotBookingService`, and a scheduled command releases expired holds every minute.
+
+### Pricing and Payments
+
+Prices, discounts, and shipping costs are always calculated on the server. Booking totals come from `HargaBookingService`, and payments are created through `PaymentService`. DOKU sends payment notifications to `/api/webhook/pembayaran`, where the signature and amount are verified.
+
+### Time Zone
+
+The application stores and displays times in `Asia/Jakarta`. Do not change `APP_TIMEZONE` once a database contains data.
+
+## Project Structure
+
+```text
+app/
+  Console/Commands/    Artisan commands
+  Http/Controllers/    Tenant admin, superadmin, store, and public controllers
+  Services/            Booking, pricing, payment, and shipping logic
+database/              Migrations, factories, and seeders
+resources/
+  js/admin/            Tenant admin and superadmin dashboards (React)
+  js/booking/          Customer booking page (React)
+  js/pages/            Corporate site and store (React)
+  views/               Blade views and Inertia root templates
+routes/                Web, API, and scheduled command definitions
+scripts/               Deployment script and cron configuration
+tests/                 Feature and unit tests
 ```
 
-Semua perubahan wajib disertai test (feature test lebih diutamakan daripada unit test). Filter test tertentu:
+Domain names in the code are in Indonesian, for example `lapangan` (court), `jadwal_slot` (time slot), `pembayaran` (payment), and `toko` (store).
+
+## Artisan Commands
+
+| Command | Description |
+|---|---|
+| `superadmin:create` | Create the single platform administrator |
+| `tenant:list` | List all tenants |
+| `tenant:activate {subdomain} {--paket=} {--perpanjang=365}` | Activate or extend a tenant, optionally changing its plan |
+| `tenant:deactivate {subdomain}` | Deactivate a tenant |
+| `tenant:invite {domain} {email} {role}` | Create a staff invitation link |
+| `wilayah:impor` | Import Indonesian region data |
+
+These commands run on a schedule:
+
+| Command | Frequency | Description |
+|---|---|---|
+| `booking:lepas-slot-kadaluarsa` | Every minute | Release expired slot holds |
+| `toko:kedaluwarsakan-pesanan` | Hourly | Expire unpaid store orders |
+| `tenant:kirim-tagihan-perpanjangan` | Daily | Send renewal invoices |
+| `tenant:nonaktifkan-tenant-kadaluarsa` | Daily | Warn, then deactivate, overdue tenants |
+
+## Testing and Code Style
 
 ```bash
-php artisan test --compact --filter=namaTest
+php artisan test --compact                    # full suite
+php artisan test --compact --filter=TestName  # selected tests
+vendor/bin/pint --dirty                       # format changed PHP files
 ```
 
-## Code Style
+Tests use an in-memory SQLite database. Include tests with every change and run Pint before committing PHP code.
 
-```bash
-vendor/bin/pint --dirty --format agent
+## Configuration
+
+See `.env.example` for every option. These need attention in production:
+
+| Variable | Purpose |
+|---|---|
+| `MAIL_MAILER`, `RESEND_API_KEY` | Set the mailer to `resend`. Verification emails are not delivered while it is `log`. |
+| `ADMIN_EMAIL` | Receives internal notifications such as new tenant registrations |
+| `DOKU_ENV`, `DOKU_CLIENT_ID`, `DOKU_SECRET_KEY` | Payment gateway, in sandbox mode by default |
+| `RAJAONGKIR_API_KEY`, `BITESHIP_API_KEY` | Shipping rates. Without either key, checkout uses `TOKO_ONGKIR_FLAT`. |
+| `TOKO_PUBLIK`, `SISTEM_BOOKING_PUBLIK` | Show the store and booking product in menus and search engines |
+| `FILESYSTEM_DISK`, `AWS_*` | Photo storage |
+
+### Cloudflare R2
+
+Use shared storage when running more than one server. Create an R2 bucket and S3 API token, enable public access or connect a custom domain, then set:
+
+```dotenv
+FILESYSTEM_DISK=s3
+AWS_ACCESS_KEY_ID=
+AWS_SECRET_ACCESS_KEY=
+AWS_DEFAULT_REGION=auto
+AWS_BUCKET=your-bucket
+AWS_ENDPOINT=https://<account_id>.r2.cloudflarestorage.com
+AWS_URL=https://your-public-domain
+AWS_USE_PATH_STYLE_ENDPOINT=true
 ```
 
-Jalankan sebelum commit kalau ada file PHP yang diubah.
+`AWS_URL` is required because it is used to build public photo URLs.
 
-## Deployment (Production)
+## Deployment
 
-### Deploy Update Terbaru
-
-Setiap kali ada perubahan yang perlu dinaikkan ke production, jalankan `./deploy.sh` di server (lihat bagian "Ownership Git di Server" di bawah kalau kena error dubious ownership). Kalau belum ada `deploy.sh` atau mau jalankan manual:
+The deployment script expects the application at `/var/www/green-deahan-booking`:
 
 ```bash
 cd /var/www/green-deahan-booking
-git pull origin main
-composer install --no-dev --optimize-autoloader
-php artisan migrate --force
-npm ci && npm run build
-php artisan config:cache
-php artisan route:cache
-php artisan view:cache
-sudo systemctl reload php8.4-fpm.service
+bash scripts/deploy.sh
 ```
 
-`migrate --force` wajib dijalankan tiap deploy yang bawa migration baru, Laravel menolak jalan migrate di production tanpa flag ini. Kalau migration itu mengubah kolom/tabel (drop column, ubah enum, dst), backup database dulu sebelum `migrate --force` (`mysqldump`), karena migration seperti itu susah di-rollback bersih kalau sudah ada data baru masuk setelah deploy.
+It backs up the database, enables maintenance mode, pulls `main`, installs dependencies, builds assets, runs migrations, rebuilds caches, and reloads PHP-FPM. If a step fails after maintenance mode starts, the site stays in maintenance mode. Fix the problem, then run `sudo -u www-data php artisan up`.
 
-**Catatan untuk rilis "hapus transfer manual" (Juli 2026):** rilis ini mengubah metode bayar tenant Basic dari transfer manual jadi Midtrans (QRIS/VA/e-wallet), termasuk migration yang memperketat enum `booking.tipe_pembayaran`/`pembayaran.metode` dan drop kolom `bank_nama`/`bank_no_rekening`/`bank_pemilik_rekening` dari `tenants`. Kalau ada tenant Basic yang sudah aktif pakai transfer manual, beri tahu mereka dulu sebelum deploy karena tampilan checkout customer mereka berubah begitu deploy ini naik (langsung tampil QRIS/VA/e-wallet, bukan info rekening lagi).
+### Background Jobs
 
-Server production menjalankan dua tugas background lewat **cron** (bukan Supervisor, tidak ada proses panjang yang perlu di-restart tiap deploy), konfigurasi ada di `scripts/cron/green-deahan-booking`:
-
-- **Queue worker**, tiap menit cron panggil `queue:work --stop-when-empty` untuk proses job seperti `KirimNotifikasiWhatsApp` yang ada di antrian, lalu keluar sendiri begitu antrian kosong.
-- **Scheduler**, tiap menit cron panggil `schedule:run`, yang menjalankan tugas terjadwal mana saja yang memang jatuh tempo di menit itu: `booking:lepas-slot-kadaluarsa` (tiap menit), `tenant:kirim-tagihan-perpanjangan` dan `tenant:nonaktifkan-tenant-kadaluarsa` (harian).
-
-Karena keduanya dipanggil ulang dari nol tiap menit oleh cron, kode terbaru otomatis kepakai tiap kali jalan, tidak ada proses lama yang perlu di-restart manual setelah deploy.
-
-Cara pasang di server (Ubuntu/Debian):
+Cron runs the scheduler and queue worker every minute. Install the configuration once per server:
 
 ```bash
-# Salin file cron ke /etc/cron.d, sesuaikan path /var/www/green-deahan-booking
-# di dalam file kalau lokasi deploy-mu berbeda. Cron otomatis baca ulang
-# /etc/cron.d tiap file berubah, tidak perlu perintah "reread"/"update" seperti
-# Supervisor.
 sudo cp scripts/cron/green-deahan-booking /etc/cron.d/green-deahan-booking
 sudo chmod 644 /etc/cron.d/green-deahan-booking
-
-# Cek jadwalnya sudah terbaca
-sudo crontab -l -u www-data 2>/dev/null; cat /etc/cron.d/green-deahan-booking
 ```
 
-Log queue worker ada di `storage/logs/queue-worker.log`. Scheduler tidak punya log terpisah, masing-masing command yang dijalankannya sudah `Log::info()`/`Log::warning()` sendiri (lihat `storage/logs/laravel.log`).
+Queue output is written to `storage/logs/queue-worker.log`, and application logs to `storage/logs/`.
 
-### Ownership Git di Server
+### Troubleshooting
 
-Kalau `git pull` di server gagal dengan error `detected dubious ownership in repository`, jalankan sekali (sebagai user yang menjalankan deploy script):
+If `git pull` reports `detected dubious ownership in repository`, run this as the deploying user:
 
 ```bash
 git config --global --add safe.directory /var/www/green-deahan-booking
 ```
 
-### Environment Production
+## License
 
-- `MAIL_MAILER` wajib diganti dari `log` ke `resend` (driver API Resend bawaan Laravel, isi `RESEND_API_KEY`). Email verifikasi (`MustVerifyEmail`) tidak akan pernah terkirim selama masih `log`, jadi staf tenant tidak akan bisa lolos halaman verify-email.
-- `ADMIN_EMAIL` menerima notifikasi internal platform (misalnya pendaftar tenant baru lewat `/daftar`, atau permintaan upgrade paket lewat halaman Lapangan Saya).
-
-### Storage Foto (Cloudflare R2)
-
-Default-nya (`FILESYSTEM_DISK=public`) foto lapangan/galeri/logo tenant/artikel tersimpan di disk lokal server (`storage/app/public`, di-serve lewat symlink `public/storage`). Ini tidak cocok untuk production multi-server (foto yang diupload di satu server tidak kelihatan dari server lain), jadi pindahkan ke Cloudflare R2 (S3-compatible, lebih murah dari AWS S3 asli untuk kasus ini karena tidak ada biaya egress):
-
-1. Buat bucket baru di dashboard Cloudflare R2, lalu buat API token S3 (Account API Tokens, bukan token Cloudflare biasa) untuk dapat `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY`.
-2. Aktifkan akses publik bucket-nya (R2.dev public access) atau hubungkan custom domain ke bucket, lalu catat domain publik itu.
-3. Isi di `.env`:
-   ```bash
-   FILESYSTEM_DISK=s3
-   AWS_ACCESS_KEY_ID=...
-   AWS_SECRET_ACCESS_KEY=...
-   AWS_DEFAULT_REGION=auto
-   AWS_BUCKET=nama-bucket-kamu
-   AWS_ENDPOINT=https://<account_id>.r2.cloudflarestorage.com
-   AWS_URL=https://pub-xxxxxxxx.r2.dev
-   AWS_USE_PATH_STYLE_ENDPOINT=true
-   ```
-   `AWS_URL` wajib diisi (bukan opsional), dipakai `App\Services\FotoUploadService` membangun URL foto yang benar-benar bisa diakses publik, R2 tidak menyediakan `Storage::url()` otomatis tanpa ini.
-4. `composer install` di server (paket `league/flysystem-aws-s3-v3` sudah ada di `composer.json`, tidak perlu install manual).
-
-Semua logika simpan/hapus foto (4 lokasi: `LapanganAdminController`, `GaleriAdminController`, `SettingsAdminController`, `ArtikelAdminController`) sudah lewat satu `App\Services\FotoUploadService` yang otomatis baca `FILESYSTEM_DISK`, tidak ada kode lain yang perlu diubah.
-
-## Struktur Project
-
-Ikuti struktur direktori Laravel standar. Panduan penempatan file spesifik project ada di `.claude/skills/green-deahan-booking/references/struktur-project.md`. Jangan bikin folder dasar baru tanpa persetujuan.
-
-## AI Coding Agent
-
-Project ini dikembangkan bareng Claude Code / Laravel Boost. Konvensi wajib untuk agent ada di `CLAUDE.md` dan skill `.claude/skills/green-deahan-booking/`, termasuk aturan multi-tenant, anti double-booking, larangan DaisyUI, aturan icon SVG, dan larangan tanda strip panjang di teks.
+Proprietary. For internal use by the Green Deahan team.
