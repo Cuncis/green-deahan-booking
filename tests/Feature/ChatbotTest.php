@@ -404,6 +404,14 @@ class ChatbotTest extends TestCase
         $this->assertStringNotContainsString(self::KUNCI, app(ChatbotService::class)->instruksi());
     }
 
+    public function test_model_cadangan_tidak_dikirim_untuk_haiku(): void
+    {
+        $claude = new ClaudeService;
+
+        $this->assertSame([], $claude->cadangan('claude-haiku-5-5'));
+        $this->assertSame('default', $claude->cadangan('claude-opus-5-6')['fallbacks']);
+    }
+
     public function test_ip_tidak_disimpan(): void
     {
         $this->assertStringNotContainsString('10.1.2.3', ChatbotService::hashPengunjung(request()->duplicate(server: ['REMOTE_ADDR' => '10.1.2.3'])));

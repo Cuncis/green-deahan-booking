@@ -23,13 +23,17 @@ return [
      */
     'api_key' => env('ANTHROPIC_API_KEY'),
 
-    'model' => env('CHATBOT_MODEL', 'claude-opus-5-6'),
+    /*
+     * Haiku cukup untuk tanya jawab singkat dan paling murah. Untuk jawaban yang
+     * lebih teliti, isi CHATBOT_MODEL dengan claude-sonnet-5-6 atau claude-opus-5-6.
+     */
+    'model' => env('CHATBOT_MODEL', 'claude-haiku-5-5'),
 
     /*
      * Seberapa dalam model berpikir (low, medium, high) dan batas token
      * jawaban, termasuk token berpikir.
      */
-    'effort' => 'low',
+    'effort' => 'medium',
     'maks_token' => 2000,
 
     /*

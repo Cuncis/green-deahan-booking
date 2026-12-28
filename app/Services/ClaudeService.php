@@ -26,9 +26,6 @@ class ClaudeService
      * tersambung. "selesai" membawa stop_reason. Kalau pemanggil berhenti
      * membaca, sambungan ke API langsung ditutup.
      *
-     * Kalau model menolak karena kebijakan keamanan, server Anthropic mencoba
-     * model cadangan bawaannya (fallbacks) di permintaan yang sama.
-     *
      * @param  array<int, array{role: string, content: string}>  $pesan
      * @return Generator<int, array{jenis: 'teks'|'detak'|'selesai', isi: string|null}>
      */
@@ -44,17 +41,18 @@ class ClaudeService
             openTelemetry: false,
         );
 
+        $model = (string) config('chatbot.model');
+
         $aliran = $klien->beta->messages->createStream(
+            ...$this->cadangan($model),
             maxTokens: (int) config('chatbot.maks_token'),
             messages: $pesan,
-            model: (string) config('chatbot.model'),
+            model: $model,
             // Penanda pertama menyimpan instruksi untuk semua pengunjung, penanda
             // otomatis menyimpan percakapan yang sedang berjalan.
             cacheControl: ['type' => 'ephemeral'],
-            fallbacks: 'default',
             outputConfig: ['effort' => (string) config('chatbot.effort')],
             system: [['type' => 'text', 'text' => $instruksi, 'cacheControl' => ['type' => 'ephemeral']]],
-            betas: ['server-side-fallback-2026-07-01'],
         );
 
         $alasan = null;
@@ -78,5 +76,19 @@ class ClaudeService
         }
 
         yield ['jenis' => 'selesai', 'isi' => $alasan];
+    }
+
+    /**
+     * Kalau model menolak karena kebijakan keamanan, server Anthropic mencoba
+     * model cadangan di permintaan yang sama. Haiku tidak punya cadangan, jadi
+     * penolakannya langsung ditampilkan sebagai pesan sopan.
+     *
+     * @return array{fallbacks?: 'default', betas?: array<int, string>}
+     */
+    public function cadangan(string $model): array
+    {
+        return str_contains($model, 'haiku')
+            ? []
+            : ['fallbacks' => 'default', 'betas' => ['server-side-fallback-2026-07-01']];
     }
 }
