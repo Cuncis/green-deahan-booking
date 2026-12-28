@@ -93,6 +93,11 @@ class HandleInertiaRequests extends Middleware
                 'maksQtyProduk' => (int) config('toko.maks_qty_per_produk'),
                 'tokoPublik' => (bool) config('toko.publik'),
                 'sistemBookingPublik' => (bool) config('situs.sistem_booking_publik'),
+                // Chatbot AI: null kalau dimatikan (CHATBOT_AKTIF=false).
+                'chatbot' => config('chatbot.aktif') ? [
+                    'maksKarakter' => (int) config('chatbot.maks_karakter'),
+                    'maksPertanyaan' => (int) config('chatbot.maks_pertanyaan'),
+                ] : null,
                 // Pop-up promo: null kalau tidak ada banner yang sedang tayang.
                 'bannerPromo' => fn () => $this->dataBannerPromo(),
                 'flash' => [

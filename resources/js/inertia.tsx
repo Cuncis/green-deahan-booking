@@ -1,5 +1,6 @@
 import { createInertiaApp } from '@inertiajs/react';
 import { createRoot } from 'react-dom/client';
+import Chatbot from './components/fuzio/chatbot/Chatbot';
 
 /**
  * Entry point for the public corporate-site React pages (resources/js/pages).
@@ -19,6 +20,11 @@ createInertiaApp({
         return page.default as never;
     },
     setup({ el, App, props }) {
-        createRoot(el).render(<App {...props} />);
+        createRoot(el).render(
+            <>
+                <App {...props} />
+                <Chatbot halamanAwal={props.initialPage} />
+            </>,
+        );
     },
 });

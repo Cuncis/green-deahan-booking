@@ -7,7 +7,7 @@
  */
 import { GD_ADDRESS, GD_EMAIL, GD_PHONE_DISPLAY } from './greendeahan';
 
-export const TANGGAL_LEGAL = '25 November 2026';
+export const TANGGAL_LEGAL = '28 Desember 2026';
 
 export type IsiBagian = string | { daftar: string[] };
 
@@ -83,6 +83,7 @@ export const dokumenLegal: DokumenLegal[] = [
                             'Supplier atau mitra toko yang mengirim barang: nama penerima, nomor HP, dan alamat pengiriman.',
                             'Penyedia tarif ongkir (RajaOngkir dan Biteship): kode pos asal dan tujuan, berat, serta nilai barang. Nama dan alamat lengkap tidak dikirim.',
                             'Penyedia layanan WhatsApp, email, dan server tempat situs ini berjalan.',
+                            'Anthropic, penyedia layanan AI untuk asisten chat: isi percakapan yang Anda kirim, untuk membuat jawaban. Anthropic umumnya menghapusnya dalam 30 hari, kecuali perlu disimpan lebih lama karena hukum atau pelanggaran kebijakan penggunaan.',
                             'Instansi berwenang, bila diwajibkan oleh hukum.',
                         ],
                     },
@@ -268,6 +269,7 @@ export const dokumenLegal: DokumenLegal[] = [
                         ],
                     },
                     'Selain cookie, situs ini menyimpan penanda di penyimpanan browser (localStorage atau sessionStorage) agar banner promo tidak muncul berulang kali setelah Anda menutupnya.',
+                    'Percakapan dengan asisten chat disimpan di sessionStorage browser Anda dan terhapus saat tab ditutup. Kami tidak menyimpan isi percakapan di server kami.',
                 ],
             },
             {

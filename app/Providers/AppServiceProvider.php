@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\Tenant;
 use App\Models\User;
+use App\Services\ChatbotService;
 use App\Services\PengaturanDoku;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Auth\Authenticatable;
@@ -106,6 +107,16 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('promo-toko', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
 
         RateLimiter::for('checkout-toko', fn (Request $request) => Limit::perMinute(5)->by($request->ip()));
+
+        // Chatbot memanggil AI berbayar. Batas harian dihitung di ChatbotService.
+        RateLimiter::for('chatbot', fn (Request $request) => config('chatbot.aktif')
+            ? Limit::perMinute((int) config('chatbot.per_menit'))
+                ->by(ChatbotService::hashPengunjung($request))
+                ->response(fn (Request $request, array $headers) => response()->json([
+                    'error' => 'terlalu_cepat',
+                    'message' => 'Terlalu banyak pertanyaan sekaligus, tunggu sebentar sebelum bertanya lagi.',
+                ], 429, $headers))
+            : Limit::none());
 
         RateLimiter::for('booking-store', fn (Request $request) => Limit::perMinute(5)
             ->by($request->ip())

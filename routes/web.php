@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\SettingsAdminController;
 use App\Http\Controllers\Admin\StafAdminController;
 use App\Http\Controllers\Auth\InvitationController;
 use App\Http\Controllers\BlogController;
+use App\Http\Controllers\ChatbotController;
 use App\Http\Controllers\GaleriController;
 use App\Http\Controllers\HalamanBookingController;
 use App\Http\Controllers\ProfileController;
@@ -143,6 +144,9 @@ $situsKorporat = function () {
     }
 
     Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
+
+    // Chatbot AI (config/chatbot.php), membalas 404 selama CHATBOT_AKTIF=false.
+    Route::post('/chatbot', ChatbotController::class)->middleware('throttle:chatbot')->name('chatbot');
 
     // Toko online (dropship), lihat App\Http\Controllers\Toko. Keranjang di
     // session, harga selalu dihitung ulang di server, bayar lewat DOKU.

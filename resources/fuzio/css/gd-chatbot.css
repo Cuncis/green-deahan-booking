@@ -1,0 +1,457 @@
+/* Chatbot AI situs korporat dan toko (components/fuzio/chatbot/).
+   Lapisan: tombol dan popup desktop 1000, di bawah menu (1020 ke atas), menu HP,
+   dan ringkasan keranjang (1100). Popup layar penuh di HP 1500, tetap di bawah
+   banner promo (2000). */
+.gd-chat-tombol {
+  position: fixed;
+  right: calc(24px + env(safe-area-inset-right));
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #006400;
+  color: #f5f5f5;
+  box-shadow: 0 8px 24px rgba(0, 40, 0, 0.28);
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.gd-chat-tombol:hover {
+  background: #004d00;
+}
+
+.gd-chat-tombol[aria-busy='true'] {
+  opacity: 0.75;
+  cursor: progress;
+}
+
+/* Tombol kembali ke atas pindah ke atas tombol chat, sejajar di tengahnya. */
+body.gd-chat-tampil .back-top {
+  right: calc(28px + env(safe-area-inset-right));
+  bottom: calc(96px + env(safe-area-inset-bottom));
+}
+
+body.gd-chat-buka .back-top {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.gd-chat-gagal {
+  position: fixed;
+  right: 24px;
+  bottom: calc(160px + env(safe-area-inset-bottom));
+  z-index: 1000;
+  width: min(300px, calc(100vw - 48px));
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid #e7e5e4;
+  border-radius: 12px;
+  background: #fafafa;
+  box-shadow: 0 8px 24px rgba(0, 40, 0, 0.18);
+  color: #1a1a1a;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.gd-chat-gagal a {
+  color: #006400;
+  text-decoration: underline;
+}
+
+.gd-chat-panel {
+  position: fixed;
+  right: calc(24px + env(safe-area-inset-right));
+  bottom: calc(96px + env(safe-area-inset-bottom));
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  width: 380px;
+  height: min(600px, calc(100dvh - 200px));
+  min-height: 320px;
+  overflow: hidden;
+  border: 1px solid #e7e5e4;
+  border-radius: 16px;
+  background: #f5f5f5;
+  box-shadow: 0 20px 50px rgba(0, 40, 0, 0.24);
+  color: #1a1a1a;
+  font-family: "DM Sans", sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: left;
+  animation: gd-chat-masuk 0.2s ease-out;
+}
+
+.gd-chat-panel:focus {
+  outline: none;
+}
+
+.gd-chat-panel p {
+  margin: 0;
+}
+
+.gd-chat-panel button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.gd-chat-panel button:disabled {
+  cursor: default;
+}
+
+.gd-chat-kepala {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 8px 10px 16px;
+  background: #006400;
+  color: #f5f5f5;
+}
+
+.gd-chat-nama {
+  flex: 1;
+  min-width: 0;
+}
+
+.gd-chat-nama strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.gd-chat-nama span {
+  display: block;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.gd-chat-ikon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+}
+
+.gd-chat-ikon:hover:not(:disabled) {
+  background: #004d00;
+}
+
+.gd-chat-ikon:disabled {
+  opacity: 0.45;
+}
+
+.gd-chat-daftar {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.gd-chat-pesan {
+  max-width: 86%;
+  padding: 10px 14px;
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.gd-chat-asisten {
+  align-self: flex-start;
+  width: fit-content;
+  border: 1px solid #dcebdc;
+  border-bottom-left-radius: 4px;
+  background: #f3faf3;
+  color: #1a1a1a;
+}
+
+.gd-chat-pengunjung {
+  align-self: flex-end;
+  border-bottom-right-radius: 4px;
+  background: #006400;
+  color: #f5f5f5;
+}
+
+.gd-chat-galat {
+  max-width: 86%;
+  padding: 8px 12px;
+  border-left: 3px solid #feb046;
+  color: #44403c;
+  font-size: 14px;
+}
+
+.gd-chat-pesan + .gd-chat-galat {
+  margin-top: 8px;
+}
+
+.gd-chat-contoh {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.gd-chat-contoh button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #006400;
+  border-radius: 12px;
+  background: #fafafa;
+  color: #006400;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.gd-chat-contoh button:hover {
+  background: #f3faf3;
+  color: #004d00;
+}
+
+.gd-chat-mengetik {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+}
+
+.gd-chat-mengetik i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #006400;
+  animation: gd-chat-titik 1.2s infinite ease-in-out;
+}
+
+.gd-chat-mengetik i:nth-of-type(2) {
+  animation-delay: 0.15s;
+}
+
+.gd-chat-mengetik i:nth-of-type(3) {
+  animation-delay: 0.3s;
+}
+
+.gd-chat-kaki {
+  flex: none;
+  padding: 4px 12px 10px;
+  border-top: 1px solid #e7e5e4;
+}
+
+.gd-chat-wa {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 4px;
+  color: #006400;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.gd-chat-wa:hover {
+  color: #004d00;
+  text-decoration: underline;
+}
+
+.gd-chat-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.gd-chat-form textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  max-height: 120px;
+  padding: 11px 14px;
+  border: 1px solid #78716c;
+  border-radius: 12px;
+  background: #fafafa;
+  color: #1a1a1a;
+  font: inherit;
+  /* Di bawah 16px iPhone memperbesar halaman saat kolom disentuh. */
+  font-size: 16px;
+  resize: none;
+  field-sizing: content;
+}
+
+.gd-chat-form textarea::placeholder {
+  color: #57534e;
+  opacity: 1;
+}
+
+.gd-chat-kirim {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: #006400;
+  color: #f5f5f5;
+}
+
+.gd-chat-kirim:hover:not(:disabled) {
+  background: #004d00;
+}
+
+.gd-chat-kirim:disabled {
+  background: #d6d3d1;
+  color: #57534e;
+}
+
+.gd-chat-stop {
+  background: #feb046;
+  color: #004d00;
+}
+
+.gd-chat-stop:hover:not(:disabled) {
+  background: #f59f24;
+}
+
+.gd-chat-penuh {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.gd-chat-penuh button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  background: #006400;
+  color: #f5f5f5;
+  font-weight: 700;
+}
+
+.gd-chat-panel .gd-chat-catatan {
+  margin-top: 8px;
+  color: #57534e;
+  font-size: 12px;
+}
+
+.gd-chat-catatan a {
+  position: relative;
+  color: #006400;
+  text-decoration: underline;
+}
+
+/* Area sentuh lebih besar tanpa mengubah tinggi baris teks. */
+.gd-chat-catatan a::after {
+  content: '';
+  position: absolute;
+  inset: -8px -4px;
+}
+
+.gd-chat-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.gd-chat-tombol:focus-visible,
+.gd-chat-panel button:focus-visible,
+.gd-chat-panel a:focus-visible,
+.gd-chat-panel textarea:focus-visible {
+  outline: 3px solid #feb046;
+  outline-offset: 2px;
+}
+
+.gd-chat-daftar:focus-visible {
+  outline: 2px solid #006400;
+  outline-offset: -3px;
+}
+
+@media (max-width: 767.98px) {
+  .gd-chat-tombol {
+    right: calc(16px + env(safe-area-inset-right));
+    bottom: calc(16px + env(safe-area-inset-bottom));
+  }
+
+  body.gd-chat-tampil .back-top {
+    right: calc(20px + env(safe-area-inset-right));
+    bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+
+  /* --gd-chat-tinggi dan --gd-chat-atas mengikuti keyboard HP (ChatbotPanel.tsx). */
+  .gd-chat-panel {
+    top: var(--gd-chat-atas, 0);
+    right: 0;
+    bottom: auto;
+    left: 0;
+    z-index: 1500;
+    width: 100%;
+    height: var(--gd-chat-tinggi, 100dvh);
+    min-height: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .gd-chat-kepala {
+    padding-top: calc(10px + env(safe-area-inset-top));
+  }
+
+  .gd-chat-kaki {
+    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+
+  body.gd-chat-buka {
+    overflow: hidden;
+  }
+}
+
+@keyframes gd-chat-masuk {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes gd-chat-titik {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+  }
+
+  30% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gd-chat-tombol,
+  .gd-chat-panel,
+  .gd-chat-mengetik i {
+    animation: none;
+    transition: none;
+  }
+}
