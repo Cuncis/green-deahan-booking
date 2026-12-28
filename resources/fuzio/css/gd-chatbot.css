@@ -13,17 +13,18 @@
   width: 60px;
   height: 60px;
   padding: 0;
-  border: 0;
+  /* Oranye dengan cincin terang: tetap terlihat di atas bagian hijau maupun terang. */
+  border: 3px solid #f5f5f5;
   border-radius: 50%;
-  background: #006400;
-  color: #f5f5f5;
-  box-shadow: 0 8px 24px rgba(0, 40, 0, 0.28);
+  background: #feb046;
+  color: #004d00;
+  box-shadow: 0 8px 24px rgba(0, 40, 0, 0.32);
   cursor: pointer;
   transition: background-color 0.2s;
 }
 
 .gd-chat-tombol:hover {
-  background: #004d00;
+  background: #f59f24;
 }
 
 .gd-chat-tombol[aria-busy='true'] {
@@ -31,21 +32,10 @@
   cursor: progress;
 }
 
-/* Tombol kembali ke atas pindah ke atas tombol chat, sejajar di tengahnya. */
-body.gd-chat-tampil .back-top {
-  right: calc(28px + env(safe-area-inset-right));
-  bottom: calc(96px + env(safe-area-inset-bottom));
-}
-
-body.gd-chat-buka .back-top {
-  visibility: hidden;
-  opacity: 0;
-}
-
 .gd-chat-gagal {
   position: fixed;
   right: 24px;
-  bottom: calc(160px + env(safe-area-inset-bottom));
+  bottom: calc(96px + env(safe-area-inset-bottom));
   z-index: 1000;
   width: min(300px, calc(100vw - 48px));
   margin: 0;
@@ -377,12 +367,22 @@ body.gd-chat-buka .back-top {
   white-space: nowrap;
 }
 
-.gd-chat-tombol:focus-visible,
+.gd-chat-tombol:focus-visible {
+  outline: 3px solid #004d00;
+  outline-offset: 2px;
+}
+
 .gd-chat-panel button:focus-visible,
-.gd-chat-panel a:focus-visible,
-.gd-chat-panel textarea:focus-visible {
+.gd-chat-panel a:focus-visible {
   outline: 3px solid #feb046;
   outline-offset: 2px;
+}
+
+/* Tanpa garis tambahan saat kolom diisi; kursor teks sudah menandai kolom aktif. */
+.gd-chat-panel textarea:focus {
+  border-color: #78716c;
+  outline: none;
+  box-shadow: none;
 }
 
 .gd-chat-daftar:focus-visible {
@@ -396,9 +396,9 @@ body.gd-chat-buka .back-top {
     bottom: calc(16px + env(safe-area-inset-bottom));
   }
 
-  body.gd-chat-tampil .back-top {
-    right: calc(20px + env(safe-area-inset-right));
-    bottom: calc(88px + env(safe-area-inset-bottom));
+  /* Ruang di akhir halaman supaya tombol chat tidak menutupi teks hak cipta. */
+  body:has(.gd-chat-tombol) footer {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom));
   }
 
   /* --gd-chat-tinggi dan --gd-chat-atas mengikuti keyboard HP (ChatbotPanel.tsx). */

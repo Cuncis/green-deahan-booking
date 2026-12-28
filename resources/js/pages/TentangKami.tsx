@@ -3,7 +3,6 @@ import Header from '../components/fuzio/Header';
 import Footer from '../components/fuzio/Footer';
 import PageHeader from '../components/fuzio/PageHeader';
 import BrandStrip from '../components/fuzio/BrandStrip';
-import ScrollToTop from '../components/fuzio/elements/ScrollToTop';
 import AboutIntro from '../components/fuzio/about/AboutIntro';
 import WhyUsSec from '../components/fuzio/about/WhyUsSec';
 import AboutTab from '../components/fuzio/about/AboutTab';
@@ -23,7 +22,6 @@ export default function TentangKami() {
             <WhyUsSec />
             <AboutTab />
             <Footer />
-            <ScrollToTop />
         </div>
     );
 }

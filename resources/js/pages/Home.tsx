@@ -1,7 +1,6 @@
 import '../../fuzio/css/fuzio.css';
 import Header from '../components/fuzio/Header';
 import Footer from '../components/fuzio/Footer';
-import ScrollToTop from '../components/fuzio/elements/ScrollToTop';
 import FeatureSec from '../components/fuzio/home/FeatureSec';
 import SecPadding from '../components/fuzio/home/SecPadding';
 import CtaSec from '../components/fuzio/home/CtaSec';
@@ -27,7 +26,6 @@ export default function Home() {
             <TestimonialSec title="Apa Kata Klien Kami?" testimonials={gdTestimonials} media={`${GD_CDN}/office2026.png`} mediaAlt="Kantor Green Deahan Sport" />
             <BlogSec />
             <Footer />
-            <ScrollToTop />
         </div>
     );
 }

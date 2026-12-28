@@ -85,8 +85,9 @@ class ChatbotService
             }
 
             foreach ([$kunciPengunjung, $kunciSitus] as $kunci) {
-                Cache::add($kunci, 0, $hari->copy()->endOfDay()->addHour());
-                Cache::increment($kunci);
+                // Bukan Cache::increment(): di SQLite transaksi baca lalu tulisnya langsung
+                // gagal "database is locked" kalau proses lain (misalnya antrean) sedang menulis.
+                Cache::put($kunci, (int) Cache::get($kunci, 0) + 1, $hari->copy()->endOfDay()->addHour());
             }
 
             return null;

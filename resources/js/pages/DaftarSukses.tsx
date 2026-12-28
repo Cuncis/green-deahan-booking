@@ -2,7 +2,6 @@ import '../../fuzio/css/fuzio.css';
 import Footer from '../components/fuzio/Footer';
 import Header from '../components/fuzio/Header';
 import PageHeader from '../components/fuzio/PageHeader';
-import ScrollToTop from '../components/fuzio/elements/ScrollToTop';
 import { AlertIcon, CheckCircleIcon, ClockIcon } from '../components/fuzio/icons';
 import { GD_CDN, waLink } from '../data/greendeahan';
 
@@ -86,7 +85,6 @@ export default function DaftarSukses({ pendaftaran }: { pendaftaran: Pendaftaran
             </section>
 
             <Footer />
-            <ScrollToTop />
         </div>
     );
 }

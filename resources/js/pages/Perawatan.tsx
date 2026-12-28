@@ -2,7 +2,6 @@ import '../../fuzio/css/fuzio.css';
 import Header from '../components/fuzio/Header';
 import Footer from '../components/fuzio/Footer';
 import PageHeader from '../components/fuzio/PageHeader';
-import ScrollToTop from '../components/fuzio/elements/ScrollToTop';
 import AlurPerawatanSec from '../components/fuzio/layanan/AlurPerawatanSec';
 import LayananPerawatanSec from '../components/fuzio/layanan/LayananPerawatanSec';
 import PerawatanFaqSec from '../components/fuzio/layanan/PerawatanFaqSec';
@@ -25,7 +24,6 @@ export default function Perawatan() {
             <TipsPerawatanSec />
             <PerawatanFaqSec />
             <Footer />
-            <ScrollToTop />
         </div>
     );
 }

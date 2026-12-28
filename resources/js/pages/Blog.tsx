@@ -2,7 +2,6 @@ import '../../fuzio/css/fuzio.css';
 import Header from '../components/fuzio/Header';
 import Footer from '../components/fuzio/Footer';
 import PageHeader from '../components/fuzio/PageHeader';
-import ScrollToTop from '../components/fuzio/elements/ScrollToTop';
 import BlogGrid from '../components/fuzio/blog/BlogGrid';
 import { GD_CDN } from '../data/greendeahan';
 import type { ArtikelKartu } from '../data/blog';
@@ -19,7 +18,6 @@ export default function Blog({ artikel }: { artikel: ArtikelKartu[] }) {
             <PageHeader title="Tips & Panduan" imgSrc={`${GD_CDN}/futsal-img2.png`} crumbs={[{ label: 'Blog' }]} />
             <BlogGrid artikel={artikel} />
             <Footer />
-            <ScrollToTop />
         </div>
     );
 }

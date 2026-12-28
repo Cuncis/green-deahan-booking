@@ -2,7 +2,6 @@ import '../../fuzio/css/fuzio.css';
 import Header from '../components/fuzio/Header';
 import Footer from '../components/fuzio/Footer';
 import PageHeader from '../components/fuzio/PageHeader';
-import ScrollToTop from '../components/fuzio/elements/ScrollToTop';
 import { GD_CDN } from '../data/greendeahan';
 import { TANGGAL_LEGAL, dokumenLegal } from '../data/legal';
 
@@ -57,7 +56,6 @@ export default function Legal({ slug }: { slug: string }) {
                 </div>
             </main>
             <Footer />
-            <ScrollToTop />
         </div>
     );
 }

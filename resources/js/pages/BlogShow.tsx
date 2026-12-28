@@ -2,7 +2,6 @@ import '../../fuzio/css/fuzio.css';
 import Header from '../components/fuzio/Header';
 import Footer from '../components/fuzio/Footer';
 import PageHeader from '../components/fuzio/PageHeader';
-import ScrollToTop from '../components/fuzio/elements/ScrollToTop';
 import SinglePost from '../components/fuzio/blog/SinglePost';
 import { GD_CDN } from '../data/greendeahan';
 import { BLOG_PATH, type ArtikelDetail, type ArtikelKartu } from '../data/blog';
@@ -32,7 +31,6 @@ export default function BlogShow({ artikel, terkait }: { artikel: ArtikelDetail;
                 </div>
             </main>
             <Footer />
-            <ScrollToTop />
         </div>
     );
 }

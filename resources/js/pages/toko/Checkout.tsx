@@ -4,7 +4,6 @@ import { useEffect, useState, type FormEvent, type InputHTMLAttributes } from 'r
 import Footer from '../../components/fuzio/Footer';
 import Header from '../../components/fuzio/Header';
 import PageHeader from '../../components/fuzio/PageHeader';
-import ScrollToTop from '../../components/fuzio/elements/ScrollToTop';
 import GambarProduk from '../../components/fuzio/toko/GambarProduk';
 import PesanFlash from '../../components/fuzio/toko/PesanFlash';
 import { rupiah, type Keranjang } from '../../components/fuzio/toko/types';
@@ -721,7 +720,6 @@ export default function Checkout({
             </section>
 
             <Footer />
-            <ScrollToTop />
         </div>
     );
 }

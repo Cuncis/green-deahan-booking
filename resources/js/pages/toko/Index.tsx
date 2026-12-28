@@ -4,7 +4,6 @@ import { useState, type FormEvent } from 'react';
 import Footer from '../../components/fuzio/Footer';
 import Header from '../../components/fuzio/Header';
 import PageHeader from '../../components/fuzio/PageHeader';
-import ScrollToTop from '../../components/fuzio/elements/ScrollToTop';
 import WhatsAppIcon from '../../components/fuzio/elements/WhatsAppIcon';
 import PesanFlash from '../../components/fuzio/toko/PesanFlash';
 import ProdukCard from '../../components/fuzio/toko/ProdukCard';
@@ -213,7 +212,6 @@ export default function Index({ produk, kategori, totalProduk, filter, pilihanUr
             </section>
 
             <Footer />
-            <ScrollToTop />
         </div>
     );
 }

@@ -2,7 +2,6 @@ import '../../fuzio/css/fuzio.css';
 import Header from '../components/fuzio/Header';
 import Footer from '../components/fuzio/Footer';
 import PageHeader from '../components/fuzio/PageHeader';
-import ScrollToTop from '../components/fuzio/elements/ScrollToTop';
 import GaleriSec from '../components/fuzio/galeri/GaleriSec';
 import { GD_CDN } from '../data/greendeahan';
 import type { GaleriItem, GaleriKategori } from '../data/galeri';
@@ -20,7 +19,6 @@ export default function Galeri({ kategori, items }: { kategori: GaleriKategori[]
             <PageHeader title="Galeri Proyek" imgSrc={`${GD_CDN}/minisoccer6-img-1.png`} crumbs={[{ label: 'Galeri' }]} />
             <GaleriSec kategori={kategori} items={items} />
             <Footer />
-            <ScrollToTop />
         </div>
     );
 }

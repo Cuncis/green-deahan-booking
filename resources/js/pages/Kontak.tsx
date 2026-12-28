@@ -2,7 +2,6 @@ import '../../fuzio/css/fuzio.css';
 import Header from '../components/fuzio/Header';
 import Footer from '../components/fuzio/Footer';
 import PageHeader from '../components/fuzio/PageHeader';
-import ScrollToTop from '../components/fuzio/elements/ScrollToTop';
 import ContactCardSec from '../components/fuzio/kontak/ContactCardSec';
 import ContactFormSec from '../components/fuzio/kontak/ContactFormSec';
 import KontakFaqSec from '../components/fuzio/kontak/KontakFaqSec';
@@ -22,7 +21,6 @@ export default function Kontak() {
             <ContactFormSec />
             <KontakFaqSec />
             <Footer />
-            <ScrollToTop />
         </div>
     );
 }

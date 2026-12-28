@@ -4,7 +4,6 @@ import type { FormEvent } from 'react';
 import Footer from '../../components/fuzio/Footer';
 import Header from '../../components/fuzio/Header';
 import PageHeader from '../../components/fuzio/PageHeader';
-import ScrollToTop from '../../components/fuzio/elements/ScrollToTop';
 import { GD_CDN } from '../../data/greendeahan';
 
 /**
@@ -92,7 +91,6 @@ export default function LacakPesanan() {
             </section>
 
             <Footer />
-            <ScrollToTop />
         </div>
     );
 }

@@ -2,7 +2,6 @@ import '../../fuzio/css/fuzio.css';
 import Header from '../components/fuzio/Header';
 import Footer from '../components/fuzio/Footer';
 import PageHeader from '../components/fuzio/PageHeader';
-import ScrollToTop from '../components/fuzio/elements/ScrollToTop';
 import CtaSec from '../components/fuzio/home/CtaSec';
 import KalkulatorSec from '../components/fuzio/home/KalkulatorSec';
 import ProductsSec from '../components/fuzio/home/ProductsSec';
@@ -31,7 +30,6 @@ export default function BangunLapangan() {
             <BangunFaqSec />
             <CtaSec />
             <Footer />
-            <ScrollToTop />
         </div>
     );
 }

@@ -4,7 +4,6 @@ import { useState } from 'react';
 import Footer from '../../components/fuzio/Footer';
 import Header from '../../components/fuzio/Header';
 import PageHeader from '../../components/fuzio/PageHeader';
-import ScrollToTop from '../../components/fuzio/elements/ScrollToTop';
 import WhatsAppIcon from '../../components/fuzio/elements/WhatsAppIcon';
 import { rupiah } from '../../components/fuzio/toko/types';
 import { GD_CDN, waLink } from '../../data/greendeahan';
@@ -227,7 +226,6 @@ export default function PesananToko({ pesanan, timeline }: Props) {
             </section>
 
             <Footer />
-            <ScrollToTop />
         </div>
     );
 }

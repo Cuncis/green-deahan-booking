@@ -3,7 +3,6 @@ import { router } from '@inertiajs/react';
 import Footer from '../../components/fuzio/Footer';
 import Header from '../../components/fuzio/Header';
 import PageHeader from '../../components/fuzio/PageHeader';
-import ScrollToTop from '../../components/fuzio/elements/ScrollToTop';
 import GambarProduk from '../../components/fuzio/toko/GambarProduk';
 import JumlahKeranjang from '../../components/fuzio/toko/JumlahKeranjang';
 import PesanFlash from '../../components/fuzio/toko/PesanFlash';
@@ -172,7 +171,6 @@ export default function Keranjang({ keranjang, maksQty }: { keranjang: DataKeran
             </div>
 
             <Footer />
-            <ScrollToTop />
         </div>
     );
 }

@@ -95,13 +95,6 @@ function TombolChatbot({ batas }: { batas: BatasChat }) {
         if (dibiarkanTerbuka()) buka(false);
     }, [buka]);
 
-    // Moves the scroll-to-top button out of the way (gd-chatbot.css).
-    useEffect(() => {
-        document.body.classList.add('gd-chat-tampil');
-
-        return () => document.body.classList.remove('gd-chat-tampil');
-    }, []);
-
     const panelTerbuka = terbuka && Panel !== null;
 
     useEffect(() => {
@@ -132,13 +125,21 @@ function TombolChatbot({ batas }: { batas: BatasChat }) {
                 aria-busy={terbuka && !Panel}
                 onClick={() => (terbuka ? tutup() : buka(true))}
             >
-                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     {panelTerbuka ? (
                         <path d="M6 9l6 6 6-6" />
                     ) : (
                         <>
-                            <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.8-.9L3 20.5l1.6-4.6A8.4 8.4 0 1 1 21 11.5Z" />
-                            <path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01" strokeWidth="2.4" />
+                            {/* Robot dengan headset: bando, penutup telinga, kepala, mikrofon. */}
+                            <path d="M4.4 12v-1.4a7.6 7.6 0 0 1 15.2 0V12M12 3V1.5" />
+                            <rect x="2.6" y="10.8" width="3.2" height="5.4" rx="1.4" fill="currentColor" stroke="none" />
+                            <rect x="18.2" y="10.8" width="3.2" height="5.4" rx="1.4" fill="currentColor" stroke="none" />
+                            <rect x="6.7" y="7.2" width="10.6" height="10" rx="3.2" fill="currentColor" stroke="none" />
+                            <circle cx="9.9" cy="11.3" r="1.25" fill="#feb046" stroke="none" />
+                            <circle cx="14.1" cy="11.3" r="1.25" fill="#feb046" stroke="none" />
+                            <path d="M10.2 14.2c1.1.9 2.5.9 3.6 0" stroke="#feb046" strokeWidth="1.2" />
+                            <path d="M19.8 16.2v1a3.2 3.2 0 0 1-3.2 3.2h-3" strokeWidth="1.5" />
+                            <circle cx="12.7" cy="20.4" r="1.4" fill="currentColor" stroke="none" />
                         </>
                     )}
                 </svg>

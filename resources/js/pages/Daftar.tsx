@@ -4,7 +4,6 @@ import type { ChangeEvent, FormEvent, InputHTMLAttributes, ReactNode } from 'rea
 import Footer from '../components/fuzio/Footer';
 import Header from '../components/fuzio/Header';
 import PageHeader from '../components/fuzio/PageHeader';
-import ScrollToTop from '../components/fuzio/elements/ScrollToTop';
 import TextAnimation from '../components/fuzio/elements/TextAnimation';
 import type { PaketSistem } from '../components/fuzio/layanan/PaketSistemSec';
 import { rupiah } from '../components/fuzio/toko/types';
@@ -258,7 +257,6 @@ export default function Daftar({ paket, paketTerpilih, hargaAddonDomain }: { pak
             </section>
 
             <Footer />
-            <ScrollToTop />
         </div>
     );
 }

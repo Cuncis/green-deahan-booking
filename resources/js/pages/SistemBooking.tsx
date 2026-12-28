@@ -2,7 +2,6 @@ import '../../fuzio/css/fuzio.css';
 import Header from '../components/fuzio/Header';
 import Footer from '../components/fuzio/Footer';
 import PageHeader from '../components/fuzio/PageHeader';
-import ScrollToTop from '../components/fuzio/elements/ScrollToTop';
 import FiturSistemSec from '../components/fuzio/layanan/FiturSistemSec';
 import MulaiSistemSec from '../components/fuzio/layanan/MulaiSistemSec';
 import PaketSistemSec, { type PaketSistem } from '../components/fuzio/layanan/PaketSistemSec';
@@ -25,7 +24,6 @@ export default function SistemBooking({ paket, diskonPerpanjanganPersen }: { pak
             <TabelFiturSec />
             <MulaiSistemSec />
             <Footer />
-            <ScrollToTop />
         </div>
     );
 }

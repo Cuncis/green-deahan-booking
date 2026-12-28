@@ -2,7 +2,6 @@ import '../../fuzio/css/fuzio.css';
 import Header from '../components/fuzio/Header';
 import Footer from '../components/fuzio/Footer';
 import PageHeader from '../components/fuzio/PageHeader';
-import ScrollToTop from '../components/fuzio/elements/ScrollToTop';
 import AlurUpgradeSec from '../components/fuzio/layanan/AlurUpgradeSec';
 import LayananUpgradeSec from '../components/fuzio/layanan/LayananUpgradeSec';
 import UpgradeFaqSec from '../components/fuzio/layanan/UpgradeFaqSec';
@@ -23,7 +22,6 @@ export default function UpgradeLapangan() {
             <AlurUpgradeSec />
             <UpgradeFaqSec />
             <Footer />
-            <ScrollToTop />
         </div>
     );
 }

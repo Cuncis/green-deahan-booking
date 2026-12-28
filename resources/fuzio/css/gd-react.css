@@ -183,17 +183,6 @@ header.header .top-bar .top-meta {
   color: #fff;
 }
 
-/* Back-to-top button: brand orange like the hero/CTA buttons (was black),
-   dark-green arrow, one step darker on hover. */
-.back-top {
-  background: #feb046;
-  color: #004d00;
-}
-
-.back-top:hover {
-  background: #f59f24;
-}
-
 /* Blog cards: some summaries in the database are long; clamp to 3 lines
    so the cards line up (full text is on the article page). */
 .blog-page .single-entry2 .entry-content p,

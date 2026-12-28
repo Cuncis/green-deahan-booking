@@ -4,7 +4,6 @@ import { useState } from 'react';
 import Footer from '../../components/fuzio/Footer';
 import Header from '../../components/fuzio/Header';
 import PageHeader from '../../components/fuzio/PageHeader';
-import ScrollToTop from '../../components/fuzio/elements/ScrollToTop';
 import GambarProduk from '../../components/fuzio/toko/GambarProduk';
 import PesanFlash from '../../components/fuzio/toko/PesanFlash';
 import ProdukCard from '../../components/fuzio/toko/ProdukCard';
@@ -316,7 +315,6 @@ export default function Produk({ produk, lainnya, maksQty }: Props) {
             </section>
 
             <Footer />
-            <ScrollToTop />
         </div>
     );
 }
