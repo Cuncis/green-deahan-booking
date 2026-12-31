@@ -1,5 +1,5 @@
 import { ImagePlus } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import UbinLogo from '../UbinLogo';
 import { Button } from '../ui/button';
 
@@ -12,7 +12,11 @@ export interface PilihanLogo {
 interface PilihLogoProps {
     id: string;
     nama: string;
-    warna: string;
+    /** Colors of the logo tile. */
+    gaya: CSSProperties;
+    /** Background and text of the booking page, for the preview. */
+    latar: string;
+    teks: string;
     /** Saved logo. */
     logoUrl: string | null;
     logoSiapPakai: string | null;
@@ -30,7 +34,7 @@ const HURUF = 'huruf';
  * Logo field: upload your own, or pick a ready-made symbol. Symbols and the
  * preview use the logo color the same way the public booking page does.
  */
-export default function PilihLogo({ id, nama, warna, logoUrl, logoSiapPakai, pilihan, file, siapPakai, onUbah, maksMb }: PilihLogoProps) {
+export default function PilihLogo({ id, nama, gaya, latar, teks, logoUrl, logoSiapPakai, pilihan, file, siapPakai, onUbah, maksMb }: PilihLogoProps) {
     const [urlFile, setUrlFile] = useState<string | null>(null);
 
     useEffect(() => {
@@ -52,8 +56,8 @@ export default function PilihLogo({ id, nama, warna, logoUrl, logoSiapPakai, pil
     return (
         <div className="space-y-4">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-                <div className="flex min-w-0 items-center gap-3 rounded-lg bg-[#121212] px-4 py-4 text-white sm:max-w-[60%]" role="img" aria-label="Pratinjau logo di halaman booking">
-                    <UbinLogo url={urlTampil} simbol={Boolean(simbol)} nama={nama || 'G'} warna={warna} className="size-12 text-xl" />
+                <div className="flex min-w-0 items-center gap-3 rounded-lg border border-border px-4 py-4 sm:max-w-[60%]" style={{ backgroundColor: latar, color: teks }} role="img" aria-label="Pratinjau logo di halaman booking">
+                    <UbinLogo url={urlTampil} simbol={Boolean(simbol)} nama={nama || 'G'} gaya={gaya} className="size-12 text-xl" />
                     <span className="truncate text-lg font-extrabold">{nama || 'Nama bisnis'}</span>
                 </div>
                 <div className="min-w-0 space-y-1.5">
@@ -99,7 +103,7 @@ export default function PilihLogo({ id, nama, warna, logoUrl, logoSiapPakai, pil
                                 checked={kunciAktif === item.kunci}
                                 onChange={() => onUbah({ logo: null, logo_siap_pakai: item.kunci })}
                             />
-                            <UbinLogo url={item.url} simbol nama={nama || 'G'} warna={warna} className="size-12 text-xl" />
+                            <UbinLogo url={item.url} simbol nama={nama || 'G'} gaya={gaya} className="size-12 text-xl" />
                             {item.label}
                         </label>
                     ))}

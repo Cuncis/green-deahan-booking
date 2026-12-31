@@ -79,8 +79,8 @@ function JadwalLapangan({ lapangan, tanggalPilihan, onPilihSlot }: { lapangan: L
                 </div>
             )}
             <div className="jd-legenda" aria-hidden="true">
-                <span style={{ '--c': 'var(--aksen)' } as React.CSSProperties}>Tersedia, klik untuk booking</span>
-                <span style={{ '--c': '#3a3a40' } as React.CSSProperties}>Terpesan</span>
+                <span style={{ '--c': 'var(--aksen-tulis, var(--aksen))' } as React.CSSProperties}>Tersedia, klik untuk booking</span>
+                <span style={{ '--c': 'var(--redup, #3a3a40)' } as React.CSSProperties}>Terpesan</span>
                 <span style={{ '--c': 'transparent', boxShadow: 'none' } as React.CSSProperties}>Lewat atau tutup</span>
             </div>
         </div>

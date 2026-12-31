@@ -4,7 +4,8 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="format-detection" content="telephone=no">
-        <meta name="theme-color" content="#121212">
+        @php($latar = config('tema_warna')[$page['props']['bisnis']['tema'] ?? ''] ?? '#121212')
+        <meta name="theme-color" content="{{ $latar }}">
 
         @php($meta = $page['props']['meta'] ?? [])
         <title inertia>{{ $meta['title'] ?? 'Booking Lapangan' }}</title>
@@ -22,7 +23,7 @@
         @inertiaHead
         <x-favicon />
     </head>
-    <body class="antialiased" style="background:#121212">
+    <body class="antialiased" style="background:{{ $latar }}">
         @inertia
     </body>
 </html>
