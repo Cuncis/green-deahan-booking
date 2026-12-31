@@ -150,7 +150,7 @@ export default function JamOperasional({ id, buka, tutup, onUbah, errorBuka, err
                                 onUbah('jam_tutup', preset.tutup);
                             }}
                             className={cn(
-                                'inline-flex min-h-9 items-center rounded-full border px-3 text-xs font-semibold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:min-h-8',
+                                'inline-flex min-h-9 items-center rounded-[5px] border px-3 text-xs font-semibold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:min-h-8',
                                 aktif ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card text-ink-mid hover:border-primary hover:text-primary',
                             )}
                         >

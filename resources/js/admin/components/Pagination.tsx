@@ -1,6 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { cn } from '../lib/utils';
+import { Button } from './ui/button';
 
 export interface Paginated<T> {
     data: T[];
@@ -21,19 +21,15 @@ export default function Pagination({ halaman }: { halaman: Paginated<unknown> })
 
     const tombol = (url: string | null, label: string, ikon: React.ReactNode) =>
         url ? (
-            <Link
-                href={url}
-                preserveScroll={false}
-                prefetch
-                className="inline-flex size-11 items-center justify-center rounded-lg border border-border bg-card hover:bg-accent md:size-10"
-                aria-label={label}
-            >
-                {ikon}
-            </Link>
+            <Button asChild variant="outline" size="icon">
+                <Link href={url} preserveScroll={false} prefetch aria-label={label}>
+                    {ikon}
+                </Link>
+            </Button>
         ) : (
-            <span className={cn('inline-flex size-11 items-center justify-center rounded-lg border border-border bg-card opacity-40 md:size-10')} aria-hidden="true">
+            <Button type="button" variant="outline" size="icon" disabled aria-label={label}>
                 {ikon}
-            </span>
+            </Button>
         );
 
     return (
@@ -42,11 +38,11 @@ export default function Pagination({ halaman }: { halaman: Paginated<unknown> })
                 {halaman.from}-{halaman.to} dari {halaman.total}
             </p>
             <div className="flex items-center gap-2">
-                {tombol(halaman.prev_page_url, 'Halaman sebelumnya', <ChevronLeft className="size-4" />)}
+                {tombol(halaman.prev_page_url, 'Halaman sebelumnya', <ChevronLeft />)}
                 <span className="min-w-[4.5rem] text-center text-sm font-semibold">
                     {halaman.current_page} / {halaman.last_page}
                 </span>
-                {tombol(halaman.next_page_url, 'Halaman berikutnya', <ChevronRight className="size-4" />)}
+                {tombol(halaman.next_page_url, 'Halaman berikutnya', <ChevronRight />)}
             </div>
         </nav>
     );

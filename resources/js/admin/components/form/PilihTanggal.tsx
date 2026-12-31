@@ -276,7 +276,7 @@ export default function PilihTanggal({ id, value, onChange, placeholder, classNa
                             <button
                                 type="button"
                                 onClick={() => tutup()}
-                                className="inline-flex min-h-9 items-center rounded-md px-2 text-[13px] font-semibold text-ink-soft hover:bg-accent hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                className="inline-flex min-h-9 items-center rounded-[5px] px-2 text-[13px] font-semibold text-ink-soft hover:bg-accent hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                             >
                                 Tutup
                             </button>
@@ -284,7 +284,7 @@ export default function PilihTanggal({ id, value, onChange, placeholder, classNa
                             <button
                                 type="button"
                                 onClick={() => pilih(null)}
-                                className="inline-flex min-h-9 items-center rounded-md px-2 text-[13px] font-semibold text-ink-soft hover:bg-accent hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                className="inline-flex min-h-9 items-center rounded-[5px] px-2 text-[13px] font-semibold text-ink-soft hover:bg-accent hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                             >
                                 Semua tanggal
                             </button>
@@ -293,7 +293,7 @@ export default function PilihTanggal({ id, value, onChange, placeholder, classNa
                             type="button"
                             disabled={sebelumBatas(sekarang)}
                             onClick={() => pilih(sekarang)}
-                            className="inline-flex min-h-9 items-center rounded-md bg-primary-pale px-3 text-[13px] font-semibold text-primary hover:bg-primary hover:text-primary-foreground disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                            className="inline-flex min-h-9 items-center rounded-[5px] bg-primary-pale px-3 text-[13px] font-semibold text-primary hover:bg-primary hover:text-primary-foreground disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                         >
                             Hari ini
                         </button>

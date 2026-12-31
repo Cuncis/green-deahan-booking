@@ -27,7 +27,7 @@ export default function ChipFilter({ pilihan, aktif, onPilih, label }: { pilihan
                         onClick={() => onPilih(item.nilai)}
                         aria-pressed={dipilih}
                         className={cn(
-                            'group inline-flex min-h-10 shrink-0 snap-start items-center gap-1.5 whitespace-nowrap rounded-full border px-4 text-sm font-bold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
+                            'group inline-flex min-h-10 shrink-0 snap-start items-center gap-1.5 whitespace-nowrap rounded-[5px] border px-4 text-sm font-bold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
                             dipilih
                                 ? 'border-primary bg-primary text-primary-foreground'
                                 : 'border-primary-pale bg-card text-primary hover:border-primary hover:bg-primary-pale/50',
@@ -37,7 +37,7 @@ export default function ChipFilter({ pilihan, aktif, onPilih, label }: { pilihan
                         {item.jumlah !== undefined && (
                             <span
                                 className={cn(
-                                    'min-w-[1.625rem] rounded-full px-2 text-center text-xs font-bold leading-[1.6] tabular-nums transition-colors duration-200',
+                                    'min-w-[1.625rem] rounded px-2 text-center text-xs font-bold leading-[1.6] tabular-nums transition-colors duration-200',
                                     dipilih ? 'bg-card text-primary' : 'bg-primary-pale text-primary group-hover:bg-primary group-hover:text-primary-foreground',
                                 )}
                             >

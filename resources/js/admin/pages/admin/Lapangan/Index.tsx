@@ -87,7 +87,7 @@ export default function Index({ lapangan, batasLapangan, jumlahLapangan, paketUp
                                 key={paket}
                                 type="button"
                                 onClick={() => router.post('/admin/lapangan/minta-upgrade', { paket_tujuan: paket }, { preserveScroll: true })}
-                                className="rounded-xl border-2 border-amber/40 bg-card px-4 py-3 text-left transition-colors hover:border-amber"
+                                className="rounded-[5px] border-2 border-amber/40 bg-card px-4 py-3 text-left transition-colors hover:border-amber"
                             >
                                 <span className="block text-sm font-semibold">Upgrade ke {kapital(paket)}</span>
                                 <span className="block text-xs text-muted-foreground">{KETERANGAN_PAKET[paket]}</span>

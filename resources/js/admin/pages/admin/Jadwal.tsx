@@ -225,7 +225,7 @@ export default function Jadwal(props: Props) {
                                 onClick={() => buka({ tanggal: hari.tanggal })}
                                 aria-pressed={dipilih}
                                 className={cn(
-                                    'min-w-[4.5rem] shrink-0 snap-start rounded-xl border px-2 py-2.5 text-center transition-colors md:min-w-0',
+                                    'min-w-[4.5rem] shrink-0 snap-start rounded-[5px] border px-2 py-2.5 text-center transition-colors md:min-w-0',
                                     dipilih ? 'border-primary bg-primary-pale' : 'border-border hover:border-sand',
                                 )}
                             >

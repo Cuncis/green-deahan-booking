@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { CalendarDays, ClipboardList } from 'lucide-react';
 import { Badge, varianPaket } from '../ui/badge';
+import { Button } from '../ui/button';
 
 function sapaan(): string {
     const jam = Number(new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: 'numeric', hourCycle: 'h23' }).format(new Date()));
@@ -51,14 +52,18 @@ export default function Sambutan({ nama, namaBisnis, paket, bookingHariIni, menu
                     <p className="mt-1 text-sm text-white/90">{ringkasan}</p>
                 </div>
                 <div className="flex w-full flex-wrap gap-2 sm:w-auto">
-                    <Link href="/admin/booking" className="inline-flex h-11 items-center gap-2 rounded-[5px] bg-white px-4 text-sm font-semibold text-primary transition-colors hover:bg-primary-pale md:h-10">
-                        <ClipboardList className="size-4" aria-hidden="true" />
-                        Semua Booking
-                    </Link>
-                    <Link href="/admin/jadwal" className="inline-flex h-11 items-center gap-2 rounded-[5px] border border-white/40 px-4 text-sm font-semibold text-white transition-colors hover:bg-white/10 md:h-10">
-                        <CalendarDays className="size-4" aria-hidden="true" />
-                        Atur Jadwal
-                    </Link>
+                    <Button asChild variant="outline" className="border-transparent bg-white text-primary shadow-none hover:bg-primary-pale">
+                        <Link href="/admin/booking">
+                            <ClipboardList aria-hidden="true" />
+                            Semua Booking
+                        </Link>
+                    </Button>
+                    <Button asChild variant="outline" className="border-white/40 bg-transparent text-white shadow-none hover:bg-white/10">
+                        <Link href="/admin/jadwal">
+                            <CalendarDays aria-hidden="true" />
+                            Atur Jadwal
+                        </Link>
+                    </Button>
                 </div>
             </div>
         </section>
