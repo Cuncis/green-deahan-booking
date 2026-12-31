@@ -28,7 +28,7 @@ const HURUF = 'huruf';
 
 /**
  * Logo field: upload your own, or pick a ready-made symbol. Symbols and the
- * preview use the brand color the same way the public booking page does.
+ * preview use the logo color the same way the public booking page does.
  */
 export default function PilihLogo({ id, nama, warna, logoUrl, logoSiapPakai, pilihan, file, siapPakai, onUbah, maksMb }: PilihLogoProps) {
     const [urlFile, setUrlFile] = useState<string | null>(null);
@@ -78,12 +78,14 @@ export default function PilihLogo({ id, nama, warna, logoUrl, logoSiapPakai, pil
                         }}
                     />
                     <p className="max-w-xs truncate text-xs text-muted-foreground">{file ? file.name : `JPG, PNG, atau WebP, maksimal ${maksMb} MB.`}</p>
+                    {/* Logos are shown in a small square tile with object-cover, so other shapes lose their edges. */}
+                    <p className="text-xs text-muted-foreground">Disarankan persegi, 512 x 512 piksel.</p>
                 </div>
             </div>
 
             <fieldset className="min-w-0">
                 <legend className="text-xs font-semibold text-ink">Belum punya logo? Pilih yang siap pakai</legend>
-                <p className="mb-3 mt-1 text-xs text-muted-foreground">Warnanya otomatis mengikuti warna utama bisnis kamu.</p>
+                <p className="mb-3 mt-1 text-xs text-muted-foreground">Warnanya mengikuti warna logo di atas.</p>
                 <div className="grid grid-cols-[repeat(auto-fill,minmax(4.75rem,1fr))] gap-2.5">
                     {[{ kunci: HURUF, label: 'Huruf awal', url: null }, ...pilihan].map((item) => (
                         <label
