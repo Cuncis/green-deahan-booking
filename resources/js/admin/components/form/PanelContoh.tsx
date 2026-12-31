@@ -1,7 +1,9 @@
-import { Eye, LoaderCircle } from 'lucide-react';
+import { CircleCheck, Eye, Info, LoaderCircle } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { LANGKAH, langkahMasihKosong, type IsianContoh, type KunciLangkah, type PesanContoh } from '../../../booking/lib/contoh';
+import { temaHalaman } from '../../../booking/lib/tema';
 import { cn } from '../../lib/utils';
+import { Button } from '../ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '../ui/sheet';
 
 /** The iframe starts loading after the slide-in, so the animation stays smooth. */
@@ -71,50 +73,53 @@ export default function PanelContoh({ url, judul, langkah, lokasiId, isian }: Pa
         }
     };
 
+    const tema = temaHalaman(isian.tema);
+    const masihKosong = langkahMasihKosong(aktif, isian, lokasiId);
+    const keterangan = masihKosong
+        ? 'Belum kamu isi lengkap, jadi yang tampil masih contoh.'
+        : aktif === 'warna'
+          ? 'Tema ini dipakai di seluruh halaman.'
+          : 'Ini isian kamu. Bagian lain sengaja diburamkan.';
+
     return (
         <Sheet open={buka} onOpenChange={ubahBuka}>
-            <SheetTrigger
-                type="button"
-                className="-ml-2 inline-flex min-h-9 items-center gap-1.5 rounded-[5px] px-2 text-xs font-semibold text-primary transition-colors hover:bg-primary-pale focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                aria-label={`Lihat contoh ${judul}`}
-            >
-                <Eye className="size-4" aria-hidden="true" />
-                Lihat contoh
+            <SheetTrigger asChild>
+                <Button type="button" variant="outline" size="sm" aria-label={`Lihat contoh ${judul}`}>
+                    <Eye aria-hidden="true" />
+                    Lihat contoh
+                </Button>
             </SheetTrigger>
             <SheetContent
                 side="right"
                 className="w-full bg-card ease-[cubic-bezier(0.22,1,0.36,1)] data-[state=closed]:duration-300 data-[state=open]:duration-500 motion-reduce:!animate-none sm:w-[92vw] sm:max-w-[1180px]"
                 tutupClassName="text-ink hover:bg-accent"
             >
-                <div className="shrink-0 space-y-3 border-b border-border px-5 py-4">
-                    <div className="pr-12">
-                        <SheetTitle className="text-ink">Contoh: {judul}</SheetTitle>
-                        <SheetDescription className="mt-1 leading-relaxed text-muted-foreground">
-                            {langkahMasihKosong(aktif, isian, lokasiId)
-                                ? 'Bagian yang jelas masih memakai contoh karena belum kamu isi lengkap.'
-                                : 'Bagian yang jelas memakai isian kamu. Begini tampilannya di halaman booking.'}
+                <div className="shrink-0 border-b border-border">
+                    <div className="px-5 py-4 pr-16">
+                        <p className="text-xs font-medium text-muted-foreground">Contoh halaman booking</p>
+                        <SheetTitle className="mt-0.5 text-ink">{judul}</SheetTitle>
+                    </div>
+                    <div className="flex flex-col gap-3 border-t border-border bg-muted px-5 py-3 md:flex-row md:items-center md:justify-between md:gap-6">
+                        <div className="flex flex-wrap gap-2" role="group" aria-label="Bagian yang ditampilkan">
+                            {langkah.map((kunci) => (
+                                <Button key={kunci} type="button" size="sm" variant={kunci === aktif ? 'default' : 'outline'} aria-pressed={kunci === aktif} onClick={() => setAktif(kunci)}>
+                                    {LANGKAH[kunci].label}
+                                </Button>
+                            ))}
+                        </div>
+                        <SheetDescription className="flex items-start gap-2 text-[13px] leading-5 text-ink-mid" aria-live="polite">
+                            {masihKosong ? (
+                                <Info className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                            ) : (
+                                <CircleCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+                            )}
+                            {keterangan}
                         </SheetDescription>
                     </div>
-                    <div className="flex flex-wrap gap-2" role="group" aria-label="Bagian yang ditampilkan">
-                        {langkah.map((kunci) => (
-                            <button
-                                key={kunci}
-                                type="button"
-                                aria-pressed={kunci === aktif}
-                                onClick={() => setAktif(kunci)}
-                                className={cn(
-                                    'min-h-9 rounded-full border px-3.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                                    kunci === aktif ? 'border-primary bg-primary text-primary-foreground' : 'border-border text-ink-mid hover:border-primary hover:text-primary',
-                                )}
-                            >
-                                {LANGKAH[kunci].label}
-                            </button>
-                        ))}
-                    </div>
                 </div>
-                <div className="relative min-h-0 flex-1 bg-[#121212]">
+                <div className="relative min-h-0 flex-1" style={{ backgroundColor: tema?.latar ?? '#121212', color: tema?.teks ?? '#F5F5F5' }}>
                     {!siap && (
-                        <p className="absolute inset-0 flex items-center justify-center gap-2 text-sm text-[#F5F5F5]" role="status">
+                        <p className="absolute inset-0 flex items-center justify-center gap-2 text-sm" role="status">
                             <LoaderCircle className="size-5 animate-spin" aria-hidden="true" />
                             Memuat contoh...
                         </p>
