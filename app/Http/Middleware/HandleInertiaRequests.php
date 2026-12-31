@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\BannerPromo;
+use App\Models\Tenant;
 use App\Services\KeranjangService;
 use App\Services\NavigasiAdminService;
 use Illuminate\Http\Request;
@@ -125,7 +126,9 @@ class HandleInertiaRequests extends Middleware
                 'paket' => $tenant->paket,
                 'logoUrl' => $tenant->logo_url,
                 'logoSimbol' => $tenant->logoSiapPakai() !== null,
-                'warnaUtama' => $tenant->warna_utama ?: '#3A6B4A',
+                'tema' => $tenant->tema_warna,
+                'warnaUtama' => $tenant->warna_utama ?: Tenant::WARNA_BAWAAN,
+                'warnaLogo' => $tenant->warna_logo,
             ] : null,
             'navigasi' => fn () => $diSuperadmin
                 ? app(NavigasiAdminService::class)->untukSuperadmin()

@@ -66,7 +66,6 @@ class SettingsAdminControllerTest extends TestCase
             'nama_bisnis' => 'Nama Bisnis Baru',
             'whatsapp_admin' => '628111222333',
             'email_admin' => 'admin@example.com',
-            'warna_utama' => '#123456',
             'jam_buka' => '07:00',
             'jam_tutup' => '23:00',
         ]);
@@ -78,11 +77,68 @@ class SettingsAdminControllerTest extends TestCase
         $this->assertSame('Nama Bisnis Baru', $tenant->nama_bisnis);
         $this->assertSame('628111222333', $tenant->whatsapp_admin);
         $this->assertSame('admin@example.com', $tenant->email_admin);
-        $this->assertSame('#123456', $tenant->warna_utama);
 
         $cabang->refresh();
         $this->assertSame('07:00', $cabang->jam_buka);
         $this->assertSame('23:00', $cabang->jam_tutup);
+    }
+
+    public function test_warna_logo_terpisah_dari_tema(): void
+    {
+        $tenant = $this->tenant();
+        $tenantLain = Tenant::factory()->create(['domain' => 'tenant-lain.test']);
+        $user = $this->staf($tenant);
+        Cabang::factory()->create(['tenant_id' => $tenant->id, 'jam_buka' => '08:00', 'jam_tutup' => '22:00']);
+        $isian = [
+            'nama_bisnis' => $tenant->nama_bisnis,
+            'whatsapp_admin' => '628111222333',
+            'jam_buka' => '08:00',
+            'jam_tutup' => '22:00',
+        ];
+
+        $this->actingAs($user)->put(route('admin.pengaturan.update'), [...$isian, 'warna_logo' => '#FF0000'])->assertSessionHasNoErrors();
+
+        $tenant->refresh();
+        $this->assertSame('#FF0000', $tenant->warna_logo);
+        $this->assertNull($tenantLain->refresh()->warna_logo);
+
+        // Tanpa isian warna_logo, pilihan lama tetap; nilai tidak sah ditolak.
+        $this->put(route('admin.pengaturan.update'), $isian)->assertSessionHasNoErrors();
+        $this->assertSame('#FF0000', $tenant->refresh()->warna_logo);
+        $this->put(route('admin.pengaturan.update'), [...$isian, 'warna_logo' => 'merah'])->assertSessionHasErrors('warna_logo');
+
+        // Dikosongkan: kembali mengikuti tema.
+        $this->put(route('admin.pengaturan.update'), [...$isian, 'warna_logo' => ''])->assertSessionHasNoErrors();
+        $this->assertNull($tenant->refresh()->warna_logo);
+        $this->get(route('admin.pengaturan'))->assertInertia(fn ($page) => $page
+            ->where('profil.warna_logo', null)
+            ->where('tenant.warnaLogo', null));
+    }
+
+    public function test_tema_warna_disimpan_dan_bisa_kembali_ke_bawaan(): void
+    {
+        $tenant = $this->tenant();
+        $tenant->update(['warna_utama' => '#FF0000']);
+        $tenantLain = Tenant::factory()->create(['domain' => 'tenant-lain.test']);
+        $user = $this->staf($tenant);
+        Cabang::factory()->create(['tenant_id' => $tenant->id, 'jam_buka' => '08:00', 'jam_tutup' => '22:00']);
+        $kunci = array_key_first(config('tema_warna'));
+
+        // Warna lama tetap dipakai sampai tenant memilih tema.
+        $this->actingAs($user)->put(route('admin.pengaturan.update'), $this->isianMinimal($tenant))->assertSessionHasNoErrors();
+        $this->assertSame('#FF0000', $tenant->refresh()->warna_utama);
+        $this->get(route('admin.pengaturan'))->assertInertia(fn ($page) => $page
+            ->where('profil.tema_warna', null)
+            ->has('pilihanTema', count(config('tema_warna'))));
+
+        $this->put(route('admin.pengaturan.update'), [...$this->isianMinimal($tenant), 'tema_warna' => $kunci])->assertSessionHasNoErrors();
+        $this->assertSame($kunci, $tenant->refresh()->tema_warna);
+        $this->assertNull($tenantLain->refresh()->tema_warna);
+        $this->get(route('admin.pengaturan'))->assertInertia(fn ($page) => $page->where('tenant.tema', $kunci));
+
+        $this->put(route('admin.pengaturan.update'), [...$this->isianMinimal($tenant), 'tema_warna' => 'bawaan'])->assertSessionHasNoErrors();
+        $this->assertNull($tenant->refresh()->tema_warna);
+        $this->assertSame(Tenant::WARNA_BAWAAN, $tenant->warna_utama);
     }
 
     public function test_jam_operasional_setengah_jam_dari_pilihan_dropdown_tersimpan(): void
@@ -94,7 +150,6 @@ class SettingsAdminControllerTest extends TestCase
         $this->actingAs($user)->put(route('admin.pengaturan.update'), [
             'nama_bisnis' => $tenant->nama_bisnis,
             'whatsapp_admin' => '628111222333',
-            'warna_utama' => '#123456',
             'jam_buka' => '06:30',
             'jam_tutup' => '23:30',
         ])->assertSessionHasNoErrors();
@@ -233,12 +288,12 @@ class SettingsAdminControllerTest extends TestCase
         $response = $this->actingAs($user)->put(route('admin.pengaturan.update'), [
             'nama_bisnis' => $tenant->nama_bisnis,
             'whatsapp_admin' => '628111222333',
-            'warna_utama' => 'bukan-hex',
+            'tema_warna' => 'bukan-tema',
             'jam_buka' => '08:00',
             'jam_tutup' => '22:00',
         ]);
 
-        $response->assertSessionHasErrors('warna_utama');
+        $response->assertSessionHasErrors('tema_warna');
     }
 
     public function test_premium_bisa_update_beberapa_cabang_sekaligus(): void

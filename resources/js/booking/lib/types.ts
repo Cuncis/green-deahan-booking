@@ -3,7 +3,12 @@ export interface Bisnis {
     logoUrl: string | null;
     /** True for a ready-made logo: a one-color symbol, tinted with the tenant's accent text color. */
     logoSimbol: boolean;
+    /** Color theme key, null for the standard dark look. See lib/tema.ts. */
+    tema: string | null;
+    /** Accent of the standard look. */
     warnaUtama: string;
+    /** Logo tile only, null to follow the theme. */
+    warnaLogo: string | null;
     whatsapp: string | null;
     deskripsi: string | null;
     email: string | null;

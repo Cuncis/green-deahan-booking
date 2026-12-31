@@ -41,6 +41,7 @@ import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'rea
 import { toast } from 'sonner';
 import { cn } from '../../lib/utils';
 import type { NavGrup, NavItem, SharedProps } from '../../types';
+import { gayaLogo } from '../../../booking/lib/tema';
 import UbinLogo from '../UbinLogo';
 import { Badge, varianPaket } from '../ui/badge';
 import { Button } from '../ui/button';
@@ -214,7 +215,7 @@ function IsiSidebar({ navigasi, url, onPilih }: { navigasi: NavGrup[]; url: stri
                         url={tenant?.logoUrl ?? null}
                         simbol={tenant?.logoSimbol ?? false}
                         nama={namaBrand}
-                        warna={tenant?.warnaUtama ?? ''}
+                        gaya={gayaLogo({ tema: tenant?.tema ?? null, warnaUtama: tenant?.warnaUtama ?? '', warnaLogo: tenant?.warnaLogo ?? null })}
                         className="size-10 rounded-[10px] text-lg"
                     />
                 )}

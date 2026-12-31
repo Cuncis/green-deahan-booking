@@ -1,7 +1,7 @@
 import '../../../css/booking-halaman.css';
 import { Head } from '@inertiajs/react';
 import { ArrowUp, BellRing, CalendarCheck, ChevronDown, Clock, CreditCard, Mail, MapPin, MessageCircle, ShieldCheck, Tags, Wallet } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from 'react';
 import IsiLogo from '../components/halaman/IsiLogo';
 import { GambarLapangan, IkonFasilitas, ikonSosmed, LABEL_SOSMED, WARNA_SOSMED } from '../components/halaman/Ikon';
 import JalurBooking from '../components/halaman/JalurBooking';
@@ -10,7 +10,8 @@ import PanelBooking, { type PermintaanBuka } from '../components/halaman/PanelBo
 import PanelInfo, { type JenisDokumen } from '../components/halaman/PanelInfo';
 import TabelJadwal from '../components/halaman/TabelJadwal';
 import StatusPembayaran from '../components/StatusPembayaran';
-import { rupiah, variabelAksenGelap } from '../lib/aksen';
+import { rupiah } from '../lib/aksen';
+import { gayaHalaman, gayaLogo, temaHalaman } from '../lib/tema';
 import type { Bisnis, BookingProps, KunciSosialMedia, Lokasi } from '../lib/types';
 
 interface Props extends BookingProps {
@@ -49,7 +50,7 @@ function urlPeta(lokasi: Lokasi | undefined): string | null {
 function Logo({ bisnis, className }: { bisnis: Bisnis; className: string }) {
     return (
         <>
-            <span className="logo-ikon" aria-hidden="true">
+            <span className="logo-ikon" style={gayaLogo(bisnis)} aria-hidden="true">
                 <IsiLogo url={bisnis.logoUrl} simbol={bisnis.logoSimbol} nama={bisnis.nama} />
             </span>
             <span className={className}>{bisnis.nama}</span>
@@ -248,10 +249,18 @@ export default function Booking({
         return Array.from({ length: 6 }, (_, i) => `${String((mulai + i) % 24).padStart(2, '0')}.00`);
     })();
 
+    // The area around the page (overscroll, phone browser bar) follows the theme.
+    const latarHalaman = temaHalaman(bisnis.tema)?.latar ?? '#121212';
+    useLayoutEffect(() => {
+        document.documentElement.style.background = latarHalaman;
+        document.body.style.background = latarHalaman;
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', latarHalaman);
+    }, [latarHalaman]);
+
     const alamatLengkap = (item: Lokasi) => [item.alamat, item.kota].filter(Boolean).join(', ');
 
     return (
-        <div className={`gdb${lewatHero && adaLapangan ? ' ada-cta' : ''}`} style={variabelAksenGelap(bisnis.warnaUtama)}>
+        <div className={`gdb${lewatHero && adaLapangan ? ' ada-cta' : ''}`} style={gayaHalaman(bisnis)}>
             <Head title={`Booking Lapangan, ${bisnis.nama}`} />
 
             <header className="site-header" ref={header}>

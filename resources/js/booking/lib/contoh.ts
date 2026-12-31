@@ -8,7 +8,9 @@ import type { BookingProps, Fasilitas, KunciSosialMedia, Lapangan, Lokasi, Ulasa
 /** What is typed in the Pengaturan form right now, saved or not. */
 export interface IsianContoh {
     nama: string;
+    tema: string | null;
     warnaUtama: string;
+    warnaLogo: string | null;
     logoUrl: string | null;
     logoSimbol: boolean;
     /** Chosen but not uploaded yet, wins over logoUrl. */
@@ -49,7 +51,7 @@ export const LANGKAH = {
     nama: { label: 'Nama bisnis', selektor: '.site-header .logo-teks, .hero-nama', gulir: '.hero-nama', kosong: (isian) => !isian.nama.trim() },
     whatsapp: { label: 'WhatsApp', selektor: '[data-kontak="whatsapp"]', kosong: (isian) => !isian.whatsapp.trim() },
     logo: { label: 'Logo', selektor: '.site-header .logo-teks', gulir: '.hero', kosong: () => false },
-    warna: { label: 'Warna utama', selektor: '.site-header .logo-ikon, .header-cta, .hero .btn-aksen', gulir: '.hero .btn-aksen', kosong: () => false },
+    warna: { label: 'Tema warna', selektor: '.gdb', gulir: '.site-header', kosong: () => false },
     email: { label: 'Email', selektor: '[data-kontak="email"]', kosong: (isian) => !isian.email.trim() },
     sosmed: { label: 'Sosial media', selektor: '.sosmed-row', kosong: (isian) => Object.values(isian.sosialMedia).some((url) => !url.trim()) },
     deskripsi: { label: 'Deskripsi', selektor: '.hero-desc', kosong: (isian) => !isian.deskripsi.trim() },
@@ -146,7 +148,9 @@ function terapkanIsian(dasar: BookingProps, isian: IsianContoh, urlLogoFile: str
         ...dasar,
         bisnis: {
             nama: isian.nama.trim() || dasar.bisnis.nama,
+            tema: isian.tema,
             warnaUtama: isian.warnaUtama,
+            warnaLogo: isian.warnaLogo,
             logoUrl: urlLogoFile ?? isian.logoUrl,
             logoSimbol: !urlLogoFile && isian.logoSimbol,
             whatsapp: isian.whatsapp.replace(/\D/g, '') || null,

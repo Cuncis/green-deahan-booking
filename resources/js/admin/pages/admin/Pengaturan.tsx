@@ -13,6 +13,8 @@ import PanelContoh from '../../components/form/PanelContoh';
 import PilihLogo, { type PilihanLogo } from '../../components/form/PilihLogo';
 import AdminLayout from '../../components/layout/AdminLayout';
 import { Button } from '../../components/ui/button';
+import PilihTema, { TEMA_BAWAAN } from '../../components/form/PilihTema';
+import { gayaLogo, temaHalaman } from '../../../booking/lib/tema';
 import { Input, Textarea } from '../../components/ui/input';
 
 /** Icon color on the light tile (TikTok and X keep the text color) and an example link per platform. */
@@ -39,6 +41,10 @@ interface Props {
         whatsapp_admin: string | null;
         email_admin: string | null;
         warna_utama: string;
+        /** Null: an older custom color, from before there were themes. */
+        tema_warna: string | null;
+        /** Null: the logo follows the theme. */
+        warna_logo: string | null;
         logoUrl: string | null;
         logoSiapPakai: string | null;
     };
@@ -55,6 +61,7 @@ interface Props {
     pilihanSosialMedia: Pilihan[];
     multiCabang: boolean;
     cabang: Cabang[];
+    pilihanTema: string[];
     contohUrl: string;
     simpanUrl: string;
 }
@@ -79,7 +86,7 @@ type DataCabang = Record<
  * Business profile, branding and opening hours. Multi-branch tenants edit
  * every branch; others edit the opening hours of their single branch.
  */
-export default function Pengaturan({ profil, halaman, pilihanLogo, pilihanFasilitas, pilihanSosialMedia, multiCabang, cabang, contohUrl, simpanUrl }: Props) {
+export default function Pengaturan({ profil, halaman, pilihanLogo, pilihanFasilitas, pilihanSosialMedia, multiCabang, cabang, pilihanTema, contohUrl, simpanUrl }: Props) {
     const cabangAwal: DataCabang = Object.fromEntries(
         cabang.map((item) => [
             String(item.id),
@@ -97,7 +104,8 @@ export default function Pengaturan({ profil, halaman, pilihanLogo, pilihanFasili
         nama_bisnis: profil.nama_bisnis,
         whatsapp_admin: profil.whatsapp_admin ?? '',
         email_admin: profil.email_admin ?? '',
-        warna_utama: profil.warna_utama,
+        tema_warna: profil.tema_warna,
+        warna_logo: profil.warna_logo,
         logo: null as File | null,
         logo_siap_pakai: null as string | null,
         jam_buka: cabang[0]?.jam_buka ?? '',
@@ -126,9 +134,16 @@ export default function Pengaturan({ profil, halaman, pilihanLogo, pilihanFasili
 
     // Same order as PilihLogo: new file, then new pick, then the saved logo.
     const simbolLogo = pilihanLogo.find((item) => item.kunci === (form.data.logo_siap_pakai ?? profil.logoSiapPakai));
+    const warnaTenant = {
+        tema: form.data.tema_warna === TEMA_BAWAAN ? null : form.data.tema_warna,
+        warnaUtama: form.data.tema_warna === TEMA_BAWAAN ? '#3A6B4A' : profil.warna_utama,
+        warnaLogo: form.data.warna_logo,
+    };
+    const tema = temaHalaman(warnaTenant.tema);
+    const warnaLogoTampil = form.data.warna_logo ?? String((gayaLogo(warnaTenant) as Record<string, string>)['--aksen']);
     const isianContoh: IsianContoh = {
         nama: form.data.nama_bisnis,
-        warnaUtama: form.data.warna_utama,
+        ...warnaTenant,
         logoUrl: form.data.logo_siap_pakai === 'huruf' ? null : (simbolLogo?.url ?? profil.logoUrl),
         logoSimbol: Boolean(simbolLogo),
         logoFile: form.data.logo,
@@ -208,32 +223,38 @@ export default function Pengaturan({ profil, halaman, pilihanLogo, pilihanFasili
                 <BagianPengaturan
                     ikon={Palette}
                     judul="Tampilan"
-                    aksi={contoh('Tampilan', ['logo', 'warna'])}
-                    deskripsi="Logo dan warna utama bisnis kamu. Logo tampil di halaman booking dan di menu dashboard ini."
+                    aksi={contoh('Tampilan', ['warna', 'logo'])}
+                    deskripsi="Tema warna dan logo bisnis kamu. Logo tampil di halaman booking dan di menu dashboard ini."
                 >
-                    <Field
-                        id="warna"
-                        label="Warna utama"
-                        className="col-span-full"
-                        error={errors.warna_utama}
-                        hint="Dipakai untuk tombol, aksen, dan logo siap pakai di halaman booking."
-                    >
-                        <div className="flex items-center gap-3">
+                    <Field id="tema-warna" label="Tema warna" className="col-span-full" error={errors.tema_warna} hint="Kombinasi warna untuk seluruh halaman booking kamu.">
+                        <PilihTema id="tema-warna" pilihan={pilihanTema} nilai={form.data.tema_warna} onUbah={(kunci) => form.setData('tema_warna', kunci)} />
+                    </Field>
+                    <Field id="warna-logo" label="Warna logo" className="col-span-full" error={errors.warna_logo} hint="Hanya untuk kotak logo.">
+                        <div className="flex flex-wrap items-center gap-3">
                             <input
-                                id="warna"
+                                id="warna-logo"
                                 type="color"
-                                value={form.data.warna_utama}
-                                onChange={(event) => form.setData('warna_utama', event.target.value)}
+                                value={warnaLogoTampil}
+                                onChange={(event) => form.setData('warna_logo', event.target.value)}
                                 className="h-11 w-16 cursor-pointer rounded-[5px] border border-border bg-card p-1"
                             />
-                            <span className="font-mono text-sm uppercase text-ink-mid">{form.data.warna_utama}</span>
+                            <span className="font-mono text-sm uppercase text-ink-mid">{warnaLogoTampil}</span>
+                            {form.data.warna_logo ? (
+                                <Button type="button" size="sm" variant="outline" onClick={() => form.setData('warna_logo', null)}>
+                                    Samakan dengan tema
+                                </Button>
+                            ) : (
+                                <span className="text-xs text-muted-foreground">Mengikuti tema</span>
+                            )}
                         </div>
                     </Field>
                     <Field id="logo" label="Logo" error={errors.logo ?? errors.logo_siap_pakai} className="col-span-full">
                         <PilihLogo
                             id="logo"
                             nama={form.data.nama_bisnis}
-                            warna={form.data.warna_utama}
+                            gaya={gayaLogo(warnaTenant)}
+                            latar={tema?.latar ?? '#121212'}
+                            teks={tema?.teks ?? '#ffffff'}
                             logoUrl={profil.logoUrl}
                             logoSiapPakai={profil.logoSiapPakai}
                             pilihan={pilihanLogo}

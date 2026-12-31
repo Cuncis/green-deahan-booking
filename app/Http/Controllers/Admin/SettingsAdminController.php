@@ -26,7 +26,10 @@ class SettingsAdminController extends Controller
                 'nama_bisnis' => $tenant->nama_bisnis,
                 'whatsapp_admin' => $tenant->whatsapp_admin,
                 'email_admin' => $tenant->email_admin,
-                'warna_utama' => $tenant->warna_utama ?: '#3A6B4A',
+                'warna_utama' => $tenant->warna_utama ?: Tenant::WARNA_BAWAAN,
+                // null = masih memakai warna sendiri dari sebelum ada tema.
+                'tema_warna' => $tenant->tema_warna ?? (strcasecmp($tenant->warna_utama ?: Tenant::WARNA_BAWAAN, Tenant::WARNA_BAWAAN) === 0 ? 'bawaan' : null),
+                'warna_logo' => $tenant->warna_logo,
                 'logoUrl' => $tenant->logo_url,
                 'logoSiapPakai' => $tenant->logoSiapPakai(),
             ],
@@ -62,6 +65,7 @@ class SettingsAdminController extends Controller
                     'jam_buka' => $jam($cabang->jam_buka),
                     'jam_tutup' => $jam($cabang->jam_tutup),
                 ])->all(),
+            'pilihanTema' => array_map(strval(...), array_keys(config('tema_warna'))),
             'contohUrl' => route('admin.pengaturan.contoh', absolute: false),
             'simpanUrl' => route('admin.pengaturan.update'),
         ]);
@@ -75,7 +79,10 @@ class SettingsAdminController extends Controller
             'nama_bisnis' => ['required', 'string', 'max:150'],
             'whatsapp_admin' => ['required', 'string', 'max:20'],
             'email_admin' => ['nullable', 'email', 'max:255'],
-            'warna_utama' => ['nullable', 'string', 'max:9', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            // Kosong = tema tidak diubah. 'bawaan' = tampilan gelap standar.
+            'tema_warna' => ['nullable', 'string', Rule::in(['bawaan', ...array_keys(config('tema_warna'))])],
+            // Kosong = logo mengikuti tema.
+            'warna_logo' => ['nullable', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'logo' => ['nullable', 'image', 'max:2048'],
             // 'huruf' = tanpa logo, halaman booking menampilkan huruf awal nama bisnis.
             'logo_siap_pakai' => ['nullable', 'string', Rule::in(['huruf', ...array_keys(Tenant::LOGO_SIAP_PAKAI)])],
@@ -102,7 +109,12 @@ class SettingsAdminController extends Controller
             'nama_bisnis' => $data['nama_bisnis'],
             'whatsapp_admin' => $data['whatsapp_admin'],
             'email_admin' => $data['email_admin'] ?? null,
-            'warna_utama' => $data['warna_utama'] ?? $tenant->warna_utama,
+            ...match ($data['tema_warna'] ?? null) {
+                null => [],
+                'bawaan' => ['tema_warna' => null, 'warna_utama' => Tenant::WARNA_BAWAAN],
+                default => ['tema_warna' => $data['tema_warna']],
+            },
+            'warna_logo' => array_key_exists('warna_logo', $data) ? $data['warna_logo'] : $tenant->warna_logo,
             'deskripsi' => $data['deskripsi'] ?? null,
             'email_publik' => $data['email_publik'] ?? null,
             'sosial_media' => $sosialMedia ?: null,

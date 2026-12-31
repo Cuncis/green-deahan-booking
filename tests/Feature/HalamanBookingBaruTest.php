@@ -38,7 +38,7 @@ class HalamanBookingBaruTest extends TestCase
     {
         $tenant = Tenant::where('domain', 'localhost')->firstOrFail();
         TenantFitur::create(array_merge(['tenant_id' => $tenant->id], TenantFitur::presetUntukPaket($paket)));
-        $tenant->update(['warna_utama' => '#1D4ED8', 'whatsapp_admin' => '+62 812-0000-1111']);
+        $tenant->update(['warna_utama' => '#1D4ED8', 'warna_logo' => '#FF0000', 'tema_warna' => '71C9CE-A6E3E9-CBF1F5-E3FDFD', 'whatsapp_admin' => '+62 812-0000-1111']);
 
         return $tenant;
     }
@@ -65,6 +65,8 @@ class HalamanBookingBaruTest extends TestCase
                 ->component('Booking')
                 ->where('bisnis.nama', $tenant->nama_bisnis)
                 ->where('bisnis.warnaUtama', '#1D4ED8')
+                ->where('bisnis.warnaLogo', '#FF0000')
+                ->where('bisnis.tema', '71C9CE-A6E3E9-CBF1F5-E3FDFD')
                 ->where('bisnis.whatsapp', '6281200001111')
                 ->where('fitur.tipePembayaran', ['dp', 'lunas'])
                 ->where('fitur.kodePromo', true)

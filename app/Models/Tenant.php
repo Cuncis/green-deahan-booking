@@ -23,6 +23,8 @@ use Illuminate\Support\Str;
     'dibayar_at',
     'logo_url',
     'warna_utama',
+    'warna_logo',
+    'tema_warna',
     'warna_aksen',
     'whatsapp_admin',
     'email_admin',
@@ -37,6 +39,9 @@ class Tenant extends Model
 {
     /** @use HasFactory<TenantFactory> */
     use HasFactory;
+
+    /** Aksen tampilan bawaan halaman booking. */
+    public const WARNA_BAWAAN = '#3A6B4A';
 
     /**
      * Harga langganan tahunan per paket, dipakai TenantRegistrationController
